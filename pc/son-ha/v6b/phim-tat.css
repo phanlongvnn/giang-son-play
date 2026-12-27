@@ -1,0 +1,4 @@
+.phimBang{display:grid;grid-template-columns:1fr 1fr;gap:.4em 2em}
+#popup .phimBang button.phimO{min-width:7.4em;padding:.4em .7em;font-weight:700;text-align:center}
+#popup .phimBang button.phimO.dang{outline:2px solid var(--xau);outline-offset:1px;color:var(--son)}
+#phimBao{min-height:1.5em}

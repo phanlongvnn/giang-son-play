@@ -1,0 +1,13 @@
+Tiều Ẩn · Mùa 3
+Ripples — Kevin MacLeod (incompetech.com)
+https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ripples.mp3
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Trích đoạn, hạ âm lượng, phối thêm hiệu ứng và chuyển âm theo cảnh.
+Hiệu ứng CC0 từ kho dự án output/sfx-free-22
+rubberduck · 80 CC0 RPG SFX · book_01, wood_03
+https://opengameart.org/content/80-cc0-rpg-sfx
+rubberduck · 40 CC0 water / splash / slime SFX · loop_water_03, splash_02
+https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+Luckius · Various Paper Sound Effects · Paper Sound - 2, Paper Sound - 3
+https://opengameart.org/content/various-paper-sound-effects
+Các lớp gió, chim, tiếng đèn, tiếng dế, nền nước, tiếng ngân và âm chạm quân cờ tổng hợp bằng mix.py.

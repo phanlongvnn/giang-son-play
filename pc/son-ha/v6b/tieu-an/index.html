@@ -1,0 +1,103 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiều Ẩn · Mở mùa 3</title>
+<style>
+@font-face{font-family:Do;src:url(../van-du/a/NotoSerif-var.woff2)}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;place-items:center;background:#081c1c;color:#fff2cb;font-family:Do,serif}main{width:min(100vw,177.7778vh);aspect-ratio:16/9;position:relative;container-type:inline-size;overflow:hidden;border:1px solid #a88148}
+#canh{position:absolute;inset:0;overflow:hidden;font-size:1.18cqw;background:#142b29}
+#canh:after{content:'';position:absolute;inset:0;border:1px solid transparent;border-image:url(../kham.svg) 42 / 2.25cqw;pointer-events:none;z-index:8}
+#nen,#lop,.veil,.mist{position:absolute;inset:0}
+#nen{background:url(canh.webp) no-repeat;background-size:200.8% 201.1%;filter:saturate(.84) contrast(.93);transition:filter .4s}
+.talk #nen{filter:saturate(.67) brightness(.76) blur(1.1px)}
+.veil{background:linear-gradient(0deg,#091c20d6,transparent 36%),radial-gradient(ellipse,#1f221300 50%,#17110452)}
+.mist{background:radial-gradient(ellipse at 47% 45%,#fff5cc33,transparent 52%);animation:float 13s ease-in-out infinite alternate;display:none}
+.dawn .mist{display:block}@keyframes float{to{translate:16% 4%}}
+.chan{position:absolute;bottom:18%;width:42%;height:74%;object-fit:contain;object-position:bottom;mask-image:linear-gradient(black 83%,transparent 99%);transition:filter .32s,opacity .45s;filter:drop-shadow(0 2px 7px #130b0950);opacity:0;pointer-events:none}
+.t{left:3%}.p{right:2%;transform:scaleX(-1)}.talk .chan{opacity:1}.talk .im{filter:brightness(.63) saturate(.6)}
+.giay{background:linear-gradient(117deg,#fffbf0ed 12%,#faf5e9e8 61%,#ecdfc5d9),url(../son-ha.png) center/cover;border:1px solid #bb955a;border-image:url(../kham.svg) 42 / 1.85cqw;box-shadow:inset 0 0 0 4px #f4e5c1,0 0 0 1px #886232,0 4px 14px #040f1577;color:#39291d}
+.thoai{position:absolute;left:8%;right:8%;bottom:5%;min-height:22%;display:grid;grid-template-columns:1fr auto;gap:1.4em;align-items:end;padding:2em 1.9em 1.35em}
+p,h2{margin:0}.thoai p{font:600 1.46em/1.55 Do;align-self:start}
+.bien{display:inline-block;font-weight:750;color:#f9e7be;background:linear-gradient(#234a40,#0e2424);border:1px solid #edc785;padding:.33em 1.2em;box-shadow:0 3px 5px #1d0d0750,inset 0 0 0 2px #112824}
+.ten{position:absolute;top:-1em;left:1.7em;font-size:1.18em}.ten.right{left:auto;right:1.7em}
+button{cursor:pointer;font:750 1.08em Do}button.son{border:1px solid transparent;border-image:url(../son.svg) 24 33 fill / 1em 1.53em;background:none;color:#fff3d4;text-shadow:0 2px 2px #65170e;letter-spacing:.04em;min-width:9em;padding:.6em 1.6em;line-height:1.35;filter:drop-shadow(0 2px 2px #19080466)}
+button:hover{filter:brightness(1.14)!important}button:focus-visible{outline:2px solid #d4a850;outline-offset:3px}
+.dan{position:absolute;inset:0;background:linear-gradient(0deg,#081615ed 1%,#0d1a19b0 17%,transparent 37%);display:flex;justify-content:center;align-items:end;padding-bottom:5.6%;text-shadow:0 2px 5px #110d06}
+.dan p{font-size:1.53em;font-weight:600;max-width:68%;line-height:1.55;text-align:center;text-wrap:balance;color:#fff5db}
+.dan .son,.map .son{position:absolute;bottom:6%;right:4%}
+.place{position:absolute;left:4%;top:6%;font-size:1.06em}
+.chon{position:absolute;bottom:6%;left:24%;width:52%;padding:1.2em 1.5em;text-align:center}
+.chon button{font-size:1.32em!important;width:100%}
+.qua{position:absolute;inset:0;background:#081e20ad;display:grid;place-items:center}
+.qua article{padding:2.2em 3em;text-align:center;width:51%;background-color:#faefdb}
+.qua svg{width:10em;display:block;margin:.65em auto}
+.qua h2{font-size:2em;color:#8b2d19}.qua p{font-size:1.38em;font-weight:700;color:#195247;margin:.55em auto 1.45em}
+.map{position:absolute;inset:0;background:#122521 url(../van-du/a/lua.webp) center/100% 100%}
+.map .bien{position:absolute;translate:-50% -50%;font-size:1em;padding:.25em .8em}
+.map .dat{background:#842c1d;color:#fff3ca;box-shadow:0 0 2em .7em #ffe697,inset 0 0 0 2px #6f2015;font-size:1.25em}
+.map h2{position:absolute;left:4%;top:5%;color:#244638;font-size:1.7em}
+.map svg{position:absolute;left:69%;top:69%;width:9%;color:#862c1b;filter:drop-shadow(0 0 2px #fff)}
+#lop>*{animation:in .48s ease-out both}@keyframes in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.week #nen{background-size:340% 320%;background-position:12% 19%!important}
+.week #nen:after{content:"";position:absolute;left:48.9%;top:61%;width:1.95%;height:1.32%;border-radius:50%;background:radial-gradient(ellipse at 38% 18%,#665f50,#191817 48%,#080807 80%);box-shadow:0 2px 1px #382616bf}
+</style></head><body>
+<main><section id="canh"><div id="nen"></div><div class="mist"></div><div class="veil"></div><img class="chan t" src="phu-chu.webp" alt="Phủ chủ"><canvas width="960" height="960" class="chan p" aria-label="Tiều Ẩn"></canvas><div id="lop" aria-live="polite"></div></section></main>
+<audio loop></audio>
+<script src="story.js"></script>
+<script>
+const $=s=>document.querySelector(s),left=$('.t'),right=$('.p'),scene=$('#canh'),text=$('#lop'),music=$('audio')
+const story=window.frameElement.parentElement.story
+const ev={"7":"so","8":"giay","20":"do","21":"vat","23":"co","24":"mo"}
+let bg,fx
+const make=k=>new Audio(k+'.mp3')
+music.src='Ripples.mp3'
+music.volume=0
+function ramp(el,v,secs,stop=false){
+ const t=performance.now(),start=el.volume
+ cancelAnimationFrame(el.frame)
+ function tick(now){
+  let p=Math.min(1,Math.max(0,(now-t)/(1000*secs)))
+  el.volume=Math.min(1,Math.max(0,start+(v-start)*p))
+  if(p<1)el.frame=requestAnimationFrame(tick)
+  else if(stop)el.pause()
+ }
+ el.frame=requestAnimationFrame(tick)
+}
+function sound(i){
+ const k=i<6?'san':i<12?'phong':i<22?'ben':i===22?'dem':'san'
+ if(i===story.first){music.currentTime=0;music.volume=0;music.play().catch(()=>{})}
+ ramp(music,story.music*.134*(i<15?1:i<19?.79:i<20?.64:i===20?.39:i===21?.58:i<24?.26:.76),i?1.25:2)
+ if(!bg||bg.id!==k||!i){
+  if(bg)ramp(bg,0,.55,true)
+  bg=make(k);bg.id=k;bg.loop=true;bg.volume=0;bg.play().catch(()=>{});ramp(bg,story.effects,.65)
+ }
+ if(fx){ramp(fx,0,.22,true);fx=null}
+ if(ev[i]){fx=make(ev[i]);fx.volume=story.effects;fx.play().catch(()=>{})}
+}
+const gift='<svg viewBox="0 0 150 115"><g transform="rotate(-10 75 57)" stroke="#704323" stroke-width="2.3" stroke-linejoin="round"><path fill="#b48443" d="M15 31L121 16L135 97L22 102Z"/><path fill="#ffe5a9" d="M15 22H132V95H15Z"/><path fill="#eed19a" d="M15 22L73 69L132 22Z"/><path d="M15 94L57 57M132 94L91 57"/><path fill="#a33622" stroke="#8c3a25" d="M68 21h10v74H68zM15 52h117v6H15z"/><circle cx="73" cy="56" r="15" fill="#90331e"/><path stroke="#edbf6b" fill="none" d="M63 56l10-10 10 10-10 10zM69 56l4-4 4 4-4 4Z"/></g></svg>'
+let idx=0,draw,started=0
+const pos=[[0,0],[100,0],[0,100],[100,100]]
+function render(i){
+ idx=i;started=performance.now()
+ const {bg,role:r,text:t,title}=steps[i],talk=['a','n','chon'].includes(r),a=r!=='n'
+ scene.className=(talk?'talk ':'')+(bg===0?'dawn':'')
+ $('#nen').style.backgroundPosition=(pos[bg]||pos[0]).join('% ')+'%'
+ scene.classList.toggle('week',i===23);left.classList.toggle('im',!a);right.classList.toggle('im',a)
+ let btn='<button class="son">Tiếp</button>'
+ if(r==='chon')text.innerHTML='<div class="chon giay"><button class="son">'+t+'</button></div>'
+ else if(talk)text.innerHTML='<div class="thoai giay"><span class="ten bien '+(a?'':'right')+'">'+(a?'Phủ chủ':'Tiều Ẩn')+'</span><p>'+t+'</p>'+btn+'</div>'
+ else if(r==='qua')text.innerHTML='<div class="qua"><article class="giay"><span class="bien">Kỷ vật</span>'+gift+'<h2>'+t+'</h2><p>+2% sức chiêu cho cả đội ra sân</p>'+btn+'</article></div>'
+ else if(r==='map')text.innerHTML='<div class="map"><h2>Vân Du</h2>'+['Núi Tản','Phong Châu','Thăng Long','Phù Đổng','Vân Đồn','Hoa Lư','Lam Sơn','Dạ Trạch'].map((x,j)=>'<span class="bien '+(j===7?'dat':'')+'" style="left:'+ [14,39,64,87,84,41,13,76][j]+'%;top:'+ [37,24,39,25,64,55,86,89][j]+'%">'+x+'</span>').join('')+'<svg viewBox="0 0 120 110" fill="currentColor">'+[0,1,2,3].map(j=>'<g transform="translate('+(14+19*j)+' '+(13+19*j+(j%2)*10)+') rotate(135)"><ellipse rx="6" ry="10"/><ellipse cy="13" rx="5" ry="4"/></g>').join('')+'</svg><button class="son">Về phủ</button></div>'
+ else text.innerHTML='<div class="dan">'+(title?'<span class="bien place">'+title+'</span>':'')+'<p>'+t+'</p>'+btn+'</div>'
+ portrait(.3)
+}
+function portrait(t){if(draw&&scene.classList.contains('talk'))draw(right,steps[idx].role==='n'?1:0,true,t%6)}
+function tick(now){portrait((now-started)/1000);requestAnimationFrame(tick)}
+function next(){if(!draw)return;
+ if(idx===story.last)return story.finish()
+ if(music.paused)music.play().catch(()=>{})
+ if(bg?.paused)bg.play().catch(()=>{})
+ render(idx+1);sound(idx)
+}
+scene.onclick=e=>{if(steps[idx].role!=='chon'||e.target.closest('button'))next()}
+addEventListener('keydown',e=>{if(['Space','Enter','NumpadEnter'].includes(e.code)){e.preventDefault();if(!e.repeat)next()}})
+window.ready=parent.GSAdvisorRig(768).then(x=>{draw=x;render(story.first);sound(idx);requestAnimationFrame(tick)})
+</script></body></html>

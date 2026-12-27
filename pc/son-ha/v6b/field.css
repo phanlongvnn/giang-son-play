@@ -1,0 +1,136 @@
+/* Thám báo */
+.scoutNav{display:grid;grid-template-columns:repeat(6,1fr);gap:.36em}
+.scoutNav button,.scoutTitle{display:flex;align-items:center;justify-content:center;gap:.45em}
+.scoutNav button{flex-direction:column;padding:.45em .2em}
+.scoutNav button.picked{background:var(--vang);color:var(--son-dam);box-shadow:inset 0 -3px var(--xau)}
+.scoutSeal{width:1.65em;height:1.65em;vertical-align:middle}
+.scoutNav .scoutSeal,.scoutTitle .scoutSeal{width:2.4em;height:2.4em}
+.roleGrid button:has(.scoutSeal){display:grid;grid-template-columns:auto 1fr auto;gap:.65em;align-items:center;text-align:left}
+.roleGrid button .scoutSeal{width:3.2em;height:3.2em}
+.roleGrid button span:has(.scoutFace){display:flex;justify-content:end}
+.scoutFace{width:2.6em;height:3.2em;object-fit:contain;filter:drop-shadow(0 2px 1px color-mix(in srgb,var(--muc) 30%,transparent))}
+.compareStat{cursor:help}
+.compareStat:is(:hover,:focus-visible){outline:2px solid var(--dong-dam);background:var(--nga)}
+#hint.compareTip{width:24em;font-variant-numeric:tabular-nums}
+.compareTip strong{color:var(--vang);font:700 var(--c4) var(--serif)}
+#hint.compareTip small{display:block;color:var(--giay-3);margin:.5em 0}
+.compareTip div{display:grid;grid-template-columns:1fr auto 5em;text-align:right;border-top:1px solid color-mix(in srgb,var(--vang) 28%,transparent);padding:.32em 0}
+.compareTip span{text-align:left}
+.compareTip .better{color:var(--ngoc-sang)}
+.compareTip .worse{color:var(--son-sang)}
+/* Xếp đội */
+.squad .detail .preview{background:url(phu-yard.png) center 30%/cover;box-shadow:inset 0 0 2em color-mix(in srgb,var(--muc) 53%,transparent)}
+/* Chiến thuật */
+#popup:is(.commandRoom,.upgradeDeck){width:min(92vw,66em);padding:1.15em 1.45em;max-height:96vh;overflow:auto}
+#popup:is(.commandRoom,.upgradeDeck) .body{gap:.68em;padding:.75em 0}
+.tacticGrid{display:grid;grid-template-columns:30% 1fr;gap:1.2em}
+.planList{display:grid;gap:.34em;grid-template-rows:repeat(4,1fr)}
+#popup .planList button{display:flex;gap:.65em;align-items:center;text-align:left;padding:.36em .72em}
+#popup .planList button.picked{background:var(--vang);color:var(--son-dam);box-shadow:inset .23em 0 var(--xau),inset 0 0 0 1px var(--dong)}
+.planList button :is(svg,img){width:2.1em;height:2.1em}
+.planList small{display:block}
+#popup .planList .advised{color:var(--son);font-weight:700;line-height:1.25}
+.tacticGrid p{margin:0}
+.tacticGrid .stack{gap:.4em}
+.planMap{position:relative;flex:1;min-height:16em;isolation:isolate;background:linear-gradient(color-mix(in srgb,var(--nen-2) 85%,transparent),color-mix(in srgb,var(--nen-2) 92%,transparent)),url(phu-yard.png) center/cover;border:2px solid var(--dong-dam);box-shadow:inset 0 0 0 3px var(--nen-2),inset 0 0 0 4px color-mix(in srgb,var(--vang) 60%,transparent)}
+.planMap>svg{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(90deg,transparent 59.8%,color-mix(in srgb,var(--dong) 35%,transparent) 60%,transparent 60.2%)}
+.routes path{stroke-dasharray:6 4;vector-effect:non-scaling-stroke;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-20}}
+#popup .tactMan,.targetMan{position:absolute;transform:translate(-50%,-50%);border-radius:50%;min-height:0;width:3.1em;height:3.1em;padding:0;border:2px solid var(--nga-2);background:var(--ngoc);color:var(--nga);display:grid;place-items:center}
+#popup .tactMan.marked{border-color:var(--vang);box-shadow:0 0 0 3px var(--dong),0 0 1em var(--vang)}
+#popup .tactMan img{width:2.85em;height:2.85em;object-fit:contain}
+#popup .tactMan{border-radius:0}
+#popup .tactMan small{position:absolute;top:100%;white-space:nowrap;color:var(--nga);background:var(--nen-2);padding:0 .35em}
+.targetMan{background:var(--son-dam);border-color:var(--son-sang);font-size:var(--c2);font-style:normal}
+.targetMan.aim{outline:1px solid var(--vang);outline-offset:4px}
+.planOrders{display:flex;align-items:center;gap:.7em;flex-wrap:wrap;border-top:1px solid var(--dong);padding-top:.55em}
+/* Hàng chọn thêm (Hộ vệ, Tùy chỉnh) luôn giữ chỗ để hộp không đổi cao khi đổi hành vi. */
+.planExtra{flex-basis:100%;min-height:2.8em;display:flex;align-items:center;gap:.7em}
+.planOrders img,.deckHead img{width:3.6em;height:3.6em;object-fit:contain}
+.planHint{margin-right:auto;font-size:var(--c2)}
+/* Thẻ phát triển */
+.deckHead,.originSkill{display:flex;align-items:center;gap:.8em}
+.deckHead>div:last-child{margin-left:auto;text-align:right}
+.deckHead .caption{display:block}
+.offerDeck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;background:radial-gradient(ellipse,var(--ngoc-2),var(--nen-2));padding:1em;border:2px solid var(--dong-dam)}
+#popup .offer{--tone:var(--pham-1);display:flex;position:relative;flex-direction:column;gap:.4em;align-items:center;justify-content:flex-start;white-space:normal;padding:.9em .8em 1.15em;min-height:17em;background:radial-gradient(ellipse at 50% 25%,var(--giay),var(--giay-3));border:2px solid var(--dong);box-shadow:inset 0 0 0 3px var(--nga),inset 0 0 0 4px var(--tone),0 4px 8px color-mix(in srgb,var(--nen) 33%,transparent);transition:transform .16s}
+#popup .tone1{--tone:var(--pham-2)}
+#popup .tone2{--tone:var(--pham-3)}
+#popup .tone3{--tone:var(--pham-4)}
+#popup .toneSkill{--tone:var(--ngoc-2)}
+#popup .offer:is(:hover,:focus-visible){transform:translateY(-.25em);filter:brightness(1.04)}
+#popup .offer[aria-pressed=true]{outline:3px solid var(--vang);outline-offset:2px;background:radial-gradient(ellipse at 50% 25%,var(--giay),var(--vang))}
+.offer kbd{position:absolute;left:.75em;top:.75em;background:var(--tone);color:var(--giay);padding:.1em .42em}
+.grade{font-size:var(--c2);color:var(--tone);text-transform:uppercase;letter-spacing:.09em}
+.medallion{display:grid;place-items:center;width:5em;height:5em;background:var(--nga);border:double 4px var(--tone);border-radius:50%;margin:.25em;box-shadow:0 .25em .6em color-mix(in srgb,var(--son-dam) 20%,transparent)}
+#popup .medallion :is(img,svg){width:3.4em;height:3.4em;object-fit:contain}
+#popup .medallion .branchArt{width:4.5em;height:4.5em;border-radius:50%}
+.offer strong{font:700 var(--c5) var(--serif)}
+.offer>b{color:var(--tone);font-size:var(--c4)}
+.offerCopy,.forecast{font-weight:400;line-height:1.35}
+.forecast{margin-top:auto;display:grid;gap:.18em;border-top:1px solid color-mix(in srgb,var(--dong-dam) 53%,transparent);padding-top:.48em}
+.forecast b{color:var(--tot)}
+.deckRead{min-height:2.6em;display:block;text-align:center;line-height:1.3}
+.deckRead b{color:var(--son);margin-right:.65em}
+@media(prefers-reduced-motion:reduce){.routes path{animation:none}#popup .offer{transition:none}}
+
+
+.targetMan{width:4.4em;border-radius:45%;text-align:center}
+#popup .offer[aria-pressed=true]::after{content:'✓';position:absolute;top:.38em;right:.48em;color:var(--giay);background:var(--pham-4);border-radius:50%;width:1.5em;line-height:1.5em}
+#popup .planList button:disabled{opacity:.73}
+#popup .planList .scoutSeal{flex-shrink:0}
+
+/* Cơ sở trong phủ */
+.estateScene{display:block;aspect-ratio:16/9;width:100%;background-size:201% 201%;box-shadow:inset 0 0 0 1px var(--dong-dam),inset 0 0 .6em color-mix(in srgb,var(--son-dam) 44%,transparent)}
+.estate1{background-image:url(phu-estate-1.png)}
+.estate2{background-image:url(phu-estate-2.png)}
+.workshop button:has(.estateScene){display:grid;grid-template-columns:46% 1fr;grid-template-rows:1fr 1fr;padding:.35em .55em;gap:.25em .75em;container-type:size;overflow:hidden}
+.workshop .estateScene{grid-row:1/3;max-width:177cqh;justify-self:center}
+/* Đang chọn dùng vàng; xanh ngọc để dành cho nút nên bấm. */
+.workshop button.picked:has(.estateScene){background:var(--vang);color:var(--son-dam);box-shadow:inset 3px 0 var(--xau),inset 0 0 0 1px var(--dong)}
+.workshop button.picked:has(.estateScene) small{color:var(--dong-dam)}
+.facilityArt:has(.estateScene){container-type:size;display:grid;place-items:center;grid-template-columns:100%}
+.facilityArt .estateScene{max-width:177cqh}
+.squad .detail .preview{background-position:center 12%}
+
+.profile-portrait{background:linear-gradient(color-mix(in srgb,var(--nga) 27%,transparent),color-mix(in srgb,var(--nga) 33%,transparent)),url(phu-yard.png) center/cover}
+
+/* Bản đồ chiến thuật: giữ nguyên vị trí sơ đồ và hàng nút khi đổi quân. */
+#popup.commandRoom{width:min(94vw,69em);padding:1em 1.45em}
+#popup.commandRoom .body{gap:.85em;padding:.85em 0 .25em}
+.commandRoom .tacticGrid{grid-template-columns:25% minmax(0,1fr);gap:1.25em}
+.commandRoom .tacticGrid>.stack{display:grid;grid-template-rows:2em 1.6em 18em;gap:.35em;min-width:0}
+.commandRoom .planHeading{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.commandRoom .planHeading h2{font-size:1.35em;white-space:nowrap}
+.commandRoom .planHeading small{font-weight:700;color:var(--ngoc);text-align:right;font-size:.79em}
+#popup.commandRoom .planList small{margin-top:.32em;font-size:.82em;font-weight:400}
+#popup.commandRoom .planList .advised{font-size:.75em;font-style:normal}
+#popup.commandRoom .planMap{min-height:0}
+.commandRoom .planMap>svg{background:none}
+.planLegend{position:absolute;inset:.6em 1.25em auto;display:flex;justify-content:space-between;align-items:center;color:#f3e7cd;font-size:.74em}
+.planLegend b{text-transform:uppercase;letter-spacing:.08em}
+.planLegend span{display:flex;align-items:center;gap:.55em}
+.planLegend span:before,.planLegend i{content:"";width:2em;border-top:2px solid #85d7bd}
+.planLegend i{border-top-style:dashed;margin-left:.4em}
+#popup.commandRoom .tactMan{width:3em;height:3em;border-color:#91cbb7;font-size:1em}
+#popup.commandRoom .tactMan img{width:100%;height:100%;min-height:0}
+#popup.commandRoom .tactMan.marked{border-color:#ffdc88;outline:2px solid #ebbc64;outline-offset:2px;box-shadow:0 0 .9em #ffc4575c}
+#popup.commandRoom .targetMan{width:2.55em;height:2.55em;font-size:1em;background:#812919;border-color:#ebad80;color:#ffeace}
+.commandRoom .targetMan svg{width:1.35em;height:1.35em}
+#popup.commandRoom :is(.tactMan,.targetMan) small{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);background:#102a29;color:#fff3db;white-space:nowrap;padding:.04em .34em;font-size:.75em;font-weight:700;line-height:1.25}
+#popup.commandRoom .tactMan.ward small{background:#ffe2a2;color:#632311}
+#popup.commandRoom .body .planOrders{grid-template-columns:3.6em 11.4em minmax(0,1fr);align-items:start;height:8.4em;padding-top:.85em}
+.commandRoom .planOrders>div:nth-child(2){align-self:start;padding-top:.35em}
+.commandRoom .planOrders>div:nth-child(2) b{font-size:1.04em}
+.commandRoom .planControls{min-width:0}
+#popup.commandRoom .planControls .behaviorBar{display:flex;flex-wrap:nowrap;gap:.35em}
+#popup.commandRoom .planControls .behaviorBar button{padding:.62em .55em;font-size:.87em;white-space:nowrap}
+#popup.commandRoom .planControls .planExtra{min-height:3.3em;font-size:.94em}
+.commandRoom .planControls small{color:var(--dong-dam)}
+#popup.commandRoom .actions .orderInstruction{margin-right:auto;color:var(--ngoc);font-size:.86em;text-align:left}
+@media(max-aspect-ratio:3/2){
+ #popup.commandRoom .planControls .behaviorBar button{font-size:.79em}
+}
+@media(min-aspect-ratio:19/10){
+ .commandRoom .tacticGrid>.stack{grid-template-rows:2em 1.6em 16em}
+}

@@ -1,0 +1,22 @@
+#game.manor button.mainQuest{
+ position:absolute;transform:none;z-index:4;right:2.2%;top:calc(var(--above, 0%) + 3.4%);width:34%;max-height:25%;display:flex;align-items:center;gap:.7em;text-align:left;
+ padding:.6em .95em;font-size:var(--c3);color:var(--nen-2);white-space:normal;
+ background:var(--sheet);border:1px solid var(--dong);border-radius:0;box-shadow:inset 0 0 0 3px var(--giay-2),0 0 0 1px var(--dong-dam),0 3px 9px color-mix(in srgb,var(--nen) 40%,transparent)
+}
+#game.manor .mainQuest>span{flex:1;min-width:0;display:grid;gap:.12em}
+.mainQuest small{font-weight:600;color:var(--dong-dam)}
+.mainQuest b{font:700 var(--c3)/1.25 var(--serif);text-wrap:balance}
+.mainQuest>strong{color:var(--xau);white-space:nowrap}
+.mainQuest img{height:2.7em}
+.mainQuest .questDone{
+ position:absolute;inset:3px;display:grid;place-items:center;background:var(--giay-2);color:var(--son);font:700 var(--c4) var(--sans);pointer-events:none;
+ animation:questDone 1.7s ease-in both
+}
+@keyframes questDone{0%{opacity:0;scale:1.12}12%,70%{opacity:1;scale:1}100%{opacity:0}}
+.questCoin{position:fixed;z-index:60;width:34px;pointer-events:none}
+.questGlow{outline:3px solid var(--vang)!important;outline-offset:2px;box-shadow:0 0 0 6px color-mix(in srgb,var(--dong-dam) 50%,transparent),0 0 20px 4px color-mix(in srgb,var(--vang) 80%,transparent)!important;animation:questGlow 1.25s ease-in-out infinite alternate}
+.questAim{outline:3px dashed var(--vang)!important;outline-offset:2px}
+@keyframes questGlow{from{outline-color:var(--vang)}to{outline-color:var(--nga);box-shadow:0 0 0 6px color-mix(in srgb,var(--dong-dam) 38%,transparent),0 0 30px 9px var(--vang)}}
+.questHand{position:fixed;z-index:60;width:30px;height:30px;margin:-15px;border-radius:50%;pointer-events:none;background:radial-gradient(var(--nga) 25%,color-mix(in srgb,var(--vang) 85%,transparent) 45%,transparent 72%);box-shadow:0 0 0 2px var(--nga)}
+.lootGrowth{display:flex;gap:.5em;font-weight:700}
+@media(prefers-reduced-motion:reduce){.questGlow{animation:none}.mainQuest .questDone{animation:questDone 1.7s steps(1) both}}

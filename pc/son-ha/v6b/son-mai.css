@@ -1,0 +1,554 @@
+/* Sơn mài V6B. Tách màu nền, nẹp khảm co giãn và chữ khỏi tranh. */
+:root {
+ --ink:var(--muc);--gold:var(--vang);--pine:var(--ngoc);--red:var(--son);--rule:color-mix(in srgb,var(--dong-dam) 30%,transparent);
+ --lacquer:linear-gradient(110deg,var(--nen),var(--nen-2) 52%,var(--nen));
+ --sheet:linear-gradient(117deg,color-mix(in srgb,var(--giay) 93%,transparent) 12%,color-mix(in srgb,var(--giay) 86%,transparent) 61%,color-mix(in srgb,var(--giay-2) 80%,transparent)),url(son-ha.png) center/cover;
+ --inlay:url(kham.svg) 42 / clamp(20px,1.85vw,42px);
+ --gilt:linear-gradient(100deg,var(--dong-dam),var(--vang) 25%,var(--dong) 43%,var(--nga) 52%,var(--dong) 77%,var(--vang));
+}
+body {font-variant-numeric:tabular-nums}
+#game:not(.foundation){
+ background:linear-gradient(115deg,color-mix(in srgb,var(--nen) 94%,transparent),color-mix(in srgb,var(--nen) 86%,transparent) 45%,color-mix(in srgb,var(--nen) 94%,transparent)),url(son-ha.png) center/cover
+}
+#game .top,:root .qs-book header{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 88%,transparent) 10%,transparent 32% 68%,color-mix(in srgb,var(--nen) 93%,transparent) 86%),url(son-thuy.svg) center/100% 100% no-repeat,var(--lacquer);
+ border-bottom:1px solid color-mix(in srgb,var(--dong) 68%,transparent);box-shadow:inset 0 -4px color-mix(in srgb,var(--nen) 27%,transparent);
+ padding:.34em 1.75vw;min-height:7.9vh;isolation:isolate
+}
+#game .top::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url(trong-dong.svg) center/19em auto no-repeat;opacity:.19
+}
+#game .brand{max-width:34vw;font-size:var(--c4);gap:.58em;letter-spacing:0;color:var(--nga)}
+.brand span{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#game .brand .seal{width:2.36em;height:2.36em}
+#game .date{
+ font-size:var(--c3);line-height:1.35;letter-spacing:.025em;color:var(--nga);text-shadow:0 1px 3px var(--nen);
+ white-space:nowrap
+}
+#game .date small{display:flex;align-items:center;justify-content:center;gap:.76em;
+ font:700 var(--c1)/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--vang)}
+.date small::before,.date small::after{content:"";height:1px;width:2.6em;background:linear-gradient(90deg,transparent,var(--vang))}
+.date small::after{scale:-1 1}
+#game .coins{font-size:var(--c3);color:var(--vang);gap:.4em}
+/* Nút Hướng dẫn chỉ có đầu mùa 1: nhường chỗ bằng cách thu Bách khoa còn biểu tượng. */
+#game .top:has(.link) .qsBook{font-size:0;gap:0}#game .top:has(.link) .qsBook :is(.icon,kbd){font-size:var(--c3)}#game .top:has(.link) .qsBook kbd{display:none}
+#game .top .qsBook{display:inline-flex;align-items:center;gap:.4em}
+#game .top .test{display:flex;gap:.54em;color:var(--giay-2);align-items:center;border-left:1px solid color-mix(in srgb,var(--dong) 47%,transparent);padding:.45em .05em .45em 1.14em}
+#game .top .test .mark{width:1.36em;height:1.36em}
+#game :is(.top,nav) kbd{
+ display:inline-grid;place-items:center;min-width:1.5em;height:1.52em;padding:0 .22em;line-height:1;
+ border:1px solid color-mix(in srgb,var(--giay-3) 46%,transparent);border-radius:2px;color:var(--nga-2);font-size:var(--c1);opacity:.88
+}
+#game nav{
+ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;
+ padding:0 1.45vw;background:linear-gradient(var(--nen-2),var(--nen));
+ border:0;border-bottom:1px solid var(--dong);box-shadow:0 3px 8px color-mix(in srgb,var(--nen) 50%,transparent)
+}
+#game nav button{
+ position:relative;color:var(--giay-2);line-height:1.25;gap:.59em;font-size:var(--c3);
+ padding:.58em .15em;letter-spacing:.01em;font-weight:600;white-space:nowrap;
+ background:linear-gradient(color-mix(in srgb,var(--vang) 25%,transparent),color-mix(in srgb,var(--vang) 25%,transparent)) left center/1px 49% no-repeat;
+ border:none;box-shadow:none;transition:color .15s,background-color .15s
+}
+#game nav button:first-child{background-image:none}
+#game nav button .icon{width:1.38em;height:1.38em;transform:scale(1.12);filter:none}
+#game nav button:hover{color:var(--giay);background-color:color-mix(in srgb,var(--vang) 9%,transparent);filter:none}
+#game nav button.active{
+ color:var(--muc);text-shadow:0 1px 1px color-mix(in srgb,var(--nga) 45%,transparent);font-weight:700;
+ background:linear-gradient(110deg,color-mix(in srgb,var(--vang) 94%,transparent),color-mix(in srgb,var(--nga) 90%,transparent) 52%,color-mix(in srgb,var(--dong) 96%,transparent)),url(trong-dong.svg) 105% 50%/6em no-repeat;
+ box-shadow:inset 0 2px var(--nga),inset 0 -3px var(--dong-dam)
+}
+#game nav button.active::after{
+ content:"";position:absolute;bottom:0;left:50%;width:.4em;height:.4em;
+ background:var(--dong-dam);border:0;box-shadow:0 0 0 1px var(--vang);
+ transform:translate(-50%,-2px) rotate(45deg);z-index:2;pointer-events:none
+}
+#game nav button.active .icon{filter:brightness(.225) sepia(1) saturate(1.7)}
+#game nav .active kbd{color:var(--muc);border-color:color-mix(in srgb,var(--muc-2) 65%,transparent)}
+#game>article{margin:1.65vh 1.45vw}
+#game .split{gap:1.18vw}
+#game>footer{
+ background:var(--gilt) top/100% 1px no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--nen) 85%,transparent),color-mix(in srgb,var(--nen) 61%,transparent),color-mix(in srgb,var(--nen) 93%,transparent)),url(son-thuy.svg) center/100% 100%,var(--lacquer);
+ border:none;box-shadow:0 -4px 13px color-mix(in srgb,var(--nen) 36%,transparent);padding:.48em 1.45vw;min-height:8.4vh
+}
+#game>footer button:not(.red,.jade),#game .teamStrategy,.foundation .top button{
+ background:linear-gradient(115deg,color-mix(in srgb,var(--nen-2) 68%,transparent),color-mix(in srgb,var(--nen) 76%,transparent));color:var(--giay-2);
+ border:1px solid color-mix(in srgb,var(--dong) 66%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--nen) 36%,transparent)
+}
+#game>footer button:disabled{opacity:.56}
+#game>footer button:not(.red):enabled:hover,#game .teamStrategy:hover{border-color:var(--vang);background-color:var(--ngoc-2)}
+:is(#game,#popup) button.red{
+ border:1px solid transparent;border-image:url(son.svg) 24 33 fill / 1em 1.53em;
+ background:none;box-shadow:none;color:var(--nga);text-shadow:0 2px 2px var(--son-dam);
+ letter-spacing:.04em;min-width:10.55em;padding:.64em 1.62em;line-height:1.3;
+ filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--nen) 40%,transparent))
+}
+#game>footer .red{min-width:12.4em}
+/* Nhãn phím vẽ bằng CSS để không lẫn vào chữ của nút. */
+#game:not(.practice)>footer .commands :is(.red,.quick):enabled::after{
+ content:var(--phim-go);display:inline-grid;place-items:center;min-width:1.5em;height:1.52em;
+ margin-left:.7em;padding:0 .35em;box-sizing:border-box;vertical-align:.1em;
+ border:1px solid currentColor;border-radius:2px;font:600 var(--c1)/1 var(--sans);letter-spacing:0;text-shadow:none;opacity:.88
+}
+#game:not(.practice)>footer .commands .quick:enabled::after{content:var(--phim-quick)}
+:is(#game,#popup) button.jade{
+ color:var(--nga);background:linear-gradient(115deg,var(--ngoc),var(--ngoc-2) 55%,var(--nen-2));
+ border:1px solid var(--ngoc);box-shadow:inset 0 0 0 2px var(--nen-2),inset 0 0 0 3px color-mix(in srgb,var(--vang) 50%,transparent),0 2px 3px color-mix(in srgb,var(--nen) 15%,transparent)
+}
+:is(#game,#popup) button:is(.red,.jade):enabled:hover{filter:brightness(1.16) drop-shadow(0 2px 5px color-mix(in srgb,var(--dong) 27%,transparent))}
+:is(#game,#popup) button:is(.red,.jade):enabled:active{filter:brightness(.9)}
+#game button:focus-visible,#popup button:focus-visible{
+ outline:2px solid var(--nga);outline-offset:1px;box-shadow:0 0 0 5px var(--dong-dam)
+}
+#game nav button:focus-visible{outline-offset:-4px;outline-color:var(--giay)}
+#game nav button.active:focus-visible{outline-color:var(--son-dam)}
+#game .paper,#popup:not(.book),:root dialog.qs-book {
+ background:var(--sheet);border:1px solid var(--dong);border-image:var(--inlay);
+ box-shadow:inset 0 0 0 4px var(--giay-2),0 0 0 1px var(--dong-dam),0 4px 14px color-mix(in srgb,var(--nen) 47%,transparent);
+ color:var(--ink)
+}
+#game .paper h2,#popup:not(.book) header h2{color:var(--nen-2);font-weight:700;letter-spacing:-.018em}
+#game .paper .caption,#popup .caption{font-weight:700;color:var(--son);letter-spacing:.085em}
+#popup:not(.book) header h2::before,#game .split>.paper:first-child:not(.tournament) h2:first-child::before{
+ content:"";display:inline-block;width:.42em;height:.42em;vertical-align:.15em;
+ background:var(--xau);rotate:45deg;outline:1px solid var(--dong);outline-offset:2px;margin:0 .66em 0 .22em
+}
+#popup::backdrop{background:color-mix(in srgb,var(--nen) 69%,transparent);backdrop-filter:blur(4px)}
+#hint,#toast,.manor .manorSite span{background:color-mix(in srgb,var(--nen) 98%,transparent);border:1px solid var(--vang);border-radius:1px;box-shadow:0 4px 10px color-mix(in srgb,var(--nen) 47%,transparent);color:var(--nga)}
+#toast{bottom:10vh;border-left:3px solid var(--vang)}
+#game .paper button:not(.red,.jade,.bare,.tableLine,.picked,.weekCell,.recruit,.fitness,.manorGoal,.club,.reserve,.tradeRow,.demandDeal),#popup:not(.book) .actions button:not(.red,.jade,.bare){
+ background:linear-gradient(107deg,color-mix(in srgb,var(--giay) 65%,transparent),color-mix(in srgb,var(--giay-2) 54%,transparent));border-color:color-mix(in srgb,var(--dong) 65%,transparent)
+}
+#game .paper button:not(.red,.jade,.bare,.tableLine,.picked,.weekCell,.recruit,.fitness):enabled:hover,#popup .actions button:not(.red,.jade,.bare):enabled:hover{
+ filter:none;background:var(--giay);border-color:var(--dong-dam);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dong) 53%,transparent)
+}
+#game :is(.workshop,.scoutNav,.foundMarks,.foundSets,.choicesNav,.marketList) button.picked{
+ background:linear-gradient(110deg,var(--vang),var(--nga) 56%,var(--vang));color:var(--muc);
+ border-color:var(--dong-dam);box-shadow:inset 0 0 0 2px var(--nga),inset 0 0 0 3px var(--dong)
+}
+#game .paper :is(select,input:not([type=checkbox])){background-color:var(--giay);color:var(--ink);border-color:var(--dong);accent-color:var(--pine)}
+#game .paper :is(select,input):focus-visible{outline:2px solid var(--dong-dam);outline-offset:1px}
+#game :is(.paper,.stack) .rule{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+ #game nav button .icon{transition:translate .17s}
+ #game nav button:hover .icon{translate:0 -2px}
+ #game.foundation .foundArt{animation:vao .18s ease-out}
+ @keyframes vao{from{opacity:.8;translate:0 2px}}
+}
+
+/* Sân và nhiệm vụ cùng cột, tranh luôn giữ 16:9. */
+#game{--left-panel:2fr}
+#game:is(.manor,.travel,.squad,.market,.facility,.scouts,.league)>article>.split{grid-template-columns:minmax(0,var(--left-panel)) minmax(0,1fr)}
+#game.manor .land{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.18vh;grid-template-columns:100%}
+#game.manor .scenery{container-type:size;min-height:0;position:relative;overflow:clip;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 93%,transparent),color-mix(in srgb,var(--nen-2) 95%,transparent),color-mix(in srgb,var(--nen) 93%,transparent)),url(son-ha.png) center/cover;
+ box-shadow:0 0 0 1px var(--dong)}
+#game.manor .village{
+ /* Phóng cùng lúc tranh và vùng bấm. Giữ viền, đồng hồ và quân sư trong phần nhìn thấy. */
+ --trim:calc(28.125cqw - 50cqh);
+ --shift:max(0px,min(var(--trim),5cqw));
+ --above:calc(var(--trim) - var(--shift));
+ --below:calc(var(--trim) + var(--shift));
+ position:absolute;top:calc(50% + var(--shift));translate:0 -50%;left:0;width:100%;aspect-ratio:16/9;box-shadow:0 0 0 1px var(--dong),0 3px 14px color-mix(in srgb,var(--nen) 47%,transparent)
+}
+#game.manor .village::after{inset-block:var(--above) var(--below)}
+#game.manor .village .yard-hour{top:calc(var(--above) + 2.6%)}
+#game .village::after,.foundation .foundArt::after{
+ content:"";position:absolute;pointer-events:none;inset:0;border:1px solid transparent;
+ border-image:url(kham.svg) 42 / clamp(30px,3.1vw,62px);filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--muc) 66%,transparent))
+}
+#game .land .quests{
+ display:flex;align-items:stretch;padding:.45em .36em;gap:.3em;
+ background:var(--sheet);background-position:center,center bottom;border:1px solid var(--dong);border-image:var(--inlay);box-shadow:inset 0 0 0 3px var(--giay-2),0 0 0 1px var(--dong-dam);
+ font-size:var(--c3);min-height:4.5em
+}
+#game.manor .quests .questRow{
+ flex:1;gap:.7em;grid-template-columns:1.8em minmax(0,1fr) auto;border:none;
+ padding:.28em .78em;min-width:0;font-weight:600;color:var(--nen-2)
+}
+#game.manor .quests .questRow+.questRow{border-left:1px solid color-mix(in srgb,var(--dong) 50%,transparent)}
+#game.manor .quests .questRow span{white-space:normal;overflow:visible;line-height:1.28;text-wrap:balance}
+#game.manor .quests .questRow strong{font:700 var(--c3) var(--sans);color:var(--xau)}
+#game.manor .quests .questRow .mark{height:1.76em;width:1.76em;color:var(--dong-dam)}
+#game.manor .quests .questRow:is(:hover,:focus-visible){background:color-mix(in srgb,var(--giay-3) 44%,transparent)}
+:root #game.manor .qs-home{bottom:calc(var(--below) + 2.6%);left:1.7%;border-radius:50%;border:2px solid var(--vang);background:color-mix(in srgb,var(--nen-2) 92%,transparent);box-shadow:0 2px 6px color-mix(in srgb,var(--nen) 67%,transparent)}
+:root #game.manor .qs-home canvas{border-radius:50%}
+#game .matchup{justify-content:space-between;gap:.36em;padding:1em 1.18em}
+#game .matchup>.caption{
+ display:flex;align-items:center;justify-content:center;gap:.75em;color:var(--son);border:none;
+ padding:.16em 0;font:700 var(--c4)/1.35 var(--serif);letter-spacing:.085em
+}
+#game .matchup>.caption::before,#game .matchup>.caption::after{
+ content:"";height:1px;background:linear-gradient(90deg,transparent,var(--dong));flex:1
+}
+#game .matchup>.caption::after{scale:-1 1}
+#game .matchup .duel{
+ background:linear-gradient(0deg,color-mix(in srgb,var(--nen) 95%,transparent),color-mix(in srgb,var(--nen-2) 40%,transparent) 66%,color-mix(in srgb,var(--nen) 81%,transparent)),url(giai-hoi.png) center 57%/cover;
+ color:var(--nga);padding:.93em .36em 1.06em;border-block:2px solid var(--dong);
+ text-shadow:0 2px 3px var(--nen);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);position:relative;isolation:isolate
+}
+#game .matchup .duel::before{content:"";inset:0;position:absolute;z-index:-1;background:url(trong-dong.svg) center / auto 150% no-repeat;opacity:.34}
+#game .duel>div{min-width:0}
+#game .duel h3{font-size:var(--c4);overflow-wrap:anywhere;text-shadow:0 1px 3px var(--nen)}
+#game .duel .seal{width:min(5.25em,10vh);height:min(5.25em,10vh);filter:drop-shadow(0 3px 3px color-mix(in srgb,var(--nen) 60%,transparent))}
+#game .duel strong{font:italic 700 var(--c5)/1.32 var(--serif);color:var(--nga);text-shadow:0 1px 2px var(--nen),0 0 4px var(--nen),0 0 9px var(--nen),0 0 9px var(--nen)}
+#game .duel small{color:var(--nga);font-weight:600}
+#game .strength{background:none;padding:.16em .25em .4em}
+#game .strength .pair{padding:0 0 .28em;border:0;color:var(--ngoc)}
+#game .strength .pair b:last-child{color:var(--pham-4);font:700 var(--c4) var(--sans)}
+#game .strength .bar{margin-top:.12em;background:var(--xau);height:.5em;box-shadow:0 0 0 1px var(--dong);transform:skewX(-22deg)}
+#game .strength .bar i{background:var(--ngoc-2);border-right:3px solid var(--nga)}
+#game .matchup .smallgap{gap:.54em;border:none;padding:.24em .12em}
+#game .matchup .smallgap>.rule{font-weight:600;padding:.1em 0 .35em;color:var(--nen-2)}
+#game .matchup .smallgap>.rule b{font-size:var(--c3);color:var(--muc-2)}
+#game .matchup .portraits button{padding:.15em}
+#game .portraits .face{border-color:var(--dong);background-color:color-mix(in srgb,var(--giay-3) 60%,transparent);box-shadow:0 0 0 2px var(--giay),0 2px 4px color-mix(in srgb,var(--muc-2) 42%,transparent)}
+#game .portraits .empty{border:1px dashed var(--dong);background:linear-gradient(145deg,color-mix(in srgb,var(--nga-2) 26%,transparent),var(--giay-2));box-shadow:inset 0 0 0 .26em var(--giay-2);color:var(--muc-2)}
+#game .portraits .add{background:var(--pine)}
+#game .portraits .bare em{border-radius:3px;background:var(--ngoc);font-size:var(--c2)}
+#game .portraits button:hover .face{outline:2px solid var(--dong);outline-offset:1px}
+#game.league .matchup{gap:.27em}
+#game.league .matchup .duel{padding:.35em .2em}
+#game.league .duel .seal{height:3.42em;width:3.42em}
+#game.league .matchup .smallgap{gap:.38em}
+#game.league .matchup .portraits .face{width:min(3.8vw,6vh);height:min(3.8vw,6vh)}
+#game.league .matchup .muted{font-size:var(--c2)}
+#game.league .matchup .rule{padding:.25em 0}
+#game.league .scoutNote{padding:0}
+#game .tournament .tableLine.myClub{background:linear-gradient(100deg,var(--ngoc),var(--tot));color:var(--nga)}
+#game .tournament .choicesNav{gap:.55em}
+#game .tournament .choicesNav button{font:700 var(--c3) var(--sans)}
+#game .tournament .weekCell{border-color:var(--dong)}
+#game .tournament .tableLine:hover:not(.myClub){background:var(--nga)}
+#game .tournament .tableLine.nextClub{box-shadow:inset .2em 0 var(--xau)}
+
+/* Đội hình và các màn chọn người */
+#game.squad .split>.stack:first-child{
+ background:var(--sheet);border:1px solid var(--dong);border-image:var(--inlay);gap:.56em;padding:.86em;
+ box-shadow:inset 0 0 0 4px var(--giay-2),0 0 0 1px var(--dong-dam),0 4px 14px color-mix(in srgb,var(--nen) 47%,transparent);color:var(--nen-2)
+}
+/* Sân xếp đội. Từ dưới lên trong mỗi ô: thẻ tên, bệ, bàn chân, đầu người.
+   Cỡ chữ của ô là thước đo chung, nên khoảng hở chân giữ nguyên tỉ lệ ở mọi cửa sổ. */
+#game.squad .board{
+ --be:1.75em;--chan:2.4em;
+ display:grid;flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));
+ text-align:center;isolation:isolate;box-shadow:0 0 0 1px var(--dong);
+ background:linear-gradient(color-mix(in srgb,var(--giay) 22%,transparent) 0 0),url(phu-yard.png) center bottom/100% 115%
+}
+#game.squad .board>b{font:600 var(--c2)/1.3 var(--sans);color:var(--nga);background:var(--nen-2);padding:.3em 0;margin-bottom:.7em}
+#game.squad .cell{
+ position:relative;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;cursor:grab;
+ font-size:var(--c2);line-height:1.3;color:var(--muc);transition:none
+}
+#game.squad .cell::before{
+ content:"";position:absolute;z-index:-1;left:50%;translate:-50%;bottom:var(--be);width:8.6em;height:1.9em;border-radius:50%;
+ background:color-mix(in srgb,var(--nen) 38%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--giay) 60%,transparent)
+}
+#game.squad .cell .actor{
+ bottom:calc(var(--chan) - (100% - 2.9em)*var(--day,0));height:calc((100% - 2.9em)*var(--phong,1));
+ filter:drop-shadow(0 0 1px color-mix(in srgb,var(--nen) 80%,transparent))
+}
+/* Bộ hình 384 px chừa lề quanh người: phóng bù để người cao bằng nhau và bàn chân chạm đúng bệ. */
+#game.squad .cell .actor[data-unit=thanco]{--phong:1.12;--day:.062}
+#game.squad .cell .actor[data-unit=thanhdong]{--phong:1.04;--day:.022}
+#game.squad .cell .actor[data-unit=hoaho]{--phong:1.09;--day:.046}
+#game.squad .cell .actor[data-unit=codong]{--phong:1.1;--day:.061}
+#game.squad .cell .actor[data-unit=tangnhan]{--phong:1.18;--day:.077}
+#game.squad .cell .actor[data-unit=nguoinhai]{--phong:1.16;--day:.079}
+#game.squad .cell span{
+ position:absolute;left:50%;translate:-50%;bottom:.1em;display:flex;align-items:center;gap:.4em;height:1.55em;padding:0 .6em 0 .2em;
+ font-weight:700;white-space:nowrap;color:var(--nga);background:var(--nen-2);box-shadow:0 0 0 1px color-mix(in srgb,var(--dong) 70%,transparent)
+}
+#game.squad .cell .scoutSeal{width:1.35em;height:1.35em}
+#game.squad .cell .squadMark{display:flex;color:var(--vang)}
+#game.squad .cell .squadMark .mark{width:1.1em;height:1.1em;color:inherit}
+#game.squad .cell.aura::before{
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--ngoc-sang) 25%,transparent) 55%,color-mix(in srgb,var(--ngoc-sang) 85%,transparent) 92%);
+ box-shadow:0 0 0 2px var(--ngoc-sang),0 0 .9em .35em color-mix(in srgb,var(--ngoc-sang) 75%,transparent)
+}
+#game.squad .cell.picked::before{background:var(--vang);box-shadow:0 0 0 3px var(--son),0 0 0 5px var(--vang)}
+#game.squad .cell.picked.aura::before{box-shadow:0 0 0 3px var(--son),0 0 0 5px var(--vang),0 0 1em .7em color-mix(in srgb,var(--ngoc-sang) 80%,transparent)}
+#game.squad .cell.picked span{color:var(--muc);background:var(--vang);box-shadow:0 0 0 2px var(--son)}
+#game.squad .cell.picked .squadMark{color:var(--son)}
+#game.squad .cell.vacant{display:grid;align-items:end;justify-items:center;padding-bottom:calc(var(--be) - .1em);font:700 var(--c4)/1 var(--sans);cursor:pointer}
+#game.squad .cell.vacant::before{font-size:var(--c2);height:2.5em;background:color-mix(in srgb,var(--giay) 55%,transparent);box-shadow:none;border:1px dashed var(--muc-2)}
+#game.squad .cell:enabled:hover,#game.squad .cell.yes{filter:none;background:color-mix(in srgb,var(--giay) 28%,transparent);box-shadow:inset 0 0 0 1px var(--dong-dam)}
+#game.squad .cell.over{background:color-mix(in srgb,var(--ngoc-sang) 45%,transparent)}
+#game.squad .cell.no{opacity:.65}
+#game.squad .cell[data-drop]::after{content:attr(data-drop);position:absolute;right:.3em;top:.3em;padding:.1em .5em;color:var(--nga);background:var(--ngoc)}
+#game.squad .cell.no::after{background:var(--muc-2)}
+#game .teamBuff{display:flex;align-items:center;gap:.5em;flex:1;min-width:0;font-size:var(--c1);font-weight:600;line-height:1.3;color:var(--ngoc)}
+#game .teamBuff .mark{width:1.7em;height:1.7em;color:var(--ngoc-2)}
+#game .teamBuff span{text-wrap:balance}
+#game.squad .detail{gap:.42em}
+#game.squad .squadIdentity .face{height:4.02em;width:4.02em;border-color:var(--dong);object-position:center 12%}
+#game.squad .teamXP progress{appearance:none;height:.36em;border:0;background:color-mix(in srgb,var(--dong) 33%,transparent)}
+.teamXP progress::-webkit-progress-bar{background:transparent}
+.teamXP progress::-webkit-progress-value{background:var(--ngoc-2)}
+#game .squadTraits,#game .marketTalent{background:color-mix(in srgb,var(--dong) 13%,transparent)}
+#game .squadTraits .rule{padding:.22em 0}
+#game.squad .squadTraits{grid-template-columns:auto auto;justify-content:space-between}
+#game.squad .squadTraits .pair{white-space:nowrap}
+#game .detail .skillTile{background:linear-gradient(color-mix(in srgb,var(--giay-2) 44%,transparent),color-mix(in srgb,var(--giay-2) 40%,transparent));border:1px solid color-mix(in srgb,var(--dong) 32%,transparent);padding:.44em .16em;gap:.31em}
+#game .detail .skillTile img{width:min(7.66vh,3.7em);filter:drop-shadow(0 2px 1px color-mix(in srgb,var(--muc) 27%,transparent))}
+#game .detail .skillTile b{font-size:var(--c3);line-height:1.24}
+#game .coreStats>div{background:color-mix(in srgb,var(--giay) 32%,transparent)}
+#game .coreStats span{color:var(--muc-2);font-weight:600}
+#game .coreStats strong{font-size:var(--c4)}
+#game .marketList .recruitHead{background:var(--ngoc);color:var(--nga);border-color:var(--ngoc)}
+#game .marketList .recruit:not(.picked){box-shadow:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--dong) 51%,transparent);background:color-mix(in srgb,var(--giay) 36%,transparent)}
+#game .marketList .recruit:not(.picked):hover{background:var(--nga);filter:none}
+#game .marketList .recruit .might{border-radius:1px}
+#game .marketList{scrollbar-color:var(--dong) var(--giay-2)}
+#game.market .preview,.enlist .rookie .rookieArt{background:linear-gradient(0deg,color-mix(in srgb,var(--giay-2) 38%,transparent),color-mix(in srgb,var(--giay) 86%,transparent)),url(son-ha.png) center/cover}
+/* Hàng nút ứng viên luôn một dòng, nút Ký giữ nguyên chỗ dù khóa bằng lý do dài. */
+#game.market .detail{gap:.48em}
+#game.market .detail>.pair:last-child button{flex:none;white-space:nowrap}
+#game.market .detail>.pair:last-child .red{flex:1;min-width:max-content;padding-inline:1.3em}
+#game.market .detail>.pair:last-child .red:disabled{font-size:var(--c3);text-transform:none;letter-spacing:0}
+#game .workshop{gap:.7em}
+#game .workshop button:has(.buildingBrief){grid-template-columns:49% minmax(0,1fr);padding:.42em .58em;gap:.8em}
+#game .workshop .estateScene{box-shadow:0 0 0 1px var(--dong)}
+#game .workshop small{margin-top:.42em}
+#game .scoutNav{gap:.45em}
+#game .scoutNav button{font-size:var(--c3);padding:.52em .1em}
+:root .qs-book .qs-list button[aria-pressed=true]{color:var(--muc);background:linear-gradient(100deg,var(--vang),var(--nga));border-color:var(--dong-dam)}
+#game.foundation{background:linear-gradient(105deg,color-mix(in srgb,var(--nen) 25%,transparent),color-mix(in srgb,var(--nen) 80%,transparent)),url(../concept-v5/village.png) center/cover}
+.foundation .foundArt{
+ position:relative;background:linear-gradient(0deg,color-mix(in srgb,var(--nen) 98%,transparent) 4%,color-mix(in srgb,var(--nen-2) 86%,transparent) 48%,color-mix(in srgb,var(--nen) 52%,transparent));
+ border:none;padding:1.25em 1em 1.6em;box-shadow:0 5px 14px color-mix(in srgb,var(--nen) 41%,transparent)
+}
+.foundation .foundArt::before{
+ content:"";position:absolute;inset:0;background:url(trong-dong.svg) center/auto 115% no-repeat;opacity:.25;pointer-events:none
+}
+.foundArt>*{position:relative}
+.foundArt .foundSeal{width:6em;height:6em}
+.foundArt h1{color:var(--nga);line-height:1.32;margin-block:.15em}
+.foundParty strong{border-top:1px solid color-mix(in srgb,var(--vang) 74%,transparent);padding-top:.44em}
+.foundParty small{color:var(--giay-2);margin-top:.2em}
+.foundation .foundPanel{gap:.73em}
+.foundation .foundPanel :is(.foundSets,.foundMarks) button{font-weight:600}
+#popup.enlist .rookie{gap:.6em}
+#popup.enlist .rookie p{min-height:1.5em}
+#popup.enlist .rookieArt{border:1px solid color-mix(in srgb,var(--dong) 65%,transparent)}
+#popup.enlist .rookieArt img{object-position:bottom}
+#popup.enlist .rookie .jade{margin-top:auto}
+#popup .seriesBand{background:linear-gradient(100deg,var(--ngoc),var(--nen-2) 54%,var(--son-dam))}
+#popup.report .commend{background-color:color-mix(in srgb,var(--vang) 25%,transparent)}
+#popup .weekBalance{background:linear-gradient(color-mix(in srgb,var(--nen) 68%,transparent),color-mix(in srgb,var(--nen) 80%,transparent)),url(son-thuy.svg) center/100% 100%,var(--lacquer)}
+@media(max-height:810px),(max-width:1180px){
+ #game .matchup{padding:.82em 1em;gap:.29em}
+ #game .matchup .duel{padding:.86em .23em}
+ #game .matchup .duel .seal{width:4.4em;height:4.4em}
+ #game.league .matchup .duel .seal{width:3.15em;height:3.15em}
+ #game .detail .skillTile img{width:3.15em}
+ #game.squad .detail{gap:.29em}
+ #game .coreStats>div{padding:.22em .15em}
+ #game .paper>.pair.rule{padding:.25em 0}
+ #game .land .quests{min-height:3.9em}
+}
+
+#game .scoutPainting{min-height:0;flex:1;container-type:size;display:grid;place-items:center}
+.scoutPainting .estateScene{width:min(100cqw,177.77cqh)}
+/* Năm đối thủ do thám nằm gọn trong khung ở mọi cỡ 16:9. */
+#game.scouts .split>.paper:first-child>.club{padding-block:.25em}
+#game.scouts .split>.paper:first-child:has(>.club){gap:.6em}
+#game.foundation .top{display:grid;grid-template-columns:1fr auto 1fr}
+#game.foundation .top .line{justify-content:end}
+#game .leagueSwap{display:none}
+:root dialog.qs-book{min-height:0;height:min(90dvh,680px);width:min(94vw,1060px);padding:4px}
+:root .qs-book footer{padding:.55em 1em;min-height:3.25em}
+:root .qs-book .qs-list{flex:1;min-height:0;overflow:visible}
+:root .qs-book .qs-list button{margin-bottom:4px;line-height:1.28;font-size:var(--c1)}
+:root .qs-book .qs-list button[aria-pressed=false]:hover{background:var(--ngoc);color:var(--giay)}
+:root .qs-layout .topicPages{display:flex;align-items:center;justify-content:space-between;gap:.55em;font:600 var(--c1) var(--sans)}
+:root .qs-book .topicPages button{width:3em;line-height:1;font-size:var(--c4);color:var(--ngoc);padding:.28em}
+:root .qs-book .topicPages button:hover:enabled{background:var(--vang)}
+:root .qs-book .qs-layout article{margin:0;min-width:0}
+:root .qs-book .qs-layout aside{min-width:0}
+@media(min-aspect-ratio:2/1){
+ #game{--left-panel:1.75fr}
+ #game.manor .land .quests{min-height:3.65em}
+}
+@media(max-width:1120px){
+ #game .top,.foundation .top{background:var(--lacquer)}
+ #game nav button{gap:.38em}
+ #game .top .test span,#game .top .test kbd{display:none}
+ #game .top .test{padding:.55em .35em .55em .7em}
+ #game{--left-panel:1.62fr}
+ #game.manor .quests .questRow{padding:.2em .55em}
+ #game .matchup .duel h3{font-size:var(--c3)}
+ #game .matchup>.caption{letter-spacing:.04em}
+ #game .squadIdentity h2{font-size:var(--c4)}
+ #game .workshop button:has(.buildingBrief){grid-template-columns:42% 1fr;gap:.6em;padding:.35em}
+ #game .workshop .buildingBrief b{font-size:var(--c3)}
+ #game .leagueSwap{display:inline-block}
+ #game.league>article>.split{grid-template-columns:minmax(0,1fr)}
+ #game.league:not(.showMatch) .matchup,#game.league.showMatch .tournament{display:none}
+ #game.league.showMatch .matchup{width:min(39em,100%);justify-self:center}
+ #game .tournament .tableLine{grid-template-columns:4% minmax(0,1fr) 17% 7% 8% 6% 7% 8% 6% 8%}
+ #game .tableLine .recentForm i{width:1.25em}
+ #game .tournament .weekCell{min-height:2.1em}
+ #game .tournament .weekStrip .openDates{padding-inline:.22em}
+ #game .tournament .tableLine span:nth-child(2){gap:.2em}
+ #game .tournament .columnNames{font-size:var(--c3)}
+ #game.market .marketList .recruit,#game.market .marketList .recruitHead{
+  grid-template-columns:14fr 23fr 21fr 25fr 17fr;column-gap:.24em;row-gap:.45em;
+  padding:.48em .3em
+ }
+ #game.market .marketList .who{grid-column:1/-1}
+ #game.market .marketList .recruitHead b:first-child{display:none}
+ #game.market .marketList .recruitHead b{line-height:1.3;overflow-wrap:anywhere;text-align:center}
+ #game.market .marketList .recruit strong{text-align:center}
+ #game.market .marketList .tier{line-height:1.18}
+ #game.market .marketList .might{font-size:var(--c3)}
+ #game.market .detail>.pair:last-child{flex-wrap:wrap;gap:.35em}
+ #game.market .detail>.pair:last-child button{flex:auto}
+ #game.market .detail>.pair:last-child .red{padding:.54em 1.55em;font-size:var(--c3)}
+ #game.squad .split>.stack:first-child>.pair{justify-content:space-around;flex-wrap:wrap;gap:.4em}
+ #game.squad .teamStrategy{padding:.48em .65em}
+ #game .squadTraits{gap:.25em}
+ #game .squadTraits .rule{gap:.22em}
+ #game .detail .skillTile{min-width:0;overflow-wrap:anywhere;font-size:var(--c3)}
+ #game.squad .detail .skillStrip{gap:.29em}
+ #game .village .manorSite:last-of-type span,#game .village .manorSite:nth-child(4) span{right:0}
+ #game.manor .qs-home{font-size:var(--c1)}
+}
+@media(max-width:910px){
+ #game :is(.top,nav) kbd,#game nav .icon{display:none}
+ #game:not(.practice)>footer .commands :is(.red,.quick):enabled::after{content:none}
+ #game .brand{font-size:var(--c3)}
+ #game .date{font-size:var(--c3)}
+ #game .top .coins{gap:.18em;flex-direction:column;font-size:var(--c3)}
+ #game .top .coins .icon{display:none}
+ #game .top .test .mark{width:1.75em;height:1.75em}
+ #game nav button{font-size:var(--c3);letter-spacing:0;padding-block:.68em}
+ #game>footer .red{min-width:0;font-size:var(--c3)}
+ #game>footer button:not(.red){padding:.42em .6em}
+ #game .tournament .dateKey{display:none}
+ #game{--left-panel:1.35fr}
+ #game.manor .land{grid-template-rows:minmax(0,1fr) auto;align-content:center}
+ #game.manor .land .quests{flex-direction:column;gap:.14em;padding:.45em}
+ #game.manor .land .quests .questRow{padding:.48em .5em;font-size:var(--c3)}
+ #game.manor .land .quests .questRow+.questRow{border-left:0;border-top:1px solid color-mix(in srgb,var(--vang) 35%,transparent)}
+ #game.manor .village .manorSite span{font-size:var(--c2)}
+ #game.manor .qs-home span{font-size:var(--c1)}
+ #game .matchup{padding:.8em}
+ #game .matchup .duel{gap:.1em}
+ #game .matchup .duel .seal{width:3.6em;height:3.6em}
+ #game .duel strong{font-size:var(--c4)}
+ #game .matchup .portraits button{padding:.05em}
+ #game .matchup .portraits .face{width:min(5.5vw,6.4vh);height:min(5.5vw,6.4vh)}
+ #game .matchup .smallgap .rule{gap:.22em}
+ #game .portraits .bare em{right:0;bottom:0}
+ #game.league.showMatch .matchup .portraits .face{width:6.2vh;height:6.2vh}
+ #game .workshop button:has(.buildingBrief){grid-template-columns:45% minmax(0,1fr);gap:.38em}
+ #game .workshop .buildingBrief b{font-size:var(--c3)}
+ #game .scoutNav{gap:.22em;grid-template-columns:repeat(3,1fr)}
+ #game .scoutNav button{flex-direction:row;padding:.38em .16em;gap:.22em}
+ #game .scoutNav button :is(.scoutSeal,.miniArt){width:1.7em;height:1.7em}
+ #game.scouts .split>.paper:first-child{gap:.56em}
+ #game .scoutTitle h2,.scouts .paper h2{font-size:var(--c4)}
+ #game .paper.stock h2{font-size:var(--c4)}
+ #game .marketList .recruitHead b{font-size:var(--c3)}
+ #game .marketList .recruit .tier{font-size:var(--c3);overflow-wrap:anywhere}
+ #game.market .stock>.pair .line{gap:.25em}
+ #game .stock>.pair button{padding:.45em}
+ #game.market .marketTools{flex-wrap:wrap}
+ #game.market .marketTools input{flex:1 0 100%}
+ #game.market .marketTools select{flex:1}
+ #game.market .preview .actor{height:91%}
+ #game.squad .teamStrategy{font-size:var(--c3)}
+ #game.squad .detail{padding:.7em}
+ #game.squad .squadTraits .pair{flex-wrap:wrap;align-content:center;justify-content:start;column-gap:.4em}
+ #game .squadTraits .rule{padding:.14em 0}
+ #game.foundation article{padding:1vh .5vw;gap:1em;grid-template-columns:1fr 1fr}
+ .foundation .foundFace{height:auto;aspect-ratio:1;object-position:bottom}
+ .foundation .foundPanel{padding:1em}
+ .foundation .foundPanel .line{flex-wrap:wrap;gap:.3em}
+ .foundation .foundPanel #clubName{min-width:100%;padding:.38em}
+ .foundation .foundPanel .line button{width:100%}
+ :root dialog.qs-book{font-size:var(--c1)}
+ :root .qs-layout article{padding:14px}
+ :root .qs-book .qs-list button{font-size:var(--c1)}
+ :root .qs-book footer{font-size:var(--c1);flex-wrap:wrap}
+ :root .qs-book footer select{font-size:var(--c1);padding:.35em}
+ :root .qs-book .qs-layout aside{padding:.6em}
+}
+/* Nộ cần nằm trên chân biểu tượng tuyệt chiêu */
+#game .skillIcon,dialog .skillIcon{position:relative;display:block;line-height:0;font-style:normal}
+#game .skillTile .rageCost,dialog .skillTile .rageCost{position:absolute;left:1px;right:1px;bottom:1px;padding:.22em 0;border-radius:0 0 .3em .3em;background:color-mix(in srgb,var(--muc) 85%,transparent);color:var(--vang);font:700 var(--c1)/1 var(--sans);text-align:center;white-space:nowrap}
+#game .talentTag{cursor:help}
+/* Quân sư báo cứu trợ khi bạc âm */
+:root #game.manor .qs-home .rescueDot{position:absolute;display:block!important;top:-.2em;right:-.2em;width:1.1em;height:1.1em;padding:0;border:2px solid var(--nga);border-radius:50%;background:var(--xau);box-shadow:0 0 0 3px color-mix(in srgb,var(--xau) 33%,transparent)}
+:root #game.manor .qs-home .adviceDot{background:var(--dong);box-shadow:0 0 0 3px color-mix(in srgb,var(--dong) 33%,transparent)}
+
+#game.squad .bookSwitch h2{color:var(--ngoc)}
+#game.squad .bookSwitch small,#game.squad .bench small,#game.squad .bench .muted{color:var(--muc-2)}
+#game.squad .bench :is(.tag,.reserve,.page){background:color-mix(in srgb,var(--giay-2) 67%,transparent);border:1px solid color-mix(in srgb,var(--dong) 67%,transparent);color:var(--nen-2)}
+#game.squad .bench .reserve.picked{background:linear-gradient(110deg,var(--vang),var(--nga),var(--vang));box-shadow:inset 0 0 0 2px var(--nga),inset 0 0 0 3px var(--dong)}
+#game.squad .bench .reserve.injured{background:var(--giay-2);color:var(--son)}
+#game.squad .split>.stack:first-child .bench>:first-child:not(button){color:var(--muc-2)}
+#game.squad .teamStrategy{background:linear-gradient(var(--ngoc),var(--nen-2))}
+#game.travel>footer{visibility:hidden;pointer-events:none}
+#vd-screen{grid-column:1;grid-row:2/4;min-width:0;min-height:0;width:100%;height:100%;border:0;z-index:1}
+#game.travel>article{grid-column:1;grid-row:2;pointer-events:none}
+#game.travel>footer{grid-column:1;grid-row:3}
+
+/* Tâm hai chân theo khung hình đứng, không tính phần vũ khí chìa ra. */
+#game.squad .cell .actor{translate:calc(-50% + var(--bu-chan,0%)) 0}
+#game.squad .cell [data-unit=nongbinh]{--bu-chan:12%}
+#game.squad .cell [data-unit=cungthu]{--bu-chan:9%}
+#game.squad .cell [data-unit=phuthuyen]{--bu-chan:5%}
+#game.squad .cell [data-unit=giaodai]{--bu-chan:18%}
+#game.squad .cell [data-unit=lienchau]{--bu-chan:13%}
+#game.squad .cell [data-unit=songkiem]{--bu-chan:10%}
+#game.squad .cell [data-unit=dovat]{--bu-chan:-2%}
+#game.squad .cell [data-unit=codong]{--bu-chan:5%}
+#game.squad .cell [data-unit=thanco]{--bu-chan:3%}
+#game.squad .cell [data-unit=thanhdong]{--bu-chan:2%}
+
+/* Ảnh luôn cùng vị trí dù số dòng lợi ích và nút phụ thay đổi. */
+#game.facility .estateDetails .facilityArt{flex:0 0 40%}
+#game.facility .estateDetails>button:last-child{margin-top:auto}
+
+/* Tên quân và số lệnh khác nhau không được đẩy sơ đồ lên xuống. */
+#popup.commandRoom .planOrders{display:grid;grid-template-columns:3.6em minmax(0,1fr);row-gap:.35em}
+#popup.commandRoom :is(.behaviorBar,.planExtra){grid-column:1/-1}
+#popup.commandRoom .behaviorBar button{padding-inline:.42em}
+
+/* Chỉ số dùng chung. Tên nằm ở alt và chú thích khi trỏ hoặc dùng phím. */
+.coreStats>div{display:flex;align-items:center;justify-content:center;gap:.32em}
+.coreStats img[src="gs-heart.png"]{filter:hue-rotate(189deg) saturate(1.65) brightness(1.4)}
+.coreStats img[src="gs-attack.png"]{filter:hue-rotate(224deg) saturate(2) brightness(1.8)}
+.coreStats img[src="gs-armor.png"]{filter:hue-rotate(45deg) brightness(1.5)}
+.coreStats img[src="gs-speed.png"]{filter:brightness(1.45)}
+
+/* Chợ: ảnh đứng theo binh chủng, không tham gia vòng hoạt ảnh của Đội hình. */
+#game.market .detail:has(.marketBio){position:relative;isolation:isolate;padding:1.22em;gap:0}
+.marketScene{position:absolute;inset:1% 1% 13%;pointer-events:none;z-index:-1}
+.marketScene::before{
+ content:"";position:absolute;inset:0;background:url(cho-tinh/son-thuy.webp) left center/100% 100% no-repeat;
+ filter:saturate(.58);opacity:.62;mix-blend-mode:multiply;
+ mask-image:linear-gradient(90deg,black 5%,#000b 35%,transparent 53%),linear-gradient(transparent,black 12%,black 88%,transparent);mask-composite:intersect
+}
+.marketScene::after{content:"";position:absolute;width:32%;height:5%;top:78%;left:9%;background:radial-gradient(ellipse,#543e2899,transparent 69%)}
+.marketScene img{position:absolute;z-index:1;left:3%;bottom:19%;width:44%;height:57%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 1px #3c2d2030)}
+#game.market .marketBio{width:50%;margin-left:auto;display:flex;flex-direction:column;justify-content:safe center;gap:.6em;flex:1;min-height:0;overflow:auto}
+#game.market .marketBio>.caption{font-size:.8em;letter-spacing:.045em;text-wrap:balance}
+#game.market .marketBio h2{font-size:1.37em;line-height:1.16}
+#game.market .marketBio .marketTalent{background:none;align-items:start;flex-direction:column;gap:.2em;padding:.4em 0;font-size:.91em;border-block:1px solid var(--dong)}
+.marketBio .marketTalent>svg,.marketBio .rule svg{display:none}
+.marketBio .marketTalent>b{display:flex;gap:.3em;align-items:center;margin:0}
+.marketBio .coreStats{grid-template-columns:1fr 1fr;gap:.32em}
+#game.market .marketBio .coreStats>div{justify-content:start;padding:.4em .18em;background:none;border:none}
+.marketBio .coreStats img{width:1.32em;height:1.32em}
+#game.market .marketBio .coreStats strong{font-size:1.04em}
+.marketBio .rule{font-size:.9em;gap:.25em;padding:.45em 0;border-color:var(--dong)}
+.marketBio .rule strong{white-space:nowrap}
+#game.market .detail>.pair:last-child{padding-top:.72em;border-top:1px solid var(--dong)}
+@media(max-height:780px),(max-width:1400px){
+ #game.market .marketBio{gap:.36em}
+ #game.market .marketBio .coreStats>div,.marketBio .rule{padding-block:.25em}
+}

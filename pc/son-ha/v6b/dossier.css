@@ -1,0 +1,57 @@
+.book{width:min(94vw,86em);padding:1.15em}
+.book .body{padding:.7em 0}
+.bookGrid{display:grid;grid-template-columns:21% 1fr;gap:1.15em;height:70vh}
+.bookContent,.people,.profile-information,.profile-identity{min-height:0;min-width:0;overflow:auto;scrollbar-color:var(--dong) transparent}
+.people,.bookContent{display:flex;flex-direction:column;gap:.52em}
+.people button{display:flex;align-items:center;text-align:left;gap:.65em;padding:.6em}
+.people .face{width:3em;height:3em;flex:none}
+.people small{margin-top:.2em;font-size:var(--c2)}
+.bookTabs button{flex:auto;padding:.5em}
+.profile-sheet{display:grid;grid-template-columns:26% 1fr;min-height:0;flex:1;gap:1em}
+.profile-portrait{position:relative;width:min(100%,32vh);margin-inline:auto;align-self:start;background:linear-gradient(color-mix(in srgb,var(--nga) 47%,transparent),color-mix(in srgb,var(--nga) 67%,transparent)),url(son-ha.png) center/cover}
+.profile-portrait img{width:100%;display:block;height:auto;aspect-ratio:1;object-fit:contain;object-position:center bottom}
+.profile-status{display:block;text-align:center;padding:.46em;background:var(--ngoc);color:var(--nga)}
+.is-injured{background:var(--son)}
+.book dl,.book dd{margin:0}
+.book dd{font-weight:700}
+.profile-vitals>div,.profile-level,.profile-classline,.profile-legacy dl>div{display:flex;align-items:center;justify-content:space-between;gap:.4em;padding:.46em 0;border-bottom:1px solid var(--rule)}
+.profile-classline,.bookSkills h3,.profile-section h3{color:var(--son);font-family:var(--serif);font-weight:700}
+.profile-section,.bookSkills>div{padding:.62em 0;border-bottom:1px solid var(--rule)}
+.profile-section h3,.bookSkills h3{margin-bottom:.26em}
+.profile-classline{font-size:var(--c4)}
+.profile-information{padding:0 .7em .5em .25em}
+.profile-level{border:0}
+.profile-development .bar{height:.4em;margin-bottom:.3em;background:var(--giay-3)}
+.profile-stats,.bonus-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}
+.bonus-grid{grid-template-columns:repeat(3,1fr)}
+.gs-metric{padding:.42em;background:color-mix(in srgb,var(--giay) 56%,transparent);text-align:center;border-bottom:1px solid var(--dong)}
+.gs-metric:focus-visible{outline:2px solid var(--ngoc)}
+.profile-stat-potential,.potential-legend,.base-key{font-size:var(--c2)}
+.profile-stat-potential span{display:none}
+.potential-legend{display:flex;align-items:center;gap:.6em;flex-wrap:wrap;margin:.4em 0}
+.potential-grade{display:inline-block;padding:.09em .4em;background:var(--muc-2);color:var(--giay);margin-right:.3em}
+.grade-s{background:var(--pham-4)}.grade-a{background:var(--pham-3)}.grade-b{background:var(--pham-2)}.grade-c{background:var(--pham-1)}
+.bookSkills>div{padding:1em 0}.bookSkills .caption{display:block;margin:.75em 0}
+.book.tab0 .profile-legacy,.book.tab0 .profile-combat,.book.tab2 .profile-section:not(.profile-combat),.book.tab3 .profile-section:not(.profile-legacy){display:none}
+.book .actions .jade:last-child{background:var(--giay-3);color:var(--muc);border-color:var(--dong)}
+@media(max-height:730px){.bookGrid{height:65vh}}
+@media(max-width:1080px){.bookGrid{grid-template-columns:23% 1fr}.people .face{display:none}.bookTabs{gap:.2em}.profile-stats{grid-template-columns:1fr 1fr}.bookSwitch h2{font-size:var(--c3)}}
+@media(max-width:880px){.profile-sheet{grid-template-columns:1fr;overflow:auto}.profile-identity,.profile-information{overflow:visible}.profile-identity{display:grid;grid-template-columns:1fr 1fr;gap:.4em}.bookSwitch h2{display:none}.profile-portrait{width:min(100%,20vh)}.bookTabs button{padding:.32em}}
+.book .profile-sheet small{display:inline}
+.book .profile-information{scrollbar-gutter:stable}
+.book .profile-section{padding:.4em 0}
+.book .profile-level{padding:.18em 0}
+.book .profile-vitals dd{text-align:right}
+.book .profile-combat .bonus-grid{margin:.9em 0;gap:1em}
+.book .profile-combat .gs-metric{padding:1.1em .3em}
+.book .profile-combat .gs-metric dd{font:700 var(--c4) var(--sans)}
+@media(max-height:740px){.book .profile-section{padding:.23em 0}.bookGrid{height:68vh}}
+
+.skillStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em}
+.skillStrip .skillTile{padding:.22em;display:flex;flex-direction:column;align-items:center;gap:.12em;font-size:var(--c3)}
+.skillTile img,.skillEntry img{display:block;object-fit:contain;border:1px solid var(--dong-dam);border-radius:.28em;background:var(--muc)}
+.skillTile img{width:clamp(36px,5.6vh,70px);aspect-ratio:1}
+.skillEntry img{width:clamp(48px,4.7vw,94px);aspect-ratio:1;flex:none}
+.skillEntry{display:flex;gap:.9em;align-items:center}
+.bookSkills .chosenSkill{background:color-mix(in srgb,var(--vang) 50%,transparent);box-shadow:inset 3px 0 var(--son);padding-inline:.7em}
+@media(max-height:760px){.squad .detail{gap:.35em}.squad .detail .rule{padding:.17em 0}}

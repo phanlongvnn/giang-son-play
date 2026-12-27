@@ -1,0 +1,78 @@
+@font-face{font-family:GS;src:url('assets/NotoSerif-var.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--paper:#fffcf3;--ink:#17281f;--jade:#125337;--son:#b82519;--gold:#ab874b}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#f8f7f0;color:var(--ink)}body,button,input{font-family:GS,serif;font-variation-settings:'wdth' 100}button,a,input{touch-action:manipulation}button{font-size:16px;color:inherit;cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b82519;outline-offset:5px}button:hover{filter:brightness(1.06)}[hidden]{display:none!important}#opening{position:relative;height:100dvh;min-height:480px;overflow:hidden;isolation:isolate}#art-stage{position:absolute;inset:0;overflow:hidden;background:#f7f8f1}canvas{position:absolute;inset:0;display:block;width:100%;height:100%}.paper-edge{position:absolute;inset:0;box-shadow:inset 0 0 90px #faf8ef70;pointer-events:none}#title-screen{position:relative;height:100%;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:30px 4.8% 66px;background:linear-gradient(90deg,#fffdfa90,transparent 47%)}.title-copy{width:35%;max-width:650px}.crest{display:block;width:clamp(48px,6.5vh,82px);height:clamp(48px,6.5vh,82px);object-fit:contain;margin:0 auto 16px}.eyebrow{font-size:13px;letter-spacing:.25em;font-weight:600}.title-copy>.eyebrow{text-align:center;color:#596b52}h1{font-size:clamp(44px,4.6vw,90px);font-weight:750;line-height:1.14;letter-spacing:-.06em;white-space:nowrap;text-align:center;color:#124b33;margin:16px 0 0}.brand-subtitle{text-align:center;font-size:clamp(20px,2vw,35px);font-weight:600;font-style:italic;margin:12px 0 0}.brand-subtitle:before,.brand-subtitle:after{content:'—';color:var(--gold);padding:0 12px}.tagline{font-size:clamp(17px,1.55vw,26px);font-style:italic;line-height:1.8;text-align:center;margin:32px 0 30px}.title-actions{display:flex;flex-direction:column;align-items:center;gap:15px}.button{display:inline-flex;align-items:center;justify-content:center;gap:22px;min-height:48px;padding:5px 26px;border:8px solid transparent;border-image:url('assets/button-paper.png') 65 fill stretch;background:none;font-weight:650;line-height:1.15}.button.red{border-image-source:url('assets/button-vermilion.png');border-image-slice:90 fill;color:#fffaf0}#begin{width:min(100%,380px);min-height:68px;font-size:27px}.text-button{border:0;border-bottom:1px solid #ab874b66;background:none;padding:7px 1px;color:var(--jade);font-weight:600}.quiet-actions{display:flex;gap:30px}.save-summary{font-size:14px;margin:0;text-align:center}.title-footer{position:absolute;bottom:25px;left:4.8%;right:3%;display:flex;justify-content:space-between;gap:20px;font-size:13px;color:#52624d}.title-footer a{color:inherit;text-decoration:none}#story-screen{position:absolute;inset:0;z-index:3;color:#fffdf2;background:linear-gradient(180deg,#14271c60,transparent 22%,transparent 62%,#111e1af0)}.story-header{position:absolute;top:3.6%;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;gap:18px}.story-header>span{letter-spacing:.2em;font-size:12px;text-shadow:0 2px 8px #000}.story-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;border:1px solid #fffdf266;border-radius:3px;min-height:38px;padding:7px 17px;color:#fffdf2;background:#13251d69;font-size:15px}.story-caption{position:absolute;bottom:15%;left:12%;right:12%;text-align:center;text-shadow:0 2px 9px #000a}.story-caption .eyebrow{color:#e0d0a9;font-size:12px;letter-spacing:.3em;margin:0 0 18px}#subtitle{min-height:3.4em;max-width:1050px;margin:0 auto;font-size:clamp(21px,2.2vw,38px);font-weight:550;line-height:1.7;text-wrap:balance;transition:opacity .3s}.story-controls{position:absolute;bottom:4.5%;left:4%;right:4%;display:flex;align-items:center;gap:22px;font-size:12px;letter-spacing:.08em}.playback{display:flex;align-items:center;gap:10px;white-space:nowrap}.playback .story-button{padding:4px 12px;min-width:40px}progress{appearance:none;border:0;height:3px;background:#e9dec640;color:#d9c497;border-radius:0}progress::-webkit-progress-bar{background:#e9dec640}progress::-webkit-progress-value{background:#ddc99c}#story-progress{flex:1;min-width:30px}.loading-screen{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffcf3f5;text-align:center;padding:30px}.loading-screen>img{width:64px;height:64px;object-fit:contain}.loading-screen h2{font-size:36px;letter-spacing:.06em;margin:18px 0}.loading-screen p{max-width:600px;font-size:16px;line-height:1.7}#load-progress{width:min(360px,80vw);height:5px;background:#ddd5bb}#load-progress::-webkit-progress-value{background:#125337}#load-detail{font-size:13px;color:#657159}#error-message{color:#a72920}.loading-screen .text-button{margin-left:20px}dialog{width:min(540px,calc(100vw - 40px));max-height:85dvh;overflow:auto;border:1px solid #ab874b;background:#fffcf3;color:var(--ink);padding:32px;font-family:GS;box-shadow:0 15px 80px #13271a55}dialog::backdrop{background:#11281b80}dialog h2{margin:0 0 26px;font-size:26px}dialog label{display:flex;align-items:center;gap:12px;margin:25px 0 10px}dialog input{width:18px;height:18px;accent-color:#125337}dialog p{font-size:15px;line-height:1.8;color:#54634e}.close{position:absolute;right:14px;top:10px;border:0;background:none;font-size:28px}.dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}.loading-screen #load-error p{font-size:15px}
+#opening[data-mode=story]{background:#111d16}#opening[data-mode=story] #art-stage{top:50%;bottom:auto;height:min(100dvh,56.25vw);transform:translateY(-50%)}
+@media(min-aspect-ratio:21/9){.title-copy{margin-left:5%;max-width:630px}h1{font-size:90px}}
+@media(max-height:760px) and (min-width:950px){.crest{display:block;width:46px;height:46px;margin-bottom:6px}.title-copy>.eyebrow{font-size:10px}h1{margin-top:8px;font-size:clamp(50px,5vw,75px)}.brand-subtitle{margin-top:7px;font-size:25px}.tagline{margin:15px 0;font-size:19px}#begin{min-height:57px;font-size:23px}.title-actions{gap:9px}.title-footer{bottom:15px}.title-copy{max-width:570px}}
+@media(max-width:900px){#title-screen{padding:24px 6% 65px;background:linear-gradient(90deg,#fffdf3f0,#fffdf3bd 65%,#fffdf330)}.title-copy{width:75%;max-width:600px}h1{font-size:clamp(42px,8vw,72px)}.crest{margin-left:0}.title-copy>.eyebrow,.brand-subtitle,.tagline{text-align:left}.brand-subtitle:before{display:none}.title-actions{align-items:flex-start}.tagline{margin:20px 0}.title-footer a{display:none}.story-caption{left:6%;right:6%;bottom:19%}.story-controls{gap:12px}.story-header>span{font-size:10px;letter-spacing:.1em}.story-caption .eyebrow{font-size:10px}.playback{gap:6px}.story-controls #time{display:none}}
+@media(max-width:600px){.title-copy{width:94%}.quiet-actions{gap:24px}.title-footer{font-size:11px}#scene-counter{display:none}.story-controls{bottom:5%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}#subtitle{transition:none}}
+/* Revision v2: captions have their own opaque reading surface, independent of painting/VFX. */
+.story-caption{bottom:14%;left:50%;right:auto;width:min(1120px,84%);transform:translateX(-50%);padding:15px 26px 19px;background:rgba(10,28,20,.94);border-top:1px solid #c7b280aa;border-bottom:1px solid #d7c49b38;box-shadow:0 7px 30px #07140e4d;text-shadow:none}
+.story-caption .eyebrow{margin:0 0 9px;color:#eadab2;letter-spacing:.16em;font-size:12px;font-weight:650;line-height:1.6}
+#subtitle{color:#fffdf5;font-size:clamp(21px,1.9vw,34px);font-weight:600;line-height:1.6;min-height:0;text-shadow:0 1px 1px #000}
+.story-header>span{padding:8px 13px;border-left:2px solid #d7c49b;background:#10271eea;color:#fffdf5;line-height:1.5;text-shadow:none;font-weight:650}
+.playback{padding:5px 8px;background:#10271eed;border:1px solid #d7c49b55;border-radius:2px}
+#scene-counter{padding:8px 11px;background:#10271eed;color:#fffdf5;border:1px solid #d7c49b55}
+.story-controls{bottom:3.5%}
+@media(max-width:900px){.story-caption{width:90%;bottom:17%;padding:13px 18px 16px}.story-caption .eyebrow{font-size:11px;letter-spacing:.11em}.story-header>span{max-width:65%;font-size:10px}#subtitle{font-size:21px}.playback{padding:4px}}
+@media(max-height:600px){.story-caption{bottom:20%;padding:10px 18px}#subtitle{font-size:20px}.story-caption .eyebrow{font-size:10px;margin-bottom:5px}}
+/* Vermilion dragon and lacquer CTA, v2. Separate bitmap art and real text. */
+.crest{width:clamp(148px,17vh,192px);height:clamp(148px,17vh,192px);margin-bottom:14px;filter:drop-shadow(0 2px 1px #9a1d1010)}
+#begin{width:min(100%,450px);min-height:84px;border-width:8px 70px;border-image-source:url('assets/start-button-v2.png');border-image-slice:30 400 fill;border-image-repeat:stretch;background-color:#971108;background-clip:padding-box;padding:7px 5px;font-size:29px;letter-spacing:.025em;line-height:1.2;color:#fff9e9;text-shadow:0 1px 2px #480800;font-weight:750;box-shadow:0 8px 17px -13px #6514089c}
+#begin:hover:not(:disabled){filter:brightness(1.09);transform:translateY(-1px)}#begin:active:not(:disabled){transform:translateY(1px);filter:brightness(.95)}
+.title-actions{gap:17px}.title-copy>.eyebrow{color:#506349}
+@media(max-height:800px) and (min-width:950px){.crest{width:112px;height:112px;margin-bottom:8px}#begin{min-height:70px;font-size:25px;border-width:7px 56px;padding:5px}.title-actions{gap:10px}.tagline{margin:16px 0 20px}}
+@media(max-width:900px){.crest{width:128px;height:128px;margin-bottom:12px}#begin{width:min(100%,430px);min-height:76px;font-size:27px;border-width:7px 58px}.title-actions{gap:14px}h1{text-align:left}}
+@media(max-height:650px){.crest{width:92px;height:92px;margin-bottom:7px}.tagline{margin:12px 0}#begin{min-height:64px;font-size:23px}.title-actions{gap:10px}}
+/* Revision v3: matte brick vermilion; no heavy lacquer volume or red guide rectangle. */
+#begin{border:1px solid #a13a2a;border-image:none;background:#bc4a36;background-clip:border-box;color:#fffaf0;box-shadow:none;text-shadow:none;min-height:66px;padding:12px 24px;font-size:27px;font-weight:650;letter-spacing:.015em;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+#begin:hover:not(:disabled){background:#c4513c;filter:none;transform:none}#begin:active:not(:disabled){background:#ae422f;filter:none;transform:none}
+#begin:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #fff3d8}
+@media(max-height:800px) and (min-width:950px){#begin{min-height:60px;font-size:25px;padding:10px 22px}}
+@media(max-width:900px){#begin{min-height:62px;font-size:25px;padding:11px 22px}}
+@media(max-height:650px){#begin{min-height:56px;font-size:23px;padding:9px 20px}}
+/* Revision v4: translucent caption veil, with local text shadow for legibility. */
+.story-caption{background:rgba(8,21,15,.42);border-top:1px solid #e1d4b324;border-bottom:0;box-shadow:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#subtitle{text-shadow:0 2px 5px #000d,0 1px 1px #000b}
+.story-caption .eyebrow{text-shadow:0 1px 4px #000b}
+#story-screen{background:linear-gradient(180deg,#14271c35,transparent 22%,transparent 72%,#111e1a60)}
+.story-caption .eyebrow{color:#fff1cf;font-weight:700}
+#subtitle{white-space:pre-line;line-height:1.75}
+.volume-row{display:grid;grid-template-columns:86px 1fr 44px;gap:12px;align-items:center;font-size:16px}.volume-row input[type=range]{width:100%;height:24px;margin:0;accent-color:#125337}.volume-row output{text-align:right;font-size:14px}.audio-note{font-size:13px!important}.playback #sound{font-size:12px;padding:6px 9px}
+@media(max-width:700px){.playback #sound{font-size:11px;padding:5px 7px}.volume-row{grid-template-columns:72px 1fr 40px;font-size:14px}}
+/* No red tutorial/focus frame; retain visible playback and skip controls. */
+.story-button:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #fff9df}
+#story-screen:focus{outline:none}
+
+/* Khung 16:9 giữ trọn tranh sau màn tựa và các nút menu tương tác. */
+#menu-art{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+#title-screen{background:none}
+#opening[data-mode=story]{min-height:0;background:#000}
+#opening[data-mode=story] #art-stage{display:none}
+#story-screen{background:#000;overflow:hidden}
+#intro-film{display:block;background:#000;width:100%;height:100%;object-fit:contain}
+#skip{position:absolute;top:clamp(8px,1.8vh,24px);right:3%;z-index:3;background:#101b16c9}
+#story-screen .story-controls{left:3%;right:3%;bottom:clamp(5px,1.4vh,20px);gap:16px;align-items:center}
+#story-screen .playback{background:#101b1699;padding:0;border:0;gap:8px}
+#story-screen .story-button{min-height:32px;padding:5px 14px;font-size:14px}
+#story-screen #time{white-space:nowrap;text-shadow:0 1px 3px #000}
+#story-screen .story-controls,#skip{transition:opacity .25s}
+#story-screen.idle:not(:has(button:focus-visible)) .story-controls,
+#story-screen.idle:not(:has(button:focus-visible)) #skip{opacity:0;pointer-events:none}
+#story-screen.idle{cursor:none}
+#buffering{position:absolute;top:48%;width:100%;margin:0;text-align:center;color:#fff6db;text-shadow:0 1px 6px #000;pointer-events:none}
+@media(max-aspect-ratio:3/2){#menu-art{object-position:29% 50%}#title-screen{background:linear-gradient(90deg,#fffdf4cc,transparent 52%)}}
+@media(max-width:900px){#title-screen{background:linear-gradient(90deg,#fffdf3f0,#fffdf3bd 65%,#fffdf330)}}
+@media(max-height:700px){#story-screen .story-button{min-height:28px;font-size:12px;padding:3px 9px}}
+@media(prefers-reduced-motion:reduce){#story-screen .story-controls,#skip{transition:none}}
+
+/* Keep the same calligraphic silhouette as the last shot of Minh ước. */
+#brand-title { margin:0 auto; width:min(100%,56vh); line-height:0; }
+#brand-title svg { display:block; width:100%; height:auto; }
+#brand-title + .brand-subtitle { margin-top:0; }
+.title-copy > .eyebrow { margin-bottom:0; }
+@media(max-width:900px) { #brand-title { margin-left:0; } }
+
+#opening[data-mode=returning]{background:#000}
+#opening[data-mode=returning] #story-screen :is(.story-controls,#skip,#buffering){display:none}
+#opening[data-mode=returning] #story-screen{pointer-events:none}

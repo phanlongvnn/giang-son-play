@@ -1,0 +1,49 @@
+/* Hướng dẫn đầu game: trận tập, lập phủ, Luyện tập. */
+/* Một quân và một đích: có cả viền lẫn biểu tượng, không dựa riêng vào màu. */
+#game .coachPick,#popup .coachPick{outline:3px solid var(--vang);outline-offset:-3px}
+#game .coachGoal,#popup .coachGoal{outline:3px dashed var(--vang);outline-offset:-3px}
+.drillGrid .coachPick::after,.drillGrid .coachGoal::after,.practiceCard.coachPick::after,.labGrid .coachPick::after,.labGrid .coachGoal::after{position:absolute;z-index:2;top:.25em;left:.3em;display:grid;place-items:center;width:1.5em;height:1.5em;color:var(--muc);background:var(--vang);border:1px solid var(--dong-dam);border-radius:50%;font:700 var(--c3)/1 var(--sans);font-style:normal;pointer-events:none}
+.drillGrid button,.practiceCard,.labGrid button{position:relative}
+.drillGrid .coachPick::after,.practiceCard.coachPick::after,.labGrid .coachPick::after{content:'◆'}
+.drillGrid .coachGoal::after,.labGrid .coachGoal::after{content:'➜'}
+/* Bàn xếp đội trận tập: hàng sau xanh, quân đứng sai đỏ (son-mai.css đè nền nên phải nêu lại ở đây). */
+#game .practiceBoard .drillGrid .rear{background:var(--giay-2)}
+#game .practiceBoard .drillGrid .wrong{color:var(--son-dam);background:var(--giay-2);border:2px solid var(--son)}
+/* Bàn tay chỉ việc: đầu ngón trỏ nằm đúng tâm chỗ cần bấm. */
+.practice .commands .red{position:relative}
+.coachHand{position:absolute;z-index:6;left:50%;top:50%;width:2.6em;height:3em;margin:-.15em 0 0 -1em;pointer-events:none;filter:drop-shadow(0 .15em .2em color-mix(in srgb,var(--nen) 53%,transparent));animation:coachTap 1s ease-in-out infinite}
+.coachHand svg{display:block;width:100%;height:100%;fill:var(--nga);stroke:var(--muc);stroke-width:2.5;stroke-linejoin:round}
+.coachHand::before{content:'';position:absolute;left:1em;top:.15em;width:1.6em;height:1.6em;margin:-.8em;border:2px solid var(--vang);border-radius:50%;animation:coachRing 1s ease-out infinite}
+.coachHand.glide{animation:coachGlide 2.4s ease-in-out infinite}
+.coachHand.glide::before{animation:none;opacity:0}
+.practice .practiceCard>i.coachHand{display:block}
+/* Nút ở chân màn: tay nằm phía trên, chỉ xuống, để không tràn khỏi khung. */
+.coachHand.down{top:auto;bottom:80%;margin:0 0 0 -1.6em;animation-name:coachTapDown}
+.coachHand.down svg{transform:rotate(180deg)}
+.coachHand.down::before{left:1.6em;top:auto;bottom:.15em}
+@keyframes coachTapDown{0%,100%{transform:translateY(-.45em)}50%{transform:none}}
+@keyframes coachTap{0%,100%{transform:translateY(.45em)}50%{transform:none}}
+@keyframes coachRing{0%,45%{transform:scale(.3);opacity:0}55%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes coachGlide{0%{left:50%;top:50%;opacity:0;transform:translateY(.4em)}12%{opacity:1;transform:translateY(.4em)}24%{left:50%;top:50%;transform:scale(.88)}68%{left:var(--x);top:var(--y);transform:scale(.88)}80%{transform:none;opacity:1}100%{left:var(--x);top:var(--y);opacity:0}}
+@media(prefers-reduced-motion:reduce){.coachHand,.coachHand.glide,.coachHand::before{animation:none}.coachHand::before{opacity:0}}
+/* Lập phủ: bộ còn khóa hiện ổ khóa và tên. */
+.foundSets button.locked{color:var(--muc-2);background:var(--nga-2);border-style:dashed;box-shadow:none}
+.foundSets .setLock{width:1em;height:1em;margin-right:.35em;vertical-align:-.12em}
+#foundLock{min-height:1.3em;margin:0;color:var(--muc-2)}
+#foundLock:empty{display:none}
+/* Luyện tập quân mượn */
+.labList button{display:flex;flex-direction:column;align-items:flex-start;gap:.3em;padding:.9em 1em;text-align:left}
+.labList small{font-weight:400;line-height:1.3;white-space:normal}
+.labGoal{margin:0;font-size:var(--c3)}
+.labField{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;min-height:0}
+.labField>div{display:flex;flex-direction:column;gap:.35em;min-width:0}
+.labGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.3em}
+.labGrid strong{text-align:center;font-size:var(--c2);color:var(--muc-2)}
+.labGrid button,.labGrid .labCell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;min-width:0;height:5.2em;padding:.15em;color:var(--muc);background:var(--giay);border:1px solid var(--dong);border-radius:3px;font-size:var(--c2)}
+.labGrid .labCell{background:var(--giay-2);border-style:dashed}
+.labGrid.foe .labCell:has(img){background:var(--giay-2);border-style:solid;border-color:var(--dong)}
+.labGrid img{width:2.9em;height:2.9em;object-fit:contain}
+.labGrid span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--c1)}
+.labGrid button.picked{background:var(--vang);border-color:var(--dong-dam)}
+.labRuns{display:grid;gap:.1em}
+@media(max-height:800px){.labGrid button,.labGrid .labCell{height:4.3em}.labGrid img{width:2.3em;height:2.3em}}

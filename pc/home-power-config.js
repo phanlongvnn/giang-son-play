@@ -1,0 +1,1 @@
+window.GSHomePowerConfig={"version": "normalized-unit-v1-review", "status": "REVIEW_ONLY_NOT_BALANCE_APPROVED", "basePoints": 10, "armorConstant": 100, "weights": {"endurance": 0.4, "output": 0.4, "skill": 0.2}, "skillRankStep": 0.1, "enemyTotalVisibleFromStart": true, "enemyDetailsScoutLevel": 4, "comparisonRelativeGap": 0.1};

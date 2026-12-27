@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -160 320 320" fill="none" stroke="#bd8a45">
+  <!-- Tia mặt trời, vành răng cưa và chim bay ngược chiều kim đồng hồ -->
+  <defs>
+    <g id="tia" fill="#bc8541" stroke="none"><path d="M0-91 11-40 0-37-11-40Z"/><path d="M16-72 14-43 23-67 15-36Z"/></g>
+    <g id="rang"><path d="M-6.45-147 0-136 6.45-147Z" fill="#bc8541" stroke="none"/><circle cy="-128" r="3.5"/><circle cy="-128" r="1" fill="#bc8541"/></g>
+    <g id="chim" fill="#bc8541" stroke="none">
+      <path d="M-45-99-23-110Q-19-115-15-112L2-109 32-118 20-111 36-114 21-107 42-108 18-103-2-103-18-110Z"/>
+      <path d="M-7-107-1-124 11-123 2-110 18-122 25-120 10-108ZM-2-103 8-93 18-94 11-97 26-96 15-104Z"/>
+      <path fill="none" stroke="#bc8541" stroke-width="1.6" d="M13-104 26-99 35-99M14-102 23-94 34-94"/>
+    </g>
+    <g id="quart"><use href="#rang" transform="rotate(0)"/><use href="#rang" transform="rotate(5)"/><use href="#rang" transform="rotate(10)"/><use href="#rang" transform="rotate(15)"/><use href="#rang" transform="rotate(20)"/><use href="#rang" transform="rotate(25)"/><use href="#rang" transform="rotate(30)"/><use href="#rang" transform="rotate(35)"/><use href="#rang" transform="rotate(40)"/><use href="#rang" transform="rotate(45)"/><use href="#rang" transform="rotate(50)"/><use href="#rang" transform="rotate(55)"/><use href="#rang" transform="rotate(60)"/><use href="#rang" transform="rotate(65)"/><use href="#rang" transform="rotate(70)"/><use href="#rang" transform="rotate(75)"/><use href="#rang" transform="rotate(80)"/><use href="#rang" transform="rotate(85)"/>
+      <use href="#tia"/><use href="#tia" transform="rotate(30)"/><use href="#tia" transform="rotate(60)"/>
+      <use href="#chim"/><use href="#chim" transform="rotate(45)"/></g>
+  </defs>
+  <circle r="152"/><circle r="148" stroke-width="2"/><circle r="135"/><circle r="122"/><circle r="120"/>
+  <circle r="92" stroke-width="2"/><circle r="88"/><circle r="42"/><circle r="37" fill="#bc8541"/>
+  <use href="#quart"/><use href="#quart" transform="rotate(90)"/><use href="#quart" transform="rotate(180)"/><use href="#quart" transform="rotate(270)"/>
+</svg>

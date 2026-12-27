@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Phủ chủ xuất trận</title>
+<style>
+@font-face{font-family:GS;src:url(../van-du/a/NotoSerif-var.woff2)}
+*{box-sizing:border-box}html{color-scheme:light;background:transparent}body{background:#041417bb;margin:0;display:grid;place-items:center;height:100dvh;color:#fff1ce;font:700 16px GS,serif}
+main{width:min(100vw,177.86vh);aspect-ratio:1366/768;position:relative;container-type:inline-size;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0}button:hover{filter:brightness(1.15)}
+.art{background-image:url(canh.webp);background-size:200% 200%;background-position:0 100%}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:transparent}
+[hidden]{display:none!important}#shot{position:absolute;inset:0;box-shadow:inset 0 -12cqw 10cqw -7cqw #000c}
+#shot:after{content:'';position:absolute;inset:0;pointer-events:none;border:1px solid transparent;border-image:url(../kham.svg) 42 / 2.2cqw}
+#next,.red{background:url(../son.svg) center/100% 100% no-repeat;padding:.8cqw 3.4cqw;font-size:1.35cqw}
+#next{position:absolute;bottom:4%;right:4%}#caption{position:absolute;bottom:6%;left:5%;font-size:1.85cqw;text-shadow:0 2px 5px #000}
+article{width:80.5cqw;display:grid;grid-template-columns:33.5cqw 1fr;border:.25cqw double #dbbb7b;box-shadow:0 1cqw 5cqw #000a;background:#f6f0e2 url(../van-du/a/lua.webp) center/cover;color:#18332e}
+figure{margin:0;position:relative;overflow:hidden;border-right:.2cqw double #b58a4b}
+#large{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+figure:before,figure:after{content:'';position:absolute;pointer-events:none;z-index:1}
+figure:before{inset:0;box-shadow:inset 0 0 2.8cqw #061a24a6;background:linear-gradient(0deg,#071a22a8,transparent 21%)}
+figure:after{inset:.38cqw;border:1px solid transparent;border-image:url(../kham.svg) 42 / 2.5cqw;filter:brightness(1.32) drop-shadow(0 1px 1px #132326)}
+section{background:linear-gradient(115deg,#fffdf6f7,#f5efdef5);padding:1.8cqw 2.3cqw}h1{font-size:2cqw;margin:0}h3{font-size:1.08cqw;margin:1cqw 0 .45cqw;color:#844027}
+.line{display:flex;justify-content:space-between;align-items:center}small{background:#7e3026;color:#fff4d4!important;padding:.4cqw .75cqw;font:700 1cqw Arial;letter-spacing:.08em;color:#873a22}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55cqw}
+.grid button{font:700 1.03cqw Arial;border:1px solid #b99f75;background:#e8dec8;overflow:hidden}
+.grid img{height:6.5cqw;display:block;width:100%;object-fit:cover;object-position:center 12%}
+.grid span{display:block;padding:.38cqw 0;background:#fff9ed}
+.grid button.sel{outline:2px solid #a23b22;background:#e4cbb0}.sel span{background:#8a2c1b;color:white}
+.stat{margin-top:1.3cqw;padding:.9cqw 0;border-block:1px solid #b4986b;font:600 1.12cqw Arial}.stat b{color:#9d351e;font:800 1.4cqw GS}
+footer{margin-top:1.4cqw;display:flex;align-items:center;justify-content:space-between;color:#68462e;font:600 1.15cqw Arial}
+.red{color:#fff0d3;font-family:GS}
+</style>
+</head><body><main>
+<div id=overlay><div class=art id=shot><div id=caption></div><button id=next>Tiếp</button></div>
+<article hidden><figure><img id=large alt="Phủ chủ"></figure>
+<section><div class=line><h1>Phủ chủ xuất trận</h1><small>DLC · COMING SOON</small></div>
+<h3>Cận chiến</h3>
+<div class="grid">
+ <button><img alt="" data-path="giaodai.webp" src="giaodai.webp"><span>Giáo Dài</span></button>
+ <button><img alt="" data-path="khienmay.webp" src="khienmay.webp"><span>Khiên Mây</span></button>
+ <button><img alt="" data-path="songkiem.webp" src="songkiem.webp"><span>Song Kiếm</span></button>
+ <button><img alt="" data-path="dovat.webp" src="dovat.webp"><span>Đô Vật</span></button>
+</div>
+<h3>Tầm xa</h3>
+<div class="grid">
+ <button><img alt="" data-path="cungthu.webp" src="cungthu.webp"><span>Cung Thủ</span></button>
+ <button><img alt="" data-path="lienchau.webp" src="lienchau.webp"><span>Liên Châu</span></button>
+ <button><img alt="" data-path="hoaho.webp" src="hoaho.webp"><span>Hỏa Hổ</span></button>
+ <button><img alt="" data-path="thanco.webp" src="thanco.webp"><span>Thần Cơ Sang</span></button>
+</div>
+<div class="line stat"><div>Tăng trưởng mọi chỉ số <b>A</b></div><div>Chỉ số gốc <b>+10%</b></div></div>
+<footer>Cần mua DLC để đưa Phủ chủ ra trận.<button class=red id=skip>Bỏ qua</button></footer>
+</section></article></div></main>
+<script>
+const q=s=>document.querySelector(s),card=q('article'),buttons=[...document.querySelectorAll('.grid button')]
+const story=window.frameElement.parentElement.story
+let i=story.intro?0:4,selected=story.selected
+function select(n){
+ selected=n
+ buttons.forEach((b,j)=>{b.classList.toggle('sel',j===n);b.setAttribute('aria-pressed',j===n)})
+ q('#large').src=buttons[n].querySelector('img').dataset.path
+}
+buttons.forEach((b,n)=>b.onclick=()=>select(n))
+select(selected)
+const captions=['Mùa 4 · Sau cơn mưa','Bao năm luyện võ, đến hôm nay mới cần bộ giáp này.','Bấy lâu ta chỉ tiễn người qua cổng phủ.','Hôm nay, ta đi cùng các ngươi.']
+function show(){
+ card.hidden=i<4
+ q('#shot').hidden=i===4
+ if(i===4){buttons[selected].focus();return}
+ q('#shot').style.backgroundPosition=(i%2*100)+'% '+(i>1?100:0)+'%'
+ q('#caption').textContent=captions[i]
+}
+q('#next').onclick=()=>{if(i<4){i++;show()}}
+q('#skip').onclick=()=>story.finish(selected)
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();story.finish(selected)}
+ if(i<4&&['Space','Enter','NumpadEnter'].includes(e.code)){
+  e.preventDefault()
+  if(!e.repeat)q('#next').click()
+ }
+})
+show()
+</script></body></html>

@@ -1,0 +1,40 @@
+.manor .village.live-yard{isolation:isolate;background:var(--nen-2)}
+.village:not(.live-yard)>:is(.yard-scene,.yard-unit,.yard-hour),
+.village.live-yard>.villager{display:none!important}
+.village.live-yard>.yard-scene{position:absolute;left:0;top:-9.2593%;width:100%;height:118.5185%;display:block;pointer-events:none;z-index:-1}
+.manor .live-yard button.yard-hour{
+ position:absolute;left:50%;top:2.6%;transform:translateX(-50%);display:grid;place-items:center;
+ width:clamp(30px,4.5cqw,54px);min-width:0;height:auto;min-height:0;aspect-ratio:1;
+ padding:clamp(5px,.75cqw,9px);cursor:pointer;z-index:4;border:1px solid var(--vang);border-radius:50%;
+ color:var(--vang);background:color-mix(in srgb,var(--nen-2) 93%,transparent);box-shadow:0 2px 5px color-mix(in srgb,var(--nen) 50%,transparent)
+}
+.manor .live-yard .yard-hour svg{display:block;width:100%;height:100%}
+.manor .live-yard button.yard-hour:is(:hover,:focus-visible){background:var(--ngoc-2);outline:2px solid var(--nga)}
+.manor .live-yard button.yard-unit{
+ position:absolute;display:block;z-index:1;border:0;box-shadow:none;background:none;
+ padding:0;min-height:0;min-width:0;cursor:pointer;border-radius:46%
+}
+.manor .live-yard button.yard-unit:is(:hover,:focus-visible){
+ background:radial-gradient(ellipse at 50% 97%,color-mix(in srgb,var(--vang) 30%,transparent),transparent 46%);box-shadow:none
+}
+.manor .live-yard button.yard-unit:focus-visible{outline:2px solid var(--vang);outline-offset:1px}
+.manor .live-yard button.yard-unit::before,.manor .live-yard button.yard-unit::after,
+.manor .live-yard button.yard-hour::before,.manor .live-yard button.yard-hour::after{content:none}
+.manor .live-yard .yard-unit .fatigue{left:50%;top:100%;bottom:auto;translate:-50% -10%;white-space:nowrap;font-size:var(--c1);padding:.15em .28em}
+.manor .live-yard .manorSite:is(:hover,:focus-visible){z-index:2}
+/* Câu nói của quân: yard/noi-chuyen.js */
+.manor .live-yard button.yard-unit:has(.yard-say){z-index:3}
+.manor .live-yard .yard-say{
+ --dx:0px;position:absolute;left:50%;bottom:calc(100% + .5em);translate:calc(-50% + var(--dx)) 0;
+ width:max-content;max-width:17em;padding:.4em .75em;pointer-events:none;text-align:center;white-space:pre-line;text-wrap:balance;
+ font-size:var(--c1);font-weight:600;line-height:1.35;color:var(--muc);
+ background:var(--giay);border:1px solid var(--dong);border-radius:.7em;box-shadow:0 2px 6px color-mix(in srgb,var(--nen) 40%,transparent);animation:yard-say .22s ease-out
+}
+.manor .live-yard .yard-say.tho{max-width:none;font-style:italic;text-wrap:nowrap}
+.manor .live-yard .yard-say::after{
+ content:"";position:absolute;left:calc(50% - var(--dx));top:100%;width:.6em;height:.6em;translate:-50% -52%;rotate:45deg;
+ background:var(--giay);border:solid var(--dong);border-width:0 1px 1px 0
+}
+.manor .live-yard .yard-say.tan{opacity:0;transition:opacity .28s}
+@keyframes yard-say{from{opacity:0;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.manor .live-yard .yard-say{animation:none}}

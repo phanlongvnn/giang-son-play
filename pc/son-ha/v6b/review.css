@@ -1,0 +1,255 @@
+
+.market .marketList{gap:.34em;padding:0 .24em .24em}
+.market .marketList .recruit,.market .recruitHead{
+ display:grid;grid-template-columns:minmax(0,1fr) 8% 13% 11% 15% 10%;
+ align-items:center;text-align:center;column-gap:.38em;padding:.38em .65em;
+ font-variant-numeric:tabular-nums;flex:none;border:1px solid var(--dong)
+}
+.market .recruitHead{background:var(--nga-2);color:var(--muc);position:sticky;top:0;z-index:2}
+.recruitHead b{font-size:var(--c2)}
+.recruitHead b:first-child,.recruit .who{text-align:left}
+.recruitHead b:last-child{text-align:right}
+.recruit .who{display:flex;gap:.58em;align-items:center;min-width:0}
+.recruit .who small{display:block;font-size:var(--c2);font-weight:400}
+.recruit .who .face{flex:none}
+.recruit em{font-style:normal}
+.recruit .might{background:var(--ngoc);color:var(--nga);font-size:var(--c4);justify-self:center;min-width:2em;padding:.19em;border-radius:3px}
+.recruit .peak{background:var(--pham-4)}
+.recruit .tier{font-size:var(--c3);font-weight:700}
+.recruit .tier small{display:inline;font-size:var(--c2);font-weight:400;margin:0}
+.recruit .tier1,.recruit .tier2,.compareRow .minus{color:var(--son)}
+.recruit .tier4,.recruit .tier5,.compareRow .gain{color:var(--tot)}
+.market .marketList .recruit.picked{background:var(--vang);border-color:var(--dong-dam);box-shadow:inset 4px 0 var(--pham-4)}
+#popup:has(.compareRow) .body{gap:.4em;padding-block:.6em}
+#popup .compareRow{padding-block:.27em}
+.compareRow{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;text-align:right;padding:.42em 0;border-bottom:1px solid color-mix(in srgb,var(--dong) 53%,transparent);font-variant-numeric:tabular-nums}
+.compareRow>:first-child{text-align:left}
+.workshop button:has(.buildingBrief){grid-template-columns:36% 1fr;grid-template-rows:1fr}
+.workshop .buildingBrief{grid-row:1/3;line-height:1.22}
+.buildingBrief small{display:block;font-size:var(--c2);margin-top:.25em}
+.patent,.fatigue{position:absolute;pointer-events:none;background:color-mix(in srgb,var(--nen-2) 90%,transparent);color:var(--nga);border:1px solid var(--dong);padding:.35em .7em;font-weight:700;top:3%;left:2%}
+.fatigue{background:var(--son-dam);font-style:normal;font-size:var(--c2);top:auto;bottom:0;left:25%;white-space:nowrap}
+
+.villager .fatigue{scale:var(--dir) 1;left:50%;translate:-50% 60%;font-size:var(--c2);padding:.18em .4em}
+.market .recruit:focus-visible{outline:2px solid var(--ngoc-2);outline-offset:-3px}
+
+.portraits button.bare{border-radius:0;display:grid;justify-items:center}
+.portraits button.bare em{position:static;line-height:1.1;width:100%}
+.dateKey{display:flex;gap:.35em;align-items:center;margin-left:auto;white-space:nowrap}
+.dateKey i{height:.8em;width:.8em;background:var(--vang);border:1px solid var(--dong-dam)}
+.dateKey i:nth-child(2){background:var(--ngoc)}
+.dateKey i:last-child{background:var(--son)}
+.tierBanner3{background:var(--pham-2)}
+.tierBanner2{background:var(--son-dam);border:3px double var(--vang)}
+.tierBanner1{background:var(--son-dam);border:3px double var(--vang)}
+@media(max-width:1100px){.dateKey{display:none}}
+
+.squad .detail .skillStrip .skillTile img{width:clamp(44px,8.4vh,96px);height:auto;flex:none}
+
+.squad .squadIdentity .face{height:3.35em;width:3.35em;flex:none}
+.squad .detail .skillTile>span{font-size:var(--c2);color:var(--muc-2)}
+.squad .detail .skillTile>b{font:700 var(--c3)/1.08 var(--sans);text-wrap:balance}
+.squad .detail .skillTile{justify-content:start;padding:.38em .16em;gap:.23em}
+.squadTraits{display:grid;grid-template-columns:1fr 1fr;gap:.26em 1.4em;background:color-mix(in srgb,var(--giay-3) 26%,transparent);padding:.25em .68em .45em;border-block:1px solid color-mix(in srgb,var(--dong) 53%,transparent)}
+.talentNote{grid-column:1/-1;cursor:help}
+.talentNote b{color:var(--ngoc)}
+.squad .detail{justify-content:space-between}
+
+#combat .combatHelp{display:none}
+#combat>div{background:var(--nen-2);border:0;box-shadow:none;font-size:var(--c2);color:var(--nga-2)}
+#combat>div button{border:none;background:none;box-shadow:none;color:var(--giay-2)}
+#combat>div button:hover{background:var(--ngoc)}
+
+/* Keep the tab strip and actions stationary for both sides and XP. */
+#popup.report[open]{height:min(93dvh,42em);display:flex;flex-direction:column}
+#popup.report[open]:has(.matchAdvice){height:min(93dvh,46em)}
+#popup.report .body{flex:1;min-height:0;overflow:visible}
+#popup.report .body>*{flex:none}
+#popup.report .body .resultRows{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable}
+.report .resultRows thead th{position:sticky;top:0;background:var(--giay-2);z-index:1}
+.report .commend{box-sizing:border-box;height:4.1em}
+.report .xpSummary{justify-content:flex-start;gap:1.6em}
+.report .scoreTabs .line:last-child button{min-width:5.8em}
+.report .scoreTabs .roundMark{white-space:nowrap}
+.report .actions{margin-top:auto}
+.facility .estateDetails .facilityArt{flex:1 1 36%;min-height:0}
+.facility .estateDetails .facilityArt .estateScene{max-height:100%;width:auto;max-width:100%;height:100%;background-size:201% 201%}
+.facility .estateDetails>button:last-child{margin-top:0}
+.facility .estateDetails{gap:clamp(5px,1vh,14px)}
+.facility .estateDetails>.rule{padding-block:.22em}
+#popup.weekPreview{width:min(90vw,52em)}
+.weekBalance,.weekColumns{display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+.weekBalance{padding:1em 1.2em;background:var(--ngoc);color:var(--nga)}
+#popup .weekBalance>div>:first-child{color:var(--vang)}
+.report .resultRows:has(.xpRows tr:nth-child(7)) td{padding-block:.15em}
+.report .resultRows .xpRows .thumb{width:min(1.88em,3.65vh);height:min(1.88em,3.65vh)}
+.report .xpLater{opacity:.72;font-size:var(--c2);margin-right:.5em}
+.report .resultRows .xpRows th{padding-block:.22em}
+.report .resultRows:has(.xpRows tr:nth-child(7)) .thumb{width:min(1.7em,3.35vh);height:min(1.7em,3.35vh)}
+.weekBalance>div+div{border-left:1px solid color-mix(in srgb,var(--dong) 50%,transparent);padding-left:1.3em}
+.weekBalance h2{font-size:var(--c5);margin-top:.18em}
+.weekColumns{grid-template-columns:1fr 1fr}
+.weekColumns section{background:color-mix(in srgb,var(--vang) 13%,transparent);padding:.7em .9em;min-width:0}
+.weekColumns h2{font-size:var(--c4)}
+.weekColumns .pair{padding-block:.36em;gap:.5em}
+.weekColumns .pair>:last-child{white-space:nowrap}
+.weekPreview .actions button:first-child{margin-right:auto}
+@media(max-height:780px){
+ #popup.report .commend{height:3.55em}
+ .weekColumns .pair{padding-block:.22em}
+}
+
+#game button.hasNotice{position:relative}
+#game button.hasNotice::before{content:"";position:absolute;right:-.3em;top:-.3em;width:.62em;height:.62em;border-radius:50%;background:var(--son);box-shadow:0 0 0 2px var(--vang);pointer-events:none;z-index:2}
+#game nav button.hasNotice::before{right:.35em;top:.35em}
+@media(prefers-reduced-motion:no-preference){
+ #game button.noticeMotion::before{animation:noticeBob 2.8s ease-in-out infinite}
+}
+@keyframes noticeBob{0%,22%,100%{transform:translateY(0)}11%{transform:translateY(-2px)}}
+.squad .detail .fitness{white-space:nowrap}
+.squad .detail .pair:has(.fitness){gap:.35em;flex-wrap:wrap}
+
+
+.tradeList,.scouts .shortList{overflow:auto;scrollbar-color:var(--dong) transparent;min-height:0;flex:1}
+.tradeRow,.priceControl,.tradePerson,.behaviorBar{display:flex;align-items:center;gap:.7em}
+.tradeRow{width:100%;justify-content:space-between;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--dong-dam) 40%,transparent);padding:.6em}
+.tradeRow .seal,.tradePerson img{width:3.6em;height:3.6em;object-fit:contain;vertical-align:middle}
+.priceControl{margin:1em 0;flex-direction:column}
+.priceControl input{width:95%;accent-color:var(--ngoc)}
+.tradeRow .jade{padding:.6em}
+.tradePerson{font-size:var(--c3)}
+.tradePerson .muted{font-size:var(--c3)}
+.behaviorBar{gap:.32em;flex-wrap:wrap}
+.behaviorBar button{display:inline-flex;align-items:center;gap:.35em;padding:.45em .55em;font-size:var(--c3)}
+.market .marketList>button:not(.recruit){align-self:start;white-space:nowrap}
+.matchAdvice{background:var(--ngoc);color:var(--nga);font-weight:600;text-align:center;padding:.32em .5em;border-radius:4px}
+.manor .land .scenery{flex:1}
+.manorSide .strength,.squad .bookSwitch h2 small{color:var(--vang);font-weight:700}
+.manorSide .strength{background:var(--ngoc);border-radius:4px;padding:.25em .65em}
+.manorSide .strength *{color:inherit}
+.manorSide .matchup,.estateDetails{overflow:auto}
+.manorSide .matchup{gap:.3em}
+.manorSide .duel .seal{width:3.3em;height:3.3em}
+.manorSide .duel h3{font-size:var(--c3)}
+.manor .goalPaper .manorGoal:hover,.manor .goalPaper .manorGoal:focus-visible,button.jade:hover,.manor button.bare:hover,.squad button.jade:hover{background:var(--ngoc)!important;color:var(--nga)!important}
+.manor button.bare:hover *{color:inherit}
+:root .manor .qs-home{left:1%;bottom:1%;width:4.4em;min-width:0;max-width:none;padding:0;overflow:visible;z-index:5}
+:root .manor .qs-home span{display:none!important;position:absolute;left:0;bottom:100%;width:min(32em,45vw);padding:1em;color:var(--nga);background:var(--ngoc);border:1px solid var(--dong);box-shadow:0 4px 16px color-mix(in srgb,var(--nen) 47%,transparent)}
+:root .manor .qs-home:is(:hover,:focus-visible) span{display:block!important;padding:.8em!important}
+:root .manor .qs-home small{display:block;margin-top:.55em;color:var(--vang);font:inherit}
+:root .manor .qs-home canvas{position:static;width:4.2em;height:4.2em}
+.facility .estateDetails .facilityArt{container-type:size;display:grid;place-items:center}
+.facility .estateDetails .facilityArt .estateScene{width:min(100cqw,177.77cqh);height:auto;aspect-ratio:16/9}
+.facility .estateDetails select{max-width:78%}
+.recruit .tier{font-size:var(--c3)}
+.scoutNav .miniArt{height:2em;width:2em;object-fit:contain}
+#combat.arriving iframe{visibility:hidden}
+
+
+
+.xpName{flex:1;min-width:0}
+.teamXP{display:flex;align-items:center;gap:.8em;color:var(--muc-2);font-size:var(--c2);font-weight:700;margin-top:.25em}
+.teamXP progress{accent-color:var(--ngoc-2);flex:1;width:0;height:.72em}
+.manorSide .strength .pair b:last-child{color:var(--nga);font:700 var(--c4) var(--sans)}
+.manor .goalPaper button.manorGoal:hover :is(.mark,strong,b){color:var(--nga)}
+.manorSide .seasonBoard .manorGoal{padding:.38em 0}
+.manorSide .matchup .pair{min-height:0}
+
+
+
+#combat.arriving aside .loadingClubs{display:flex;align-items:center;gap:2em;color:var(--nga)}
+#combat.arriving aside .loadingClubs b{font:700 var(--c6) var(--serif)}
+
+
+
+.facility .estateDetails:has(.seatHeading){gap:1.5em}
+.seatHeading{padding:.65em 0 1em;border-bottom:1px solid var(--rule)}
+.seatHeading strong{font:700 var(--c5) var(--serif);color:var(--tot)}
+.seatLine{gap:.6em;justify-content:start;font-weight:700}
+.seatLine img,.emptySeat{box-sizing:border-box;width:3em;height:3em;flex:none;object-fit:contain}
+.emptySeat{border:1px dashed var(--dong);color:var(--dong-dam);border-radius:50%;display:grid;place-items:center}
+.seatLine select{min-width:0;flex:1}
+#game .seatLine .seatAuto{flex:none;padding:.35em .6em;white-space:nowrap}
+.seatAuto:before{content:"";display:inline-block;box-sizing:border-box;width:.95em;height:.95em;margin-right:.45em;vertical-align:-.12em;border:1.5px solid var(--dong-dam);background:var(--giay)}
+.seatAuto.picked:before{background:var(--tot);border-color:var(--tot);box-shadow:inset 0 0 0 2px var(--nga)}
+#game .seatLine .seatAuto.picked{background:linear-gradient(110deg,var(--vang),var(--nga) 56%,var(--vang));border-color:var(--dong-dam)}
+.upgradeAction{margin-top:auto}
+.upgradeAction button{width:100%}
+.facility .workshop button:has(.buildingBrief){grid-template-columns:45% 1fr}
+.facility .buildingBrief b{font-size:var(--c3)}
+
+
+#popup.commandRoom .orderInstruction{color:var(--son);font-weight:700;text-align:center;line-height:1.35}
+#popup.commandRoom[data-order-step="1"] .tactMan{outline:2px solid var(--vang);outline-offset:2px}
+#popup.commandRoom[data-order-step="2"] .behaviorBar{outline:2px solid var(--dong);outline-offset:3px}
+#popup.commandRoom .actions .bare{color:var(--muc-2);margin-right:auto}
+#popup.commandRoom .actions .beacon,.squad footer .beacon{outline:3px solid var(--vang);outline-offset:2px}
+@media(max-height:780px){#popup.commandRoom .planMap{min-height:14em}}
+
+
+.squad button.teamStrategy{
+ font:700 var(--c3) var(--sans);padding:.56em 1.1em;
+ color:var(--nga);background:color-mix(in srgb,var(--nen-2) 85%,transparent);
+ border:1px solid var(--dong);box-shadow:0 2px 6px color-mix(in srgb,var(--nen) 40%,transparent)
+}
+.squad button.teamStrategy:is(:hover,:focus-visible){
+ background:color-mix(in srgb,var(--ngoc) 90%,transparent);color:var(--nga);outline:2px solid var(--vang);outline-offset:1px;filter:none
+}
+
+
+.manor .land{grid-template-rows:1fr;gap:0}
+.village .quests{
+ position:absolute;z-index:3;right:1.4%;top:2.4%;width:34%;padding:.22em .65em;
+ font-size:var(--c2);background:linear-gradient(110deg,color-mix(in srgb,var(--nen-2) 95%,transparent),color-mix(in srgb,var(--nen-2) 93%,transparent));
+ border:1px solid var(--vang);box-shadow:0 2px 7px color-mix(in srgb,var(--muc) 40%,transparent),inset 0 0 0 2px var(--nen-2)
+}
+.manor button.questRow{
+ display:grid;grid-template-columns:1.25em 1fr auto;align-items:center;gap:.5em;
+ min-height:2.28em;width:100%;padding:.27em .15em;
+ color:var(--nga);background:none;border:0;box-shadow:none;text-align:left;font-weight:600
+}
+.manor .questRow+.questRow{border-top:1px solid color-mix(in srgb,var(--vang) 32%,transparent)}
+.manor .questRow strong,.manor .questRow .mark{color:var(--vang)}
+.manor .questRow .mark{width:1.25em;height:1.25em}
+.manor .questRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manor button.questRow:is(:hover,:focus-visible){color:var(--giay);background:var(--ngoc-2)}
+.manor .manorSide .matchup{padding:1em 1.25em;gap:.5em}
+.manor .manorSide .matchup>.caption{font-size:var(--c4);padding-bottom:.46em}
+.manor .manorSide .duel .seal{width:5em;height:5em}
+.manor .manorSide .duel h3{font-size:var(--c4)}
+.manor .manorSide .duel small{display:block;font-size:var(--c2);margin-top:.25em}
+.manor .manorSide .strength{padding:.55em .85em}
+.manor .manorSide .smallgap{gap:.48em;padding:.35em .1em}
+.manor .manorSide .smallgap+.smallgap{border-top:1px solid var(--rule);padding-top:.7em}
+@media(max-height:780px){.manor .manorSide .duel .seal{width:4em;height:4em}}
+
+
+.tradeList .rivalDeal,.tradeList button.demandDeal{display:grid;align-items:center;gap:.7em}
+.tradeList .rivalDeal{grid-template-columns:minmax(0,1fr) 9em 4.4em 6.4em;padding:.38em .34em}
+.tradeList .rivalDeal:hover{background:color-mix(in srgb,var(--dong) 8%,transparent)}
+.tradeList button.demandDeal{grid-template-columns:4em 1fr 13em 8em}
+.tradeList .tradeClub,.tradePrice,.tradeStats span,.neededRole{display:flex;align-items:center;gap:.35em}
+.tradeClub .seal{width:2.8em;height:2.8em}
+.tradePrice{color:var(--son-dam);justify-content:center;font-size:var(--c3)}
+.tradePerson{display:grid;grid-template-columns:3.7em minmax(0,1fr) 2.3em;gap:.65em;min-width:0;flex:1}
+.tradePerson .tradeRole svg,.neededRole svg{width:2em;height:2em}
+.tradePerson .tradeInfo small{display:block;margin:.14em 0;color:var(--muc-2);font-size:var(--c2)}
+.tradeStats{display:grid;grid-template-columns:5.6em 4.3em 4.3em 5em 4em;font-variant-numeric:tabular-nums;font-size:var(--c2);font-weight:700}
+.tradePerson .tradeStats img.miniArt{width:1.22em;height:1.22em}
+.tradeRow .tradeInfo,.tradeStats span{white-space:nowrap}
+.tradeRow .tradeInfo>b,.tradeRow .tradeInfo>small{display:block;overflow:hidden;text-overflow:ellipsis}
+.tradeRow .tradeInfo>b{font-size:var(--c3)}
+.tradeRow .jade{min-width:0}
+.tradeList .neededRole{display:inline-flex;margin-left:.75em;vertical-align:middle}
+@media(max-width:1200px){.tradeList .rivalDeal{font-size:var(--c2);grid-template-columns:minmax(0,1fr) 7em 4em 6em}.tradeStats{font-size:var(--c2)}}
+
+
+#popup .body:empty{display:none}
+.demandDeal>div:first-of-type{display:grid;grid-template-columns:10em 1fr;align-items:center}
+.demandIcons{display:flex}
+.roleGrid button small{display:block;margin-top:.3em}
+
+
+.marketTalent{display:flex;align-items:center;gap:.42em;cursor:help;padding:.46em .6em;background:color-mix(in srgb,var(--giay-3) 16%,transparent);border-block:1px solid color-mix(in srgb,var(--dong) 42%,transparent);color:var(--muc-2)}
+.marketTalent b{margin-left:auto;color:var(--ngoc)}
+.marketTalent .mark{width:1.28em;height:1.28em;vertical-align:middle}

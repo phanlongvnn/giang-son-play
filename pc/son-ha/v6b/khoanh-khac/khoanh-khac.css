@@ -1,0 +1,55 @@
+/* Khoảnh khắc lên hạng, hết mùa. --u = 1% bề ngang khung 16:9 nằm trọn trong màn. */
+:root dialog.khoanhKhac[open]{
+ --u:min(1vw,1.7778vh);
+ --c16:max(14px,calc(var(--u)*.8334));--c18:max(14px,calc(var(--u)*.9375));--c22:max(14px,calc(var(--u)*1.1459));
+ --c26:calc(var(--u)*1.3542);--c34:calc(var(--u)*1.7709);--c48:calc(var(--u)*2.5);
+ position:fixed;inset:0;display:block;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+ border:0;border-radius:0;box-shadow:none;overflow:hidden;outline:0;background:var(--giay);color:var(--ink);
+ cursor:pointer;animation:none;font:600 var(--c18)/1.35 var(--serif)
+}
+:root dialog.khoanhKhac::backdrop{background:none;backdrop-filter:none}
+:root dialog.khoanhKhac.tan{opacity:0;transition:opacity .15s linear}
+.khoanhKhac h2,.khoanhKhac p{margin:0;letter-spacing:0}
+/* Khung tranh 16:9 phủ kín màn; mọi thứ đặt theo phần trăm của tranh. */
+.kkCanh{position:absolute;left:50%;top:50%;width:max(100vw,177.68dvh);aspect-ratio:1672/941;transform:translate(-50%,-50%)}
+.kkCanh>*{position:absolute}
+.kkNen{inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Ảnh chân dung cắt thẳng ở hai vai: cho mép vai tan vào sương, phần đầu và dải khăn giữ nguyên. */
+.kkMat{--vai:linear-gradient(#000 52%,transparent 68%),linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+/* Xuống hạng: cùng bố cục, trời xám và áo trầm lại. */
+:root dialog.khoanhKhac.thua[open]{background:var(--giay-3)}
+.khoanhKhac.thua .kkNen,.khoanhKhac.thua .kkHien{filter:saturate(.3) brightness(.84)}
+.khoanhKhac.thua .kkMat{filter:saturate(.62) brightness(.88)}
+
+/* Hết mùa */
+/* Hàng sau đứng cao hơn: kéo dài dải vạt áo cuối ảnh xuống cho liền thân, phần này nằm sau vai hàng trước. */
+.kkMat{left:var(--x);width:var(--w);bottom:var(--y);translate:-50% 0;aspect-ratio:1;animation:kkVao .5s calc(.3s + var(--i)*.05s) cubic-bezier(.2,.8,.3,1) backwards}
+.kkMat img{display:block;width:100%;height:100%;-webkit-mask:var(--vai);mask:var(--vai)}
+.kkMat .vat{position:absolute;top:calc(100% - 1px);height:58%;object-view-box:inset(86% 0 0 0);object-fit:fill;transform:scaleY(-1);--vai:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+@supports not (object-view-box:inset(1px)){.kkMat .vat{display:none}}
+.kkHien{left:0;bottom:-4%;width:100%;height:auto;z-index:10}
+.kkTua{left:0;right:0;top:3.4%;z-index:11;text-align:center;animation:kkHien .4s .28s backwards}
+.kkTua h2{font:800 var(--c48)/1.2 var(--serif);color:var(--red)}
+.kkTua p{font:600 var(--c26)/1.35 var(--sans)}
+.kkTua h2,.kkTua p{text-shadow:0 0 .5em var(--giay),0 0 .25em var(--giay)}
+.kkHang .kkTua{left:46%;right:5%;top:auto;bottom:4%}
+.khoanhKhac.thua .kkTua h2{color:var(--ink)}
+
+/* Lên hạng: cờ chạy từ chân cột lên đỉnh, bị che phần dưới bệ. */
+.kkBien{left:59.7%;top:48.6%;width:17.2%;height:5.2%;display:grid;place-items:center;text-align:center;font:800 var(--c34)/1.1 var(--serif);color:var(--gold);text-shadow:0 1px 2px var(--muc)}
+.kkHang.bac1 .kkBien{left:58.9%}
+.kkCo{left:22%;top:10.4%;width:22%;animation:kkKeo 1.9s .5s cubic-bezier(.3,.1,.25,1) backwards}
+.kkCo>div{position:relative;transform-origin:0 50%;animation:kkBay 2.4s ease-in-out infinite alternate}
+.kkCo img{display:block;width:100%}
+.kkCo .kkHuy{position:absolute;left:27%;top:16%;width:44%;height:64%;object-fit:contain}
+
+@keyframes kkHien{from{opacity:0}}
+@keyframes kkVao{from{opacity:0;transform:translateY(5%)}}
+@keyframes kkKeo{from{transform:translateY(calc(var(--u)*25.5))}}
+@keyframes kkBay{from{transform:skewY(-1.2deg)}to{transform:skewY(1.8deg) scaleX(.975)}}
+/* Mây cuốn chuyển cảnh. Tranh kín từ 16% tới 88% bề ngang. */
+:root dialog.khoanhKhac.kkCuon[open]{background:none}
+.kkMay{position:absolute;left:0;top:-2%;width:210vw;height:104%;max-width:none;z-index:20;pointer-events:none;will-change:transform}
+.khoanhKhac.tinh *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.khoanhKhac *{animation:none!important;transition:none!important}}

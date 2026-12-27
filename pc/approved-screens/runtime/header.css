@@ -1,0 +1,136 @@
+/* Header typography and layout shared by Phủ and every management screen. */
+.gs-header-shell{--top:86px}
+.gs-header-shell .topbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:14px;min-height:0;padding:0 44px;background:transparent;border:0}
+.gs-header-shell .topbar:after{display:none}
+.gs-header-shell .topbar .brand{min-width:0;gap:10px;align-self:center}
+.gs-header-shell .topbar .brand>svg{width:60px;height:60px;flex:none}
+.gs-header-shell .topbar .brand strong{font-family:GS,serif;font-size:clamp(22px,1.9vw,34px);font-weight:730;font-variation-settings:'wdth' 95;letter-spacing:-.7px;line-height:1.1;white-space:normal;overflow-wrap:anywhere;border:0;padding:0}
+.gs-header-shell .brand strong:before,.gs-header-shell .brand strong:after{display:none}
+.gs-header-shell .runtime-season{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.gs-header-shell .runtime-season .top-season{position:static;transform:none;display:block;margin:0;padding:0;white-space:nowrap;font-family:GS,serif;font-size:clamp(21px,1.7vw,29px);font-weight:750;font-variation-settings:'wdth' 89;line-height:1.1}
+.gs-header-shell .runtime-weeks{list-style:none;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;width:100%;padding:0;margin:0}
+.gs-header-shell .runtime-weeks li{min-width:0}
+.gs-header-shell .runtime-weeks button{display:grid;place-items:center;width:100%;height:25px;min-height:25px;padding:0;border:1px solid #ab9165;background:#e1e6d3;font:700 13px/1 GS,serif}
+.gs-header-shell .runtime-weeks .event-cup{background:#ecd39a}.gs-header-shell .runtime-weeks .event-duel,.gs-header-shell .runtime-weeks .event-trio{background:#efc9b9}.gs-header-shell .runtime-weeks .event-rest{background:#e7dac1}.gs-header-shell .runtime-weeks .now{outline:2px solid #a52b20;outline-offset:1px;background:#fff6e5;color:#a52b20}
+.gs-header-shell .topbar .resources{position:static;transform:none;align-self:center;display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:9px;max-width:none;min-width:0;height:auto}
+.gs-header-shell .topbar .resource{display:flex;align-items:center;gap:5px;font-family:GS,serif;font-size:clamp(17px,1.25vw,23px);font-variation-settings:'wdth' 89;white-space:nowrap}
+.gs-header-shell .topbar .runtime-finance{border:0;background:none;padding:0;font-weight:400;line-height:normal;color:inherit;cursor:pointer}
+.gs-header-shell .topbar span.resource{font-weight:600;line-height:1.3}
+.gs-header-shell .resource+.resource{border-left:1px solid var(--line);padding-left:17px}
+.gs-header-shell .topbar .resource .gs-art-icon,.gs-header-shell .topbar .settings>.gs-art-icon,.gs-header-shell .topbar .button>.gs-art-icon{width:25px;height:25px}
+.gs-header-shell .topbar .resources>.button{min-width:43px;padding:0 5px}
+.gs-header-shell .main-nav{grid-template-columns:19% 16% 14% 17% 16% 18%;margin:0 9px;padding:4px 9px}
+.gs-header-shell .main-nav .nav-item{font-family:GS,serif;font-size:clamp(21px,1.85vw,34px);font-weight:700;font-variation-settings:'wdth' 91;line-height:1.1;border-width:8px;border-style:solid;border-color:transparent;padding:0 4px}
+.gs-header-shell .main-nav .nav-item span{white-space:nowrap;flex:none}
+.gs-header-shell .main-nav .gs-art-icon{width:35px;height:35px;object-fit:contain;flex:none}
+.gs-header-shell .main-nav .nav-item:not(:last-child):not(.active):before{content:'';position:absolute;top:-8px;bottom:-8px;right:-8px;width:1px;background:#cbbd86}
+.gs-header-shell .main-nav .nav-item[aria-disabled=true]{opacity:.55}
+@media(max-width:1500px),(max-height:850px){.gs-header-shell .topbar{padding:0 16px}.gs-header-shell .main-nav{padding:3px 7px}.gs-header-shell .main-nav .gs-art-icon{width:27px;height:27px}}
+@media(max-width:1249px){.gs-header-shell{--top:116px}.gs-header-shell .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:43px 65px;gap:0 10px;padding:0 12px}.gs-header-shell .topbar .brand{grid-column:1;grid-row:1}.gs-header-shell .topbar .brand>svg{width:38px;height:38px}.gs-header-shell .topbar .brand strong{font-size:22px}.gs-header-shell .topbar .resources{grid-column:2;grid-row:1}.gs-header-shell .runtime-season{grid-column:1/-1;grid-row:2;width:min(720px,100%);justify-self:center;gap:5px}}
+@media(max-width:1200px){.gs-header-shell .main-nav{padding:3px 4px}.gs-header-shell .main-nav .nav-item{border-width:6px}.gs-header-shell .main-nav .gs-art-icon{width:18px;height:18px}.gs-header-shell .main-nav .nav-item:not(:last-child):not(.active):before{top:-6px;bottom:-6px;right:-6px}}
+@media(max-width:760px){.gs-header-shell .topbar .resource{font-size:14px}.gs-header-shell .topbar .resources{gap:6px}.gs-header-shell .topbar .brand strong{font-size:19px}.gs-header-shell .resource+.resource{border:0;padding-left:3px}.gs-header-shell .runtime-weeks{gap:2px}.gs-header-shell .runtime-weeks button{font-size:12px}.gs-header-shell .main-nav{margin:0 5px}.gs-header-shell .main-nav .nav-item{font-size:14px}}
+
+/* Keep the season and the current event visible while inspecting other weeks. */
+.gs-header-shell .runtime-season .top-season{display:flex;align-items:center;gap:12px}
+.gs-header-shell .top-season .week-name{
+ font-size:.8em;color:#18543e;border-left:1px solid #ab9165;padding-left:12px
+}
+.gs-header-shell .runtime-weeks button.past{color:#624f38;background:#e6ddc8;border-color:#bfae8e}
+.gs-header-shell .runtime-weeks button.now{
+ background:#98291c;color:#fff8df;border-color:#ffe6a1;outline:1px solid #8a2419;outline-offset:0
+}
+.gs-header-shell .runtime-weeks button:not(.now):hover{background:#fff7dd;box-shadow:inset 0 -3px #27624e}
+.gs-header-shell .main-nav .nav-item{position:relative}
+.gs-header-shell .main-nav kbd{
+ display:inline-block;flex:none;pointer-events:none;
+ font:600 clamp(13px,1vw,17px)/1.2 GS,serif;color:#f4e4b9;
+ min-width:1.35em;text-align:center;border:1px solid #cbbd8699;border-bottom-width:2px;border-radius:4px
+}
+.gs-header-shell .main-nav .active kbd{color:#744519;border-color:#b4955c}
+.gs-header-shell .main-nav .nav-item:not(.active):hover{box-shadow:inset 0 -3px #e6c37b}
+.gs-header-shell :is(.topbar,.main-nav) button:focus-visible,
+.gs-footer-shell .footer button:focus-visible{
+ outline:2px solid #124c42;outline-offset:1px;box-shadow:0 0 0 4px #ffdc87
+}
+.gs-header-shell .main-nav .nav-item:focus-visible{outline-color:#ffce65;outline-offset:2px}
+@media(max-width:1249px){.gs-header-shell .main-nav kbd{display:none}}
+
+
+/* Management screens share the approved paper, jade and vermilion controls. */
+.gs-header-shell{--ux-body:clamp(15px,1.03vw,18px);--ux-small:clamp(14px,.92vw,16px);--ux-jade:#124f39}
+@media(min-width:1250px) and (max-height:900px){
+ .shell.gs-header-shell{--top:72px}
+ .gs-header-shell .topbar .brand>svg{width:50px;height:50px}
+ .gs-header-shell .topbar .runtime-season{gap:4px}
+}
+.gs-header-shell :is(.screen-heading,.page-heading,.fac-overview,.sc-main)>h1{font-size:clamp(28px,2.25vw,40px);line-height:1.1}
+.gs-header-shell :is(.screen-tabs,.sc-tabs,.page-heading) .section-tab{font-size:clamp(16px,1.32vw,22px);white-space:nowrap}
+.gs-header-shell :is(.fac-layout,.sc-layout){padding:8px 12px;box-sizing:border-box}
+.gs-header-shell :is(.quote-row,.candidate-summary,.sc-main>p,.sc-bureau>p){font-size:var(--ux-body)}
+.gs-header-shell :is(.form-meter,.trait-row,.detail-bottom,.form-chip,.sc-role h3 small,.sc-portraits figcaption,.fac-caption .level-tag){font-size:var(--ux-small)}
+.gs-header-shell :is(.fighter-card,.reserve-card,.facility-card).selected{outline:3px solid var(--ux-jade);outline-offset:-3px;background-color:#e4edd0}
+.gs-header-shell :is(.fighter-card,.reserve-card,.facility-card).selected:focus-visible,.gs-header-shell button:focus-visible{outline:3px solid #8e2c13;outline-offset:1px}
+.gs-footer-shell .footer-team[hidden]{display:none}
+.gs-header-shell .ux-formation{background:transparent;color:var(--ux-jade);border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:1px 4px}
+.gs-header-shell .power-comparison .ux-formation{font-size:var(--ux-body);justify-self:center}
+.ux-progress{font-size:var(--ux-body);margin-top:1vh;color:#164b36;line-height:1.35}
+@media(max-height:820px){.ux-progress{font-size:14px;margin-top:3px}.ux-progress div{display:none}}
+.ux-compare{overflow:auto;max-height:50vh}
+.ux-compare table.main-table{table-layout:auto;width:100%;font-size:16px}
+.ux-compare :is(th,td){padding:8px;text-align:center}
+.ux-compare thead th{position:sticky;top:0;background:#eee0be}
+.ux-compare tbody tr:first-child{background:#dfe9cc;color:#104732}
+.ux-compare th:first-child{text-align:left}
+.gs-header-shell .market-recruit-detail .main-actions{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:6px}
+.gs-header-shell .market-recruit-detail .main-actions button{min-width:0;width:100%;font-size:clamp(16px,1.3vw,22px);padding-inline:4px}
+.gs-header-shell .fac-overview .facility-card{gap:3px}
+.ux-cost,.ux-gain{display:block;line-height:1.15;text-align:center;font-size:var(--ux-small)}
+.ux-cost{color:var(--ux-jade);font-weight:750}
+.ux-cost.locked{color:#973019}
+.ux-gain{min-height:2.3em}
+.gs-header-shell .sc-tabs{gap:8px;border:0}
+.gs-header-shell .sc-tabs .section-tab{width:auto;min-width:132px;flex:none;border:1px solid #ae9059;border-radius:5px;padding:6px 18px;background:#fff3d7}
+.gs-header-shell .sc-tabs .section-tab[aria-pressed=true]{background:#982315;border-color:#782216;color:#fff9de}
+.gs-header-shell .sc-tabs .section-tab:hover{box-shadow:inset 0 0 0 2px #d3a457}
+.gs-header-shell .sc-bureau{overflow:auto}
+.ux-order{margin-top:auto;border-top:1px solid #b89c63;padding-top:10px;display:grid;gap:8px;font-size:var(--ux-body)}
+.ux-order :is(p,h3){margin:0}
+.gs-header-shell .sc-role .button{font-size:var(--ux-body)}
+.gs-header-shell .ux-league{display:flex;flex-direction:column;align-items:stretch;text-align:center;justify-content:flex-start;gap:clamp(7px,1.25vh,16px);overflow:auto;font-size:var(--ux-body)}
+.ux-league :is(h2,h3,p){margin:0}
+.ux-league h3{border-top:1px solid #b89c63;padding-top:1.5vh;font-size:1.22em;color:#124f39}
+.ux-pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-block:1vh}
+.ux-pair button{display:grid;justify-items:center;gap:7px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer}
+.ux-pair button:hover b{text-decoration:underline}
+.ux-pair b{font-size:1.16em}
+.ux-pair .team-logo{width:clamp(52px,8vh,94px);height:clamp(52px,8vh,94px)}
+.runtime-league .league-table .ux-top{box-shadow:inset 4px 0 #216449;background:#e0e7c9;color:#144530;font-weight:bold}
+.gs-header-shell .runtime-league .table-note{font-size:var(--ux-small);line-height:1.2;padding-top:2px}
+.gs-header-shell .runtime-league .league-content-panel{overflow:auto}
+@media(max-height:820px){
+ .gs-header-shell .runtime-league .league-content-panel{gap:3px;padding-block:6px}
+ .gs-header-shell .runtime-league .match-card strong{font-size:16px}
+ .gs-header-shell .runtime-league .match-card :is(span,small){font-size:14px}
+ .gs-header-shell .runtime-league .schedule-block h3{font-size:20px;margin:2px 0}
+}
+
+.gs-header-shell .power-comparison .ux-formation{display:block;margin:5px auto 0}
+.gs-header-shell .page-heading .section-tab[data-tab="formation"]{width:max-content;min-width:clamp(214px,17vw,300px);padding-inline:10px;flex-shrink:0}
+.gs-header-shell .sc-tabs .section-tab:focus-visible,.gs-header-shell .section-tabs .section-tab:focus-visible{box-shadow:inset 0 0 0 3px #dfac45}
+.gs-header-shell .ux-league .ux-pair button{min-width:0;overflow-wrap:anywhere}
+.gs-header-shell .ux-progress{font-variant-numeric:tabular-nums}
+@media(max-height:740px){.gs-header-shell .ux-gain{display:none}.gs-header-shell .sc-roles .sc-role{gap:2px}}
+.gs-header-shell .detail-bottom{font-size:var(--ux-small)}
+.gs-header-shell .runtime-league .league-table th{position:sticky;top:0;z-index:1;background:#eee2c6}
+@media(min-height:940px){
+ .gs-header-shell .runtime-league .league-table :is(td,th){height:4.6vh}
+ .gs-header-shell .ux-league{gap:1.8vh;font-size:20px}
+ .gs-header-shell :is(.market-detail .right-title h2,.fac-overview>h1,.sc-main>h1){line-height:1.3;min-height:1.3em}
+ .gs-header-shell .sc-portraits figure img{width:clamp(72px,5vw,98px);height:auto}
+ .gs-header-shell .ux-progress{margin-top:2vh;border-top:1px solid #b89661;padding-top:12px;line-height:1.6}
+}
+@media(max-height:820px){
+ .gs-header-shell .runtime-league .league-table :is(th,td){height:28px;padding-block:1px}
+ .gs-header-shell .runtime-league .league-table .team-link{min-height:24px}
+}
+

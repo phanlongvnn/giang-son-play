@@ -1,0 +1,3 @@
+'use strict'
+// Thứ tự món trong bảng mon.webp, 10 cột × 7 hàng. Sinh bằng output/cho-go-mockup-20261222/cong-cu/ghep-vao-game.py
+window.GSMon='bagang banhngheo caibong cansot canvoi caydan caylien cayneu chantinh chiendan chimtrang cho cocbun cockien codo colau cuoivoi doiao doiguom dotden duisat ganhxiec giengngoc giuthuyen haidau hangrao hiem hoaho hotraon khando khochung laykien loidan longga lu luc luoisat matna mucovuot mukhongvuot namnua ngocchim nguasat nguatrang nieucom noicom phongan quala quathi quatmo suchai taynai thachsung thanhdo the thienco thu thuocnam thuyenluong tiengga toc trasen traucau trauvang trikhon truongsinh tuthuc vongphu vuotrong xaccao'.split(' ')

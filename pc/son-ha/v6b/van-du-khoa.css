@@ -1,0 +1,59 @@
+/* Vân Du trước Giải Huyện: trang giới thiệu nhân vật Bùi Khê. */
+:root:not(.vd-open) #game nav button[onclick="go('travel')"]::before{content:"";order:9;flex:none;margin-left:.4em;width:1em;height:1em;background:url(gs-lock.png) center/contain no-repeat;opacity:.85}
+#game.travel-locked>footer{display:none}
+#game.travel-locked>article{grid-row:2/4;display:flex;min-height:0;overflow:hidden;padding:0}
+.vd-lock{flex:1;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);min-height:0;margin:1.2vh 1.2vw;overflow:hidden;
+ background:linear-gradient(90deg,transparent 18%,color-mix(in srgb,var(--nen) 82%,transparent) 40%,color-mix(in srgb,var(--nen) 96%,transparent) 55%),url(son-ha.png) center/cover;
+ border:1px solid color-mix(in srgb,var(--dong) 50%,transparent);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--nen) 33%,transparent),inset 0 0 6em color-mix(in srgb,var(--nen) 40%,transparent);color:var(--giay-2)}
+.vd-lock-art{margin:0;min-height:0;min-width:0;position:relative;overflow:hidden;padding:2.6vh 1vw 0 1.4vw;display:flex;flex-direction:column;gap:1.6vh}
+.vd-lock-art>img{display:block;flex:1;min-height:0;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .6em 1.4em color-mix(in srgb,var(--nen) 53%,transparent))}
+.vd-lock-text{display:flex;flex-direction:column;gap:1.4vh;min-height:0;padding:2.6vh 2.4vw 2.4vh 1vw}
+.vd-lock-head{position:relative}
+.vd-lock-heroes{display:flex;flex-direction:column;align-items:flex-start;gap:.5em;padding:.8em 1em;background:color-mix(in srgb,var(--nen) 72%,transparent);border:1px solid color-mix(in srgb,var(--dong) 40%,transparent);align-self:flex-start}
+.vd-lock-heroes small{font-size:var(--c2);letter-spacing:.06em;color:var(--gold)}
+.vd-lock-faces{display:flex;gap:.6vw;margin:0;padding:0;list-style:none}
+.vd-lock-faces li{width:clamp(3em,4.6vw,4.4em);aspect-ratio:1;border:2px solid color-mix(in srgb,var(--vang) 60%,transparent);border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--nen-2) 60%,transparent);display:grid;place-items:center}
+.vd-lock-faces li.on{border-radius:0;border-color:var(--gold);box-shadow:0 0 0 2px var(--nen),0 0 .8em color-mix(in srgb,var(--vang) 40%,transparent)}
+.vd-lock-faces li img{width:100%;height:100%;object-fit:contain}
+.vd-lock-faces li.unknown{border-style:dashed;border-color:color-mix(in srgb,var(--vang) 40%,transparent)}
+.vd-lock-faces li.unknown span{font:700 var(--c5) var(--sans);color:color-mix(in srgb,var(--vang) 53%,transparent)}
+.vd-lock-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:.45em;padding:.28em .8em;border:1px solid color-mix(in srgb,var(--vang) 60%,transparent);border-radius:2em;
+ background:color-mix(in srgb,var(--nen) 80%,transparent);color:var(--gold);font-size:var(--c2);letter-spacing:.08em;text-transform:uppercase}
+.vd-lock-badge img{width:1.15em;height:1.15em}
+.vd-lock-head h2{margin:.25em 0 0;font:700 var(--c6)/1 var(--serif);color:var(--gold);text-shadow:0 .08em 0 color-mix(in srgb,var(--nen) 53%,transparent)}
+.vd-lock-sub{display:flex;align-items:center;gap:.5em;margin:.4em 0 0;font-size:var(--c3);opacity:.9}
+.vd-lock-sub img{width:1.5em;height:1.5em}
+.vd-lock-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:1.6vw}
+.vd-lock-show{container-type:inline-size;display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.kv-stage{flex:1;max-height:44cqw;min-height:0;position:relative;border:1px solid var(--dong);overflow:hidden;background:var(--nen)}
+.kv-stage .kv-replay{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer}
+.kv-stage video{display:block;width:100%;height:100%;object-fit:contain}
+.kv-stage .kv-audio{position:absolute;right:.5em;top:.5em;display:grid;place-items:center;width:2.2em;height:2.2em;padding:.45em;border-radius:50%;color:var(--vang);border:1px solid color-mix(in srgb,var(--vang) 53%,transparent);background:color-mix(in srgb,var(--nen) 85%,transparent)}
+.kv-audio svg{width:100%;height:100%}
+.kv-audio.off .wave,.kv-audio:not(.off) .silent{display:none}
+.kv-skills{display:flex;gap:.45vw}
+.kv-skills .kv-skill{display:flex;align-items:center;justify-content:center;gap:.3em;flex:1;min-width:0;padding:.22em 0;border:1px solid color-mix(in srgb,var(--vang) 33%,transparent);border-radius:.3em;background:var(--nen);color:var(--nga-2);font-weight:700;white-space:nowrap;cursor:pointer}
+.kv-skill img{width:min(2.8vw,5.3vh);aspect-ratio:1;object-fit:contain}
+.kv-skills .kv-skill:hover{border-color:var(--vang)}
+.kv-skills .kv-skill.on{color:var(--gold);border-color:var(--gold);background:linear-gradient(var(--ngoc),var(--nen-2));box-shadow:inset 0 -2px var(--vang)}
+.kv-skill-desc{min-height:7.7em;font-size:var(--c3)}
+.kv-skill-desc p{margin:.35em 0 0;line-height:1.4}
+.kv-skill-desc p b{font:700 var(--c3) var(--sans);color:var(--vang);margin-right:.3em}
+.vd-lock-lore{min-height:0;overflow:visible;padding:1.4vh 1.2vw;border-left:1px solid color-mix(in srgb,var(--dong) 33%,transparent);background:color-mix(in srgb,var(--nen) 55%,transparent)}
+.vd-lock-lore h3{margin:0 0 .5em;font:700 var(--c4) var(--serif);color:var(--gold)}
+.vd-lock-lore p{margin:0 0 .8em;line-height:1.55}
+.vd-lock-lore dl{display:grid;gap:.45em;margin:1em 0 0}
+.vd-lock-lore dl div{display:flex;justify-content:space-between;gap:1em;padding-top:.45em;border-top:1px solid color-mix(in srgb,var(--dong) 25%,transparent)}
+.vd-lock-lore dt{opacity:.7}
+.vd-lock-lore dd{margin:0;font-weight:700;color:var(--vang);text-align:right}
+.vd-lock-note{align-self:flex-start;margin:0;padding:.5em 1.2em;border:1px solid color-mix(in srgb,var(--xau) 40%,transparent);background:color-mix(in srgb,var(--son) 85%,transparent);color:var(--nga);font-weight:700;letter-spacing:.03em}
+
+.vd-welcome{position:relative;overflow:hidden;border:1px solid var(--dong);border-radius:.35em}
+.vd-welcome img{display:block;width:100%;height:clamp(130px,23vh,235px);object-fit:cover}
+@media(prefers-reduced-motion:no-preference){
+ .vd-welcome{animation:vd-unroll .65s ease-out both}
+ .vd-welcome::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffedaf80,transparent 70%);animation:vd-glint .85s .25s ease-out both}
+}
+@keyframes vd-unroll{from{clip-path:inset(0 49%)}to{clip-path:inset(0)}}
+@keyframes vd-glint{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.vd-welcome svg{position:absolute;inset:50% 0 auto;width:100%;transform:translateY(-50%);pointer-events:none}

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Bát Quốc · V6B</title></head>
+<script>
+const query=new URLSearchParams(location.search)
+const play=query.has('fromOpening')||query.get('entry')==='founding'||query.get('demo')==='combat'
+const menu=!play
+if(menu)query.set('opening','1')
+if(menu)location.replace('pc/son-ha/v6b/season.html?'+query)
+else location.replace((play?'pc/son-ha/v6b/season.html':'intro/index.html')+location.search)
+</script></html>

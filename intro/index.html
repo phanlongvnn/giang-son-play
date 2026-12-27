@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e2d"><meta name="gs-build" content="GS-20261214-2259"><title>Giang Sơn · Võ phủ Bát Quốc</title><link rel="icon" href="assets/favicon-crest-red-v5.png"><link rel="preload" href="assets/NotoSerif-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="start.css">
+<link rel="stylesheet" href="../pc/son-ha/v6b/mo-dau.css">
+<link rel="preload" as="image" href="../pc/son-ha/v6b/cong-lang-v3.webp" fetchpriority="high">
+<script type="module" src="start.js"></script></head>
+<body><main id="opening" data-mode="loading">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- The original brush image stores coverage in its red channel. -->
+    <filter id="intro-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix type="matrix" values="0 0 0 0 .058824  0 0 0 0 .309804  0 0 0 0 .184314  1 0 0 0 0"/>
+    </filter>
+    <image id="wordmark" width="2172" height="724" href="assets/giang-son-brush.png" filter="url(#intro-ink)"/>
+  </defs>
+</svg>
+<div id="art-stage" aria-hidden="true">
+  <img id="menu-art" src="../pc/son-ha/v6b/khoi-dau-early-access.webp" alt="" fetchpriority="high">
+</div>
+<section id="title-screen" aria-labelledby="brand-title" hidden>
+  <div class="title-copy">
+    <img class="crest" src="assets/crest-final-red-v5.png" alt="">
+    <h1 id="brand-title" aria-label="Giang Sơn">
+      <svg viewBox="0 0 2172 724" aria-hidden="true"><use href="#wordmark"/></svg>
+    </h1>
+    <p class="brand-subtitle">Võ phủ Bát Quốc</p>
+    <p class="edition" lang="en">EARLY ACCESS</p>
+    <div class="title-actions">
+      <button id="begin" class="button red">KHỞI ĐẦU MỚI <span aria-hidden="true">›</span></button>
+      <p id="save-summary" class="save-summary" hidden></p>
+      <button id="recover" class="text-button" hidden>Mở bản lưu để phục hồi</button>
+      <button id="new-journey" class="text-button" hidden>Khởi đầu mới</button>
+      <div class="quiet-actions">
+        <button id="replay" class="text-button">Xem dẫn truyện</button>
+        <button id="settings" class="text-button">Cài đặt</button>
+      </div>
+    </div>
+  </div>
+  <footer class="title-footer"><a href="../index.html" id="review-link">Bản duyệt hình ảnh</a></footer>
+</section>
+<section id="story-screen" tabindex="-1" aria-label="Dẫn truyện Giang Sơn" hidden>
+  <video id="intro-film" aria-label="Giang Sơn · Minh ước Bát Quốc" preload="none" playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" src="assets/minh-uoc-40-v3.mp4?yt40-tay"></video>
+  <p id="buffering" role="status" hidden>Đang mở dẫn truyện…</p>
+  <button id="skip" class="story-button" disabled hidden>Bỏ qua <span aria-hidden="true">›</span></button>
+  <footer class="story-controls">
+    <div class="playback">
+      <button id="pause" class="story-button" aria-label="Tạm dừng dẫn truyện">Ⅱ</button>
+      <button id="sound" class="story-button" aria-pressed="true" aria-label="Tắt âm thanh">Âm: Bật</button>
+    </div>
+    <progress id="story-progress" max="40" value="0" aria-label="Tiến trình dẫn truyện"></progress>
+    <span id="time">0:00 / 0:40</span>
+  </footer>
+</section>
+<section id="loading-screen" class="loading-screen" role="status" aria-label="Giang Sơn">
+  <img id="gate-art" src="../pc/son-ha/v6b/cong-lang-v3.webp" alt="" fetchpriority="high">
+  <div class="gate-brand" aria-hidden="true">
+    <img src="assets/crest-final-red-v5.png" alt="">
+    <svg viewBox="0 0 2172 724"><use href="#wordmark"/></svg>
+  </div>
+  <div class="gate-status">
+    <p id="load-label">Đang tải tài nguyên…</p>
+    <div class="gate-track">
+      <progress id="load-progress" max="100" value="0" aria-label="Tiến trình tải tài nguyên"></progress>
+    </div>
+    <p id="load-detail" aria-live="off">0%</p>
+    <div id="load-error" hidden>
+      <p id="error-message" role="alert"></p>
+      <button class="button red" id="retry">Thử lại</button>
+      <button class="text-button" id="load-back">Về màn bắt đầu</button>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><form method="dialog"><button class="close" aria-label="Đóng cài đặt">×</button><h2 id="settings-title">Cài đặt mở đầu</h2><label><input id="mute-audio" type="checkbox"> Tắt âm thanh mở đầu</label><label class="volume-row" for="music-volume">Nhạc nền <input id="music-volume" type="range" min="0" max="100" value="50"><output id="music-value">50%</output></label><p class="audio-note">Phim có chữ tiếng Việt và nhạc nền. Lần đầu cần xem hết phim để mở nút Bỏ qua cho các lần sau.</p><button class="button" value="close">Đóng</button></form></dialog>
+<dialog id="skip-dialog" aria-labelledby="skip-title"><h2 id="skip-title">Rời đoạn dẫn truyện?</h2><p>Bạn có thể xem lại từ màn bắt đầu.</p><div class="dialog-actions"><button id="keep-watching" class="button">Xem tiếp</button><button id="confirm-skip" class="button red">Bỏ qua</button></div></dialog>
+<noscript>Bật JavaScript để mở Giang Sơn.</noscript>
+</body></html>

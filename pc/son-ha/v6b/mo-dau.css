@@ -1,0 +1,186 @@
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/BeVietnamPro-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/BeVietnamPro-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/BeVietnamPro-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+/* Trang riêng, không nạp theme.css: chép 24 màu và sáu cỡ chữ từ đó, sửa thì sửa cả ba. */
+:root{
+ /* 24 màu đặt tên của V6B. Mọi màu khác tính từ đây bằng color-mix, không viết mã màu ở tệp khác. */
+ --nen:#0c1b1d;--nen-2:#172f30;--giay:#fffbf0;--giay-2:#f3e8cf;--giay-3:#dfcda6;
+ --muc:#292622;--muc-2:#644a2d;--nga:#fff1cd;--nga-2:#d9cdaf;
+ --ngoc:#144b44;--ngoc-2:#226254;--ngoc-sang:#8de4ba;
+ --son:#9d2c1e;--son-dam:#701d14;--son-sang:#ffb08f;
+ --dong:#bb955a;--dong-dam:#875a29;--vang:#f2ce87;
+ --tot:#075b43;--xau:#a1321c;
+ --pham-1:#32683e;--pham-2:#185984;--pham-3:#6e3987;--pham-4:#934115;
+}
+/* Sáu cỡ chữ ở 1920×1080: 16, 18, 22, 26, 34, 48. Thu phóng theo cửa sổ, không dưới 14 px. */
+:root{
+ --px:min(1.09px,100vw/1920,100vh/1080);
+ --c1:max(14px,16*var(--px));--c2:max(14px,18*var(--px));--c3:max(14px,22*var(--px));
+ --c4:max(16px,26*var(--px));--c5:max(20px,34*var(--px));--c6:max(28px,48*var(--px));
+ --sans:"Be Vietnam Pro",sans-serif
+}
+/* Hai tranh 1672 × 941. Giữ cả ba nhân vật trong khung khi cửa sổ rộng. */
+#opening {
+  --unit:min(1vw, 1.77778dvh);
+  --paper:var(--giay);
+  --ink:var(--ngoc);
+  min-height:0;
+}
+#opening #art-stage {background:var(--paper)}
+#opening #menu-art {object-fit:contain;object-position:right center}
+#title-screen, #loading-screen {color:var(--ink);text-align:center;padding:0}
+#title-screen {padding-bottom:3.2dvh}
+#title-screen::after, #loading-screen::after {
+  content:"";position:absolute;inset:clamp(8px,1.55dvh,22px);pointer-events:none;
+  border:1px solid transparent;border-image:url(kham.svg) 42 / clamp(32px,4vw,100px);
+  filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--muc-2) 27%,transparent));
+}
+#title-screen .title-copy {
+  width:calc(32 * var(--unit));max-width:none;margin:0 auto 0 calc(50vw - 45.4 * var(--unit));
+  display:flex;flex-direction:column;align-items:center;
+}
+#title-screen .crest, .gate-brand img {
+  display:block;width:auto;object-fit:contain;filter:drop-shadow(0 3px 2px color-mix(in srgb,var(--son-dam) 19%,transparent));
+}
+#title-screen .crest {height:calc(8.35 * var(--unit));margin:0 auto}
+#title-screen #brand-title {width:100%;margin:0 auto}
+#title-screen .brand-subtitle, #title-screen .edition {
+  display:flex;align-items:center;justify-content:center;gap:.56em;
+  font-size:var(--c5);line-height:1.3;
+  font-weight:700;letter-spacing:.04em;white-space:nowrap;
+  color:var(--son);text-align:center;font-style:normal;margin:.13em 0 0;
+}
+#title-screen .edition {
+  font-size:var(--c4);font-weight:600;letter-spacing:.16em;
+  color:var(--muc-2);text-transform:uppercase;margin-top:1.1em;
+}
+#title-screen .brand-subtitle::before,#title-screen .brand-subtitle::after,
+#title-screen .edition::before,#title-screen .edition::after {
+  display:block;content:"";padding:0;width:1em;height:2px;background:var(--dong);
+}
+#title-screen .edition::before,#title-screen .edition::after {
+  content:"◇";width:1.65em;height:auto;line-height:1;letter-spacing:0;color:var(--dong-dam);
+  background:linear-gradient(var(--dong),var(--dong)) right center/62% 1px no-repeat;text-align:left;
+}
+#title-screen .edition::after {transform:rotate(180deg)}
+#title-screen .title-actions {
+  margin-top:calc(1.85 * var(--unit));gap:clamp(7px,calc(1 * var(--unit)),22px);
+  align-items:center;width:100%;color:var(--ngoc);
+}
+#title-screen :is(.edition,.save-summary,button),#loading-screen :is(button,p,#load-detail) {font-family:var(--sans)}
+#title-screen .text-button {font-size:var(--c3);font-weight:600;color:var(--nen-2)}
+#title-screen .text-button:is(:hover,:focus-visible){color:var(--son);border-color:currentColor}
+#title-screen .save-summary {font-size:var(--c2);line-height:1.4;overflow-wrap:anywhere}
+#title-screen .quiet-actions {gap:clamp(18px,calc(2.4 * var(--unit)),50px)}
+#title-screen #begin, #loading-screen #retry {
+  width:90%;min-height:2.85em;background:none;clip-path:none;
+  border:solid 1px transparent;border-image:url(son.svg) 24 33 fill / .99em 1.45em;
+  color:var(--nga);font-size:var(--c5);font-weight:700;letter-spacing:.05em;
+  text-shadow:0 2px 2px var(--son-dam);padding:.55em 1.55em;filter:drop-shadow(0 4px 3px color-mix(in srgb,var(--son-dam) 22%,transparent));
+  transition:filter .2s,translate .18s
+}
+#title-screen #begin:is(:hover,:focus-visible),#loading-screen #retry:hover {filter:brightness(1.15) drop-shadow(0 3px 6px color-mix(in srgb,var(--pham-4) 35%,transparent));translate:0 -2px}
+#title-screen #begin:active{filter:brightness(.91);translate:0 1px}
+#title-screen #begin:focus-visible{outline:2px solid var(--son-dam);outline-offset:3px}
+
+/* Tranh cổng làng chỉ dùng lúc mở game. Tiến độ lấy từ phần tử progress. */
+#loading-screen {background:linear-gradient(var(--giay),var(--giay) 60%,var(--giay));isolation:isolate}
+#gate-art {
+  position:absolute;inset:0;z-index:-1;margin:auto;width:min(100%,177.778dvh);
+  height:100%;object-fit:cover;object-position:54% 50%;
+}
+.gate-brand {position:absolute;top:9.2%;width:calc(44 * var(--unit))}
+.gate-brand img {height:12dvh;margin:auto}
+.gate-brand svg {display:block;width:100%;height:auto;margin:-5.5dvh auto 0}
+.gate-status {
+  position:absolute;bottom:3.6%;width:100%;
+  font-size:var(--c5);font-weight:700;
+}
+#loading-screen .gate-status p {max-width:92%;width:fit-content;font:inherit;line-height:1.25;margin:0 auto}
+#loading-screen #load-detail {font-size:var(--c2);color:inherit;font-variant-numeric:tabular-nums}
+.gate-track {
+  --metal:linear-gradient(var(--dong-dam),var(--nga) 27%,var(--dong) 65%,var(--muc-2));
+  position:relative;display:flex;align-items:center;justify-content:center;
+  background:var(--metal);margin:.51em auto .28em;padding:clamp(2px,.115em,5px);
+  height:.77em;width:calc(46 * var(--unit));border-radius:.16em;
+  box-shadow:0 1px 1px color-mix(in srgb,var(--muc) 40%,transparent);
+}
+.gate-track::before,.gate-track::after {
+  content:"";position:absolute;width:.54em;height:.54em;transform:rotate(45deg);
+  background:var(--metal);border:1px solid var(--dong-dam);box-shadow:inset 0 0 0 2px var(--nga);
+}
+.gate-track::before {right:100%}
+.gate-track::after {left:100%}
+#loading-screen #load-progress {
+  display:block;width:100%;height:100%;background:var(--nen-2);border:1px solid var(--muc-2);
+  --fill:linear-gradient(var(--nga), color-mix(in srgb,var(--nga) 33%,transparent) 36%, transparent 55%, color-mix(in srgb,var(--dong-dam) 53%,transparent)),
+    linear-gradient(45deg,color-mix(in srgb,var(--nga) 40%,transparent) 12%,transparent 12% 88%,color-mix(in srgb,var(--nga) 40%,transparent) 88%) 0 0/10px 10px,
+    linear-gradient(-45deg,color-mix(in srgb,var(--nga) 40%,transparent) 12%,transparent 12% 88%,color-mix(in srgb,var(--nga) 40%,transparent) 88%) 0 0/10px 10px,var(--vang);
+}
+#load-progress::-webkit-progress-bar {background:transparent}
+#load-progress::-webkit-progress-value {background:var(--fill)}
+#load-progress::-moz-progress-bar {background:var(--fill)}
+#loading-screen #load-progress:indeterminate {
+  background:linear-gradient(100deg,var(--nen-2) 38%,var(--vang) 50%,var(--nen-2) 62%) 50%/230% 100%;
+  animation:gate-wait 1.5s ease-in-out alternate infinite;
+}
+@keyframes gate-wait {from{background-position:100%}to{background-position:0}}
+#loading-screen:has(#load-error:not([hidden])) :is(.gate-track,.gate-brand) {display:none}
+#loading-screen:has(#load-error:not([hidden])) .gate-status {
+  width:min(90%,580px);bottom:50%;transform:translateY(50%);
+  background:var(--giay);border:1px solid var(--dong);box-shadow:0 4px 32px color-mix(in srgb,var(--nen-2) 40%,transparent);
+  padding:1em;font-size:var(--c3);
+}
+#loading-screen #error-message {font-size:var(--c2);margin:.5em auto 1em}
+#loading-screen #retry {width:auto;font-size:var(--c1)}
+
+@media(aspect-ratio > 16/9) {
+  #gate-art {mask-image:linear-gradient(90deg,transparent,var(--nen) 6%,var(--nen) 94%,transparent)}
+  #opening #menu-art {mask-image:linear-gradient(90deg,transparent calc(100% - 177.78dvh),var(--nen) calc(100% - 158dvh))}
+}
+@media(max-aspect-ratio: 16/9) {
+  #title-screen .title-copy {margin-left:4.6vw}
+  #opening #menu-art {object-fit:cover;object-position:16% center}
+  .gate-brand {width:min(54vw,78dvh)}
+}
+@media (min-aspect-ratio:6/5) and (max-aspect-ratio:3/2) {
+  /* 4:3: giữ chỗ cho chữ bên trái và cây cung bên phải. */
+  #opening #menu-art {
+    position:absolute;inset:0;height:64vw;margin:auto;
+    mask-image:linear-gradient(transparent,var(--nen) 9% 94%,transparent);
+  }
+}
+@media(max-aspect-ratio:3/2), (max-width:950px) {
+  #title-screen {background:linear-gradient(90deg,color-mix(in srgb,var(--giay) 96%,transparent),color-mix(in srgb,var(--giay) 88%,transparent) 31%,transparent 54%)}
+  #title-screen .title-copy {width:max(32vw,268px);margin-left:4vw}
+  #title-screen #begin {width:100%}
+  #title-screen .crest {height:clamp(68px,9vw,14dvh)}
+  .gate-track {width:54vw}
+}
+@media(max-aspect-ratio:6/5) {
+  #opening #menu-art {height:100%;object-fit:contain;object-position:right bottom;mask-image:linear-gradient(0deg,var(--nen) 46vw,transparent 56.25vw)}
+  #title-screen {justify-content:flex-start;padding-top:5dvh;background:linear-gradient(90deg,color-mix(in srgb,var(--giay) 98%,transparent),color-mix(in srgb,var(--giay) 84%,transparent) 39%,transparent 64%)}
+  #title-screen .title-copy {width:min(90%,max(44vw,270px))}
+  .gate-brand {width:63vw;top:12%}
+  .gate-brand svg {margin-top:-2dvh}
+  .gate-status {background:linear-gradient(transparent,color-mix(in srgb,var(--giay) 90%,transparent) 27%);padding-top:4dvh}
+  .gate-track {width:68vw}
+  #gate-art {object-position:64% center}
+}
+@media(max-height:650px) {
+  #title-screen .title-actions {gap:6px}
+  #title-screen .edition {margin-top:.55em}
+  #title-screen .text-button {padding-block:5px}
+  #title-screen .title-copy:has(#save-summary:not([hidden])) .crest {height:11dvh}
+}
+@media(max-height:480px) {
+  #title-screen .title-copy {width:max(255px,calc(30 * var(--unit)))}
+  #title-screen #brand-title {width:auto;min-width:0}
+  #title-screen #brand-title svg {width:min(55dvh,240px)}
+  #title-screen .title-actions {margin-top:8px;gap:4px}
+  #title-screen .crest {height:11dvh}
+}
+@media(prefers-reduced-motion:reduce) {
+  #title-screen #begin {transition:none;translate:none}
+  #loading-screen #load-progress:indeterminate {animation:none}
+}

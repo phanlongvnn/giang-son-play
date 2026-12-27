@@ -1,0 +1,103 @@
+{
+  "version": "poem-v7-40s-no-voice",
+  "duration": 40,
+  "prelude": {
+    "drumAccent": 2.12,
+    "transitionEnd": 2.12
+  },
+  "scenes": [
+    {
+      "image": "assets/scene-1.png",
+      "effect": 1,
+      "start": 0,
+      "end": 11.5,
+      "chapter": "ĐẠI VIỆT · HỘI VÕ QUÊ NHÀ",
+      "name": "Trống làng gọi bạn"
+    },
+    {
+      "image": "assets/scene-2.png",
+      "effect": 2,
+      "start": 11.5,
+      "end": 20.5,
+      "chapter": "LONG VÂN · LUYỆN VÕ",
+      "name": "Chung sức luyện tài"
+    },
+    {
+      "image": "assets/scene-3.png",
+      "effect": 3,
+      "start": 20.5,
+      "end": 29.5,
+      "chapter": "BÁT QUỐC · TRANH TÀI",
+      "name": "Tranh tài Bát Quốc"
+    },
+    {
+      "image": "assets/poem-thuong-vo-bat-quoc.png",
+      "effect": 7,
+      "start": 29.5,
+      "end": 40,
+      "chapter": "THƯỢNG VÕ · RẠNG DANH",
+      "name": "Thượng võ, rạng danh"
+    }
+  ],
+  "cues": [
+    {
+      "id": 0,
+      "scene": 0,
+      "start": 2.85,
+      "end": 11.3,
+      "lines": [
+        "Trống làng giục bước người xa,",
+        "Về chung một phủ, quê nhà luyện công."
+      ]
+    },
+    {
+      "id": 1,
+      "scene": 1,
+      "start": 12.45,
+      "end": 20.3,
+      "lines": [
+        "Góp tài, chung sức, một lòng,",
+        "Bền gan rèn võ, nối dòng cha ông."
+      ]
+    },
+    {
+      "id": 2,
+      "scene": 2,
+      "start": 21.45,
+      "end": 29.3,
+      "lines": [
+        "Mang theo khí phách non sông,",
+        "Tranh tài Bát Quốc, cờ hồng tung bay."
+      ]
+    },
+    {
+      "id": 3,
+      "scene": 3,
+      "start": 30.45,
+      "end": 39.1,
+      "lines": [
+        "Kính người, giữ nghĩa xưa nay,",
+        "Rạng danh đất Việt, chung tay giữ gìn."
+      ]
+    }
+  ],
+  "audio": {
+    "music": "assets/audio/intro-flute-040-080.wav",
+    "drum": "assets/audio/trong-lang-roll.wav",
+    "narration": false,
+    "musicAuthorship": "VIETNAM | My Home — Version 2: Sáo — MyoMouse / Masew / Nguyen Loi",
+    "musicStatus": "User-selected copyrighted track for local prototype; commercial game rights not verified",
+    "drumAuthorship": "Original modeled resonant drum roll; not a field recording",
+    "sourceURL": "https://www.youtube.com/watch?v=Sxhfof7Y8Gw",
+    "sourceIn": 40,
+    "sourceOut": 80,
+    "processing": "40s excerpt; -16 LUFS normalization/-2dBTP target, 0.65s fade-in, 2.5s fade-out, music reduced beneath first drum roll",
+    "menu": {
+      "file": "assets/audio/menu-flute-from-001.wav",
+      "sourceIn": 1,
+      "sourceOut": 61,
+      "loop": true,
+      "processing": "-20 LUFS target; 0.12s fade-in / 0.4s fade-out at loop seam"
+    }
+  }
+}

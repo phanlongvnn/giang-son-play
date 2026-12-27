@@ -1,0 +1,31 @@
+/* Quân sư trên V6B: cùng phông và bảng màu V6B. quan-su.js tự nạp quan-su.css vào cuối head, nên mọi luật ở đây thêm :root để thắng. */
+:root :is(.qs-book,.qs-ribbon,.qs-result),:root .qs-book :is(input,button,select),:root .qs-copy p{font-family:var(--sans)}
+/* Biển trên tranh Phủ: cùng kiểu nhãn "Làng · Mùa" và bảng địa danh. */
+:root button.qs-ribbon{flex:none;gap:.55em;padding:0 .9em 0 0;color:var(--giay-2);background:linear-gradient(115deg,color-mix(in srgb,var(--nen-2) 95%,transparent),color-mix(in srgb,var(--nen-2) 95%,transparent) 48%,color-mix(in srgb,var(--nen) 95%,transparent));border:1px solid var(--dong);border-radius:3px;box-shadow:0 3px 8px color-mix(in srgb,var(--nen) 53%,transparent);font-size:var(--c1);line-height:1.3;font-weight:400}
+:root .qs-ribbon strong{color:var(--gold);font-weight:700;font-size:var(--c1)}
+:root .qs-ribbon canvas{width:64px}
+:root .qs-home{bottom:2.5%;left:2%;max-width:44%}
+/* Trong khung giấy màn tập: nền giấy, tiêu đề đỏ nâu như các nhãn khung. */
+:root button.qs-practice{width:100%;margin:.2em 0 .1em;color:var(--ink);background:var(--giay);border:1px solid var(--dong);box-shadow:inset 0 0 0 2px var(--giay-2);font-size:var(--c1)}
+:root .qs-practice strong{color:var(--red)}
+:root .qs-practice canvas{width:58px}
+.qsPractice:empty{display:none}
+/* Nút Phân tích ván trong popup kết quả: nằm đầu hàng, nút chính vẫn ở cuối bên phải. */
+:root button.qs-result{flex:none;order:-1;margin:0 auto 0 0;gap:.45em;padding:.2em .9em .2em .3em;color:var(--ink);background:var(--giay);border:1px solid var(--dong);border-radius:3px;box-shadow:none;font-size:var(--c1);white-space:nowrap}
+:root .qs-result canvas{width:34px}
+/* Bách khoa: khung hộp thoại V6B; chặn luật footer/header chung của V6B. */
+:root dialog.qs-book{padding:0;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 35% 24%,var(--giay-2),var(--giay-2) 70%,var(--nga-2));border:1px solid var(--dong);border-radius:5px;box-shadow:inset 0 0 0 2px var(--giay-2),0 5px 17px color-mix(in srgb,var(--nen) 40%,transparent);font-size:var(--c2)}
+:root .qs-book header{padding:.55em 1.1em;color:var(--gold);background:linear-gradient(115deg,var(--nen-2),var(--nen-2) 48%,var(--nen));border-bottom:2px solid var(--dong-dam);font:700 var(--c4) var(--serif)}
+:root .qs-book header b{font-weight:700}
+:root .qs-book header button{flex:none;color:var(--giay-2);background:color-mix(in srgb,var(--giay) 6%,transparent);border:1px solid var(--dong);font-size:var(--c1);padding:.3em .8em}
+:root .qs-book footer{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.55em 1.1em;color:var(--ink);background:var(--giay-2);border:0;border-top:1px solid var(--rule);box-shadow:none;font-size:var(--c1)}
+:root .qs-book footer label{display:flex;align-items:center;gap:.5em;color:var(--ink)}
+:root .qs-layout aside{background:var(--giay-2);border-right:1px solid var(--rule)}
+:root .qs-list button{flex:none;justify-content:flex-start;color:var(--ink);background:var(--giay);border:1px solid var(--dong);border-radius:3px;padding:.38em .7em;font-size:var(--c1)}
+:root .qs-list button[aria-pressed=true],:root .qs-list button:hover{color:var(--giay-2);background:var(--pine);border-color:var(--pine)}
+:root .qs-layout article{background:none}
+:root .qs-layout article small{color:var(--red);font:700 var(--c1) var(--sans);letter-spacing:.12em}
+:root .qs-layout article h2{color:var(--pine);font:700 var(--c5)/1.3 var(--serif)}
+:root .qs-ribbon span{text-wrap:pretty}
+/* Ghi chú trận tập: quan-su.js đặt top:9% theo HUD main; HUD V6B có băng tên hai đội cao ~15%, nên hạ xuống dưới băng. */
+:root #combat .qs-battle{top:17%!important;font-family:var(--sans)!important;background:color-mix(in srgb,var(--nen-2) 92%,transparent)!important;border-color:var(--dong)!important;border-radius:3px!important}

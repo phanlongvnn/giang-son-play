@@ -1,0 +1,140 @@
+.foundation{background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 44%,transparent),color-mix(in srgb,var(--nen) 91%,transparent)),url(../concept-v5/village.png) center/cover}
+.foundation article{display:grid;grid-template-columns:1.22fr 1fr;gap:2em;align-items:center;padding:1em 5vw}
+.foundArt{text-align:center;text-shadow:0 2px 5px var(--nen);background:linear-gradient(transparent,color-mix(in srgb,var(--nen) 69%,transparent) 40%,color-mix(in srgb,var(--nen) 97%,transparent));padding:1.8em .8em;border-bottom:2px solid var(--gold)}
+.foundSeal{width:7.5em;height:7.5em;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--nen) 40%,transparent))}
+.foundArt h1{font:700 var(--c6) var(--serif);color:var(--nga);overflow-wrap:anywhere}
+.foundParty,.foundSets{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}
+.foundParty strong{display:block;font-family:var(--serif)}
+.foundFace{width:100%;height:clamp(8em,23vh,15em);object-fit:contain;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--nen) 47%,transparent))}
+.foundPanel{padding:1.55em;gap:.85em;height:auto}
+.foundMarks{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}
+.foundMarks button{padding:.28em}
+.foundMarks .seal{width:3.25em;height:3.25em}
+.foundSets button{padding:.7em .15em}
+#clubName{background:var(--giay);color:var(--ink);font:700 var(--c4) var(--serif);padding:.42em;border:1px solid var(--dong);width:0;flex:1}
+#foundError{color:var(--red)}
+#foundError:empty{display:none}
+#trainingOn{accent-color:var(--xau);vertical-align:middle;width:1.4em;height:1.4em}
+.chestScene article{display:flex;justify-content:center;padding:0 5vw;overflow:hidden}
+.chestPurse{justify-self:end;display:flex;align-items:center;gap:.35em;font:700 var(--c3) var(--sans);color:var(--giay-2)}
+.chestPurse.gained b{animation:chestGain .5s ease-out}
+.chestStage{position:relative;height:100%;width:min(46em,100%);display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding-bottom:3vh}
+.chestLoot{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;align-self:center;width:100%}
+.chestLoot .lootCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;height:34vh;padding:1em;opacity:0;text-align:center;position:relative;overflow:hidden}
+.chestStage[data-phase=reward] .lootCard{opacity:1}
+.chestStage[data-phase=reward] .lootCard::after{content:'';position:absolute;inset:-25% -80%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,color-mix(in srgb,var(--nga) 47%,transparent) 50%,transparent 57%);animation:chestSheen .8s ease-out .75s both}
+.lootCard>b{font:700 var(--c5) var(--serif);color:var(--ngoc)}
+.lootCard h2{font-size:var(--c5)}
+.lootCoin{height:55%;min-height:0;object-fit:contain;filter:drop-shadow(0 4px 5px color-mix(in srgb,var(--nen) 27%,transparent))}
+.lootCard .lootGrowth{justify-content:center}
+.lootTalents{margin-top:.35em;font-size:var(--c2)}
+.lootFace{height:66%;min-height:0;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--nen) 33%,transparent))}
+.chestSpot{display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;transform:translateY(-17vh) scale(1.5);transition:transform .4s cubic-bezier(.3,.7,.2,1)}
+.chestStage:is([data-phase=burst],[data-phase=reward]) .chestSpot{transform:none}
+.chestRig{position:relative;height:25vh;aspect-ratio:512/403;isolation:isolate;cursor:pointer}
+.chestStage:not([data-phase=closed]) .chestRig{cursor:default}
+.chestStage[data-phase=closed] .chestRig{animation:chestIdle 2.4s ease-in-out infinite}
+.chestRig>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:2;filter:drop-shadow(0 .6em .5em color-mix(in srgb,var(--nen) 47%,transparent));user-select:none}
+.chestBase,.chestLid{opacity:0}
+.chestStage[data-phase=reward] :is(.chestBase,.chestLid){opacity:1}
+.chestStage[data-phase=reward] .chestShut{opacity:0}
+.chestRig>.chestBase{clip-path:inset(44% 0 0)}
+.chestRig>.chestLid{clip-path:inset(0 0 56%);transform-origin:50% 44%;backface-visibility:hidden;filter:none}
+.chestFx{position:absolute;inset:-70% -65%;pointer-events:none;z-index:1}
+.chestFx i{display:block;position:absolute;opacity:0}
+.chestHalo{inset:0;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--nga) 67%,transparent) 0%,color-mix(in srgb,var(--vang) 44%,transparent) 28%,color-mix(in srgb,var(--vang) 13%,transparent) 48%,transparent 70%);filter:blur(4px)}
+.chestStage[data-phase=closed] .chestHalo{opacity:.3;animation:chestPulse 2.4s ease-in-out infinite}
+.chestStage[data-phase=reward] .chestHalo{opacity:.38}
+.chestRays{inset:-15%;border-radius:50%;background:repeating-conic-gradient(from 8deg,transparent 0deg 11deg,color-mix(in srgb,var(--vang) 50%,transparent) 14deg 18deg,transparent 21deg 36deg);mask-image:radial-gradient(ellipse,var(--nen) 0%,color-mix(in srgb,var(--nen) 60%,transparent) 30%,transparent 65%)}
+.chestBeam{left:29%;right:29%;top:-18%;bottom:42%;background:linear-gradient(0deg,color-mix(in srgb,var(--nga) 87%,transparent),color-mix(in srgb,var(--vang) 33%,transparent) 55%,transparent);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);filter:blur(5px);transform-origin:50% 100%}
+.chestFlare{left:26%;right:26%;top:40%;bottom:15%;background:radial-gradient(ellipse,var(--giay),color-mix(in srgb,var(--vang) 67%,transparent) 30%,transparent 70%);border-radius:50%}
+.chestSparks{position:absolute;left:50%;top:50%;width:0;height:0}
+.chestSparks i{width:6px;height:9px;border-radius:1px;background:var(--vang);box-shadow:0 0 7px var(--vang)}
+.chestPromise{margin:.5em 0 0;font:700 var(--c2) var(--sans);color:var(--giay);text-shadow:0 1px 2px var(--nen),0 0 8px var(--nen),0 0 8px var(--nen);transition:opacity .2s}
+.chestStage:not([data-phase=closed]) .chestPromise{opacity:0}
+@keyframes chestIdle{50%{transform:translateY(-.35em)}}
+@keyframes chestPulse{50%{opacity:.55;transform:scale(1.06)}}
+@keyframes chestSheen{from{transform:translateX(-45%)}to{transform:translateX(45%)}}
+@keyframes chestGain{40%{transform:scale(1.35);color:var(--vang)}}
+html:has(.manorGate){overflow:hidden}
+.manorGate{position:fixed;inset:0;z-index:95;display:grid;place-items:center;overflow:hidden}
+.manorGate::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,var(--nga) 0%,color-mix(in srgb,var(--vang) 80%,transparent) 35%,color-mix(in srgb,var(--vang) 60%,transparent) 70%,color-mix(in srgb,var(--dong) 53%,transparent));opacity:0}
+.manorGate>i{position:absolute;inset:0 auto 0 0;width:calc(50% + .5px);animation:gateShutL .62s cubic-bezier(.55,0,.25,1) both;
+ background:var(--son-dam) url(gs-gate-left.webp) right center/cover no-repeat;box-shadow:inset 0 0 9vh color-mix(in srgb,var(--muc) 33%,transparent),0 0 2em color-mix(in srgb,var(--nen) 60%,transparent)}
+.manorGate>i+i{left:auto;right:0;animation-name:gateShutR;background-image:url(gs-gate-right.webp);background-position:left center}
+.manorGate>div{position:relative;display:flex;align-items:center;gap:1.6vh;padding:.7vh 3vh .7vh 1.2vh;border:.22vh solid var(--dong);outline:.45vh solid var(--muc);border-radius:.6vh;background:linear-gradient(var(--son-dam),var(--muc));box-shadow:0 1vh 2vh color-mix(in srgb,var(--muc) 67%,transparent),inset 0 0 0 .35vh var(--muc),inset 0 0 0 .45vh var(--dong-dam);animation:gateSeal .35s ease-out .5s both}
+.manorGate:not(.calm)>div{align-self:start;margin-top:7vh}
+.manorGate>div .foundSeal{width:9vh;height:9vh}
+.manorGate strong{font:700 var(--c6) var(--serif);color:var(--nga);text-shadow:0 2px 6px var(--nen)}
+.manorGate.open::before{animation:gateLight 1.05s ease-out both}
+.manorGate.open>i{animation:gateOpenL .95s cubic-bezier(.6,0,.3,1) .1s both}
+.manorGate.open>i+i{animation-name:gateOpenR}
+.manorGate.open>div{animation:gateSealOut .35s ease-in both}
+.manorGate.calm{background:var(--nen);animation:gateFade .2s both}
+.manorGate.calm>i,.manorGate.calm::before{display:none}
+.manorGate.calm>div{animation:none}
+.manorGate.calm.open{animation:gateFade .22s reverse both}
+@keyframes gateShutL{from{transform:translateX(-101%)}to{transform:none}}
+@keyframes gateShutR{from{transform:translateX(101%)}to{transform:none}}
+@keyframes gateOpenL{to{transform:translateX(-101%)}}
+@keyframes gateOpenR{to{transform:translateX(101%)}}
+@keyframes gateSeal{from{opacity:0;transform:scale(.8)}}
+@keyframes gateSealOut{to{opacity:0;transform:scale(1.25)}}
+@keyframes gateLight{0%{opacity:0}25%{opacity:1}to{opacity:0}}
+@keyframes gateFade{from{opacity:0}}
+.drillGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;text-align:center}
+.drillGrid button{display:flex;justify-content:center;align-items:center;height:5em;gap:.5em;padding:.25em}
+.drillGrid button>*{pointer-events:none}
+.drillGrid button:nth-child(3n+1){border:2px solid var(--ngoc-2)}
+.foundPanel .picked,.beacon{box-shadow:0 0 0 2px var(--vang),0 0 0 4px var(--dong-dam),0 0 14px var(--vang)}
+#combat>div{background:linear-gradient(var(--nen-2),var(--nen));border-top:1px solid var(--dong);font:700 var(--c3) var(--sans)}
+#combat>div button{padding:.4em 1em}
+@media(max-height:760px){.foundPanel{gap:.55em}.foundMarks .seal{width:2.9em;height:2.9em}.drillGrid button{height:4.5em}}
+
+.foundation .foundMarks button{padding:.18em}
+#combat .combatHelp{font:400 var(--c3) var(--sans);color:var(--giay-2)}
+#combat>div>.line{gap:1em}
+.practice .paper .face,.drillGrid .face{object-fit:contain}
+dialog.guide .actions{gap:.5em}
+dialog.guide .actions button{padding-inline:.72em}
+.guide .guideLine{display:flex;gap:.35em}
+.guide .guideLine i{background:var(--giay-3);height:4px;flex:1}
+.guide .guideLine .past{background:var(--ngoc-2)}
+@media(max-width:1100px){#combat .combatHelp{display:none}}
+@media(prefers-reduced-motion:reduce){dialog[open],.actor{animation:none}}
+
+#combat aside{display:none}
+#combat.arriving aside{display:flex;position:absolute;inset:0 0 3.1em;align-items:center;justify-content:center;flex-direction:column;gap:1em;background:linear-gradient(color-mix(in srgb,var(--nen) 75%,transparent),color-mix(in srgb,var(--nen) 87%,transparent)),url(../../../pc/approved-home/assets/backgrounds/combat-courtyard.png) center/cover}
+#combat.arriving aside .seal{width:7em;height:7em}
+#combat.arriving aside:after{content:"";height:3px;width:13em;background:linear-gradient(to right,var(--dong),var(--vang),var(--dong))}
+
+.practice .practiceTeam{gap:1em}
+.practice .practiceCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;padding:.75em .45em;position:relative;min-width:0;min-height:0}
+.practice .practiceCard b{font:700 var(--c4) var(--serif)}
+.practiceArt{width:100%;height:55%;min-height:0;position:relative;background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--dong) 22%,transparent),transparent 72%)}
+.practiceCard > i{display:none}
+.practice .practiceCard.picked{background:linear-gradient(var(--nga),var(--giay-3));outline:3px solid var(--ngoc);outline-offset:-3px;box-shadow:none}
+.practice .practiceCard.picked > i{position:absolute;display:grid;place-items:center;top:.5em;right:.5em;background:var(--ngoc);color:var(--nga);border-radius:50%;height:1.7em;width:1.7em;font-size:var(--c4)}
+.practiceCoach{padding:.85em;background:var(--ngoc);color:var(--nga);line-height:1.35}
+.practiceCoach strong{color:var(--vang)}
+.practiceInfo .practiceDetail{flex:1;justify-content:center;border-top:1px solid var(--rule);gap:.7em}
+.drillFoes{display:grid;grid-template-columns:repeat(3,1fr);gap:.28em}
+.practiceInfo .drillFoe{display:flex;align-items:center;flex-direction:column;gap:.36em;font-size:var(--c3);padding:.42em .1em}
+.drillFoe:only-child{grid-column:1/-1;flex-direction:row;justify-content:center}
+.practiceBoard{display:grid;grid-template-rows:1fr auto;gap:.65em}
+.practiceBoard .drillGrid{grid-template-rows:auto repeat(3,minmax(0,1fr))}
+.practiceBoard .drillGrid button{height:auto;min-height:0}
+.practiceBoard .drillGrid .rear{background:var(--giay-2);border:2px solid var(--pham-1)}
+.practiceBoard .drillGrid .wrong{background:var(--son);color:var(--nga)}
+.practiceBoard .drillGrid .picked{outline:3px solid var(--dong-dam);outline-offset:1px;background:var(--vang);color:var(--son-dam)}
+.practiceBoard [draggable=true]{cursor:grab}
+.skillStrip .skillTile{cursor:help;border:1px solid color-mix(in srgb,var(--dong) 60%,transparent);background:color-mix(in srgb,var(--nga) 47%,transparent);font-weight:700;justify-content:center}
+.skillStrip .skillTile:is(:hover,:focus-visible),.maskedRival:is(:hover,:focus-visible){outline:2px solid var(--dong-dam);outline-offset:1px}
+.maskedRival{cursor:help}
+@media(max-height:760px){.practice .paper,.practiceInfo .practiceDetail{gap:.5em}.practice .face{max-height:3.6em;max-width:3.6em}}
+
+#hint:not(.compareTip){white-space:pre-line}
+span.fitness{cursor:help}
+span.fitness:is(:hover,:focus-visible){outline:2px solid var(--dong-dam)}
+
+.practiceBoard [data-drill] > *{pointer-events:none}

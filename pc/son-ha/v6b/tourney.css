@@ -1,0 +1,93 @@
+.league .tournament{padding:.9em 1em;gap:.58em}
+.weekStrip{display:grid;grid-template-columns:auto repeat(20,1fr);align-items:stretch;gap:2px}
+.tournament .weekStrip button{min-width:0;padding:.3em .05em;min-height:2.2em;font-size:var(--c3)}
+.tournament .weekStrip .openDates{padding-inline:.44em}
+.tournament .weekCell.date-duel,.tournament .weekCell.date-trio{background:var(--vang);color:var(--son-dam)}
+.tournament .weekCell.date-rest{background:var(--nga-2)}
+.tournament .weekCell.date-cup{background:var(--ngoc);color:var(--vang)}
+.tournament .weekStrip .weekCell.now{color:var(--nga);background:var(--son);outline:1px solid var(--son-dam);outline-offset:1px}
+.tournament .weekStrip button:hover{outline:2px solid var(--dong-dam)}
+.tournament .choicesNav button{flex:1;padding:.35em}
+.tournament .choicesNav button.picked{background:var(--ngoc);color:var(--nga);box-shadow:inset 0 -3px var(--dong)}
+.leagueTable{display:grid;grid-template-rows:auto repeat(8,minmax(0,1fr));min-height:0;font-variant-numeric:tabular-nums}
+.tableLine{display:grid;grid-template-columns:5% minmax(0,1fr) 18% repeat(4,7.5%) 9% 6% 8%;align-items:center;text-align:center}
+.tournament .tableLine{padding:0 .4em;gap:0}
+.tournament button.tableLine{border:0;border-bottom:1px solid color-mix(in srgb,var(--dong) 40%,transparent);background:none;box-shadow:none;min-height:0;font-weight:400}
+.tournament button.tableLine:nth-child(odd){background:color-mix(in srgb,var(--dong) 7%,transparent)}
+.tournament button.tableLine.myClub{background:var(--ngoc);color:var(--nga);box-shadow:inset 4px 0 var(--dong)}
+.tournament button.tableLine.nextClub{box-shadow:inset 4px 0 var(--son)}
+.tournament button.tableLine:hover{background:var(--vang);color:var(--muc)}
+.tableLine span:nth-child(2){display:flex;align-items:center;gap:.55em;text-align:left;min-width:0}
+.tableLine span:last-child{font-weight:700}
+.tableLine .seal{width:min(2.1em,3.6vh);height:min(2.1em,3.6vh)}
+.tableLine .recentForm{display:flex;gap:.19em;justify-content:center}
+.recentForm i{display:grid;place-items:center;width:1.58em;aspect-ratio:1;font:700 var(--c2)/1 var(--sans);color:var(--muc-2);background:var(--giay-2);border:1px solid color-mix(in srgb,var(--dong-dam) 23%,transparent);border-radius:2px}
+.recentForm .formW{background:var(--pham-1);color:var(--giay)}
+.recentForm .formD{background:var(--vang);color:var(--muc-2)}
+.recentForm .formL{background:var(--xau);color:var(--giay)}
+.myClub .recentForm i{border-color:color-mix(in srgb,var(--nga) 59%,transparent)}
+.recentForm i[data-tip]:hover{outline:2px solid var(--dong);outline-offset:1px}
+.tableLine span:nth-child(2) b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.columnNames{background:color-mix(in srgb,var(--muc-2) 9%,transparent);color:var(--muc-2);font-weight:700;min-height:2em;font-size:var(--c3)}
+.cupTree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2em;min-height:0}
+.treeStage{display:flex;flex-direction:column;min-height:0}
+.treeStage>b{text-align:center;padding:.3em;background:var(--ngoc);color:var(--nga)}
+.treeSlot{flex:1;display:grid;align-items:center;position:relative;min-height:0}
+.treeSlot:after,.treeStage:not(:first-child) .treeSlot:before{content:"";position:absolute;pointer-events:none;width:1em;border-top:2px solid var(--dong-dam)}
+.treeStage:not(:first-child) .treeSlot:before{right:100%}
+.treeStage:not(:last-child) .treeSlot:after{left:100%;top:50%;height:50%;border-right:2px solid var(--dong-dam)}
+.treeStage:not(:last-child) .treeSlot:nth-child(odd):after{top:0;border-top:0;border-bottom:2px solid var(--dong-dam)}
+.treeStage:last-child .treeSlot:after{display:none}
+.tournament .cupPair{display:grid;padding:.18em .48em;gap:.1em;width:100%;height:min(4.6em,90%);min-height:0}
+.tournament .cupPair.ours{box-shadow:inset 4px 0 var(--ngoc);background:var(--giay-2)}
+.bracketTeam{display:flex;align-items:center;gap:.4em;font-size:var(--c3)}
+.bracketTeam .seal{width:1.55em;height:1.55em}
+.bracketTeam b{margin-left:auto}
+.bracketTeam.victor{color:var(--tot);font-weight:700}
+.arenaPair{display:grid;grid-template-columns:repeat(2,1fr);gap:.8em;min-height:0}
+.arenaCard{display:flex;flex-direction:column;justify-content:space-evenly;gap:.36em;padding:.78em;border:1px solid var(--dong);background:color-mix(in srgb,var(--nga) 53%,transparent)}
+.arenaCard h2{font-size:var(--c4)}
+.arenaCard.current{border-color:var(--ngoc);box-shadow:inset 0 3px var(--tot)}
+.arenaCard>strong{text-align:center;color:var(--son)}
+.arenaVs{display:flex;align-items:center;justify-content:space-between;flex:1;position:relative;background:linear-gradient(color-mix(in srgb,var(--nga) 10%,transparent),color-mix(in srgb,var(--giay-3) 21%,transparent)),url(giai-hoi.png) center/cover;isolation:isolate}
+.arenaVs b{color:var(--nga);background:color-mix(in srgb,var(--nen-2) 93%,transparent);padding:.28em .5em;border:1px solid var(--vang);font:700 var(--c4) var(--sans);position:absolute;top:7%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.arenaVs span{position:relative;width:50%;height:100%;display:block}
+.arenaVs span:last-child{transform:scaleX(-1)}
+.arenaVs .actor{height:65%;bottom:10%;left:56%}
+.arenaVs.size3 .actor{height:50%;left:76%;bottom:9%;z-index:2}
+.arenaVs.size3 .actor:nth-child(2){left:46%;bottom:28%;z-index:1}
+.arenaVs.size3 .actor:nth-child(3){left:20%;bottom:6%}
+.league .matchup .duel{background:linear-gradient(color-mix(in srgb,var(--nga) 33%,transparent),color-mix(in srgb,var(--nga) 74%,transparent)),url(giai-hoi.png) center/cover;padding:.7em .2em;border-block:1px solid var(--dong)}
+.league .matchup .duel h3,.league .matchup .duel strong{text-shadow:0 0 6px var(--nga),0 0 3px var(--nga)}
+.facility .estateDetails .facilityArt{flex:0 0 36%;min-height:0}
+.facility .estateDetails>button:last-child{margin-top:auto}
+@media(max-height:780px){
+ .league .tournament{gap:.42em;padding:.72em .88em}
+ .tournament .choicesNav button,.tournament .line button{min-height:2.25em;padding-block:.25em}
+ .league .matchup .duel{padding:.2em}
+ .tournament .cupPair{font-size:var(--c3)}
+}
+
+.reportCard .spot{background-image:linear-gradient(95deg,color-mix(in srgb,var(--nga) 27%,transparent),color-mix(in srgb,var(--nga) 96%,transparent) 58%),url(giai-hoi.png)}
+#game .loiDai .treeStage.dangDau>b{background:var(--son);color:var(--nga)}
+#game .loiDai .cupPair.live{outline:2px solid var(--xau);outline-offset:1px}
+#game .loiDai .bracketTeam.loai{opacity:.55}
+#game .cho{font-style:normal;font-weight:400;color:var(--dong-dam)}
+#game .portraits.ba{justify-content:center;gap:1em}
+#game.league .matchup .portraits.ba .face{width:min(5.4vw,9vh);height:min(5.4vw,9vh)}
+.solo{display:grid;grid-template-columns:1fr 1fr;gap:1em;text-align:center}
+.solo>div{display:grid;justify-items:center;gap:.2em;min-width:0}
+#game.league .matchup .solo .face{width:min(8.6vw,15.5vh);height:min(8.6vw,15.5vh);font-size:var(--c5)}
+.ketLoiDai{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em}
+.ketLoiDai .seal{width:min(7em,18vh);height:min(7em,18vh)}
+#game .ketLoiDai h2{font-size:var(--c6)}
+#game .nhatDai .ketLoiDai h2{color:var(--xau)}
+.chonDai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em}
+.chonDai button{display:flex;align-items:center;gap:.6em;text-align:left;padding:.4em .7em}
+.chonDai span{flex:1;min-width:0}
+#game nav button:disabled{opacity:.5}
+#game .choicesNav button.picked:disabled,#game .weekCell.now:disabled{opacity:1;filter:none}
+.dau{position:relative}.dau .face{filter:grayscale(.8)}
+.portraits .dau em{position:absolute;inset:auto 0 0;font:700 var(--c1)/1.5 var(--sans);text-align:center;background:var(--xau);color:var(--giay)}
+#game .solo .dau small{color:var(--xau);font-weight:700}
+#popup .chonDai button.picked:disabled{opacity:.75;filter:none}

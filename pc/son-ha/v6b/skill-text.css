@@ -1,0 +1,24 @@
+/* Giấy sáng và bảng nổi tối cùng dùng một quy ước. */
+:root {
+ --skill-hit:#ac3020; --skill-good:#086643; --skill-bad:#754091;
+ --skill-time:#155f88; --skill-rule:#8a5406;
+}
+#hint,.deckRead,#vd-skill-tip,.gs-skill-tooltip {
+ --skill-hit:#ff9a85; --skill-good:#80e2b3; --skill-bad:#e2b3ff;
+ --skill-time:#8ad8ff; --skill-rule:#ffda83;
+}
+strong.sk-mark {font-family:inherit;font-weight:750;font-size:inherit}
+strong.sk-tight {white-space:nowrap}
+strong.sk-hit {color:var(--skill-hit)!important}
+strong.sk-good {color:var(--skill-good)!important}
+strong.sk-bad {color:var(--skill-bad)!important}
+strong.sk-time {color:var(--skill-time)!important}
+strong.sk-rule {color:var(--skill-rule)!important}
+.bookSkills .skillEntry p {line-height:1.48;color:#382d23}
+#vd-skill-tip {
+ position:fixed;z-index:20;pointer-events:none;max-width:min(26rem,90vw);padding:.8rem 1rem;
+ background:#122e2b;color:#fff6df;border:1px solid #d8b275;box-shadow:0 5px 18px #23160655;
+ font:normal 1rem/1.5 "Segoe UI",sans-serif;white-space:pre-line;overflow-wrap:anywhere;
+}
+#vd-skill-tip b {display:block;color:#f8d492;margin-bottom:.2em}
+#hint:not(.compareTip){overflow-wrap:anywhere}
