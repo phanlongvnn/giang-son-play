@@ -8,7 +8,13 @@
 :root .bqManual header [data-labs]{margin-left:auto}
 :root .bqManual header [aria-pressed=true]{background:#f6dfab;color:#183e36}
 :root .bqManual footer{padding:5px 18px;font-size:15px}
-:root .bqManual .bk{display:grid;grid-template-columns:23% 27% 50%;min-height:0;line-height:1.4;color:#352e23;text-align:left}
+:root .bqManual .bk{display:grid;grid-template-columns:23% 27% 50%;min-height:0;overflow:hidden;line-height:1.4;color:#352e23;text-align:left}
+:root .bqManual .qs-layout{min-height:0;overflow:hidden}
+:root .bqManual .qs-layout aside{min-height:0;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;padding:12px;background:#f6edd8}
+:root .bqManual .qs-layout aside:not(:has(.qs-cat)){grid-template-rows:auto minmax(0,1fr)}
+:root .bqManual .qs-list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b79a64 transparent}
+:root .bqManual .qs-list button[aria-pressed=true]{color:#fff4d6;background:#16483e;border-color:#16483e}
+:root .bqManual .qs-layout article{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b79a64 transparent}
 .bkNav{display:grid;grid-template-rows:auto auto 1fr;gap:8px;min-height:0;padding:12px;background:#f6edd8}
 :root .bkNav :is(input,select){width:100%;font-size:16px;padding:7px 10px;border:1px solid #beaa7f;border-radius:3px;background:#fffaf0;color:#243d35}
 .bkList,.bkInfo{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b79a64 transparent}

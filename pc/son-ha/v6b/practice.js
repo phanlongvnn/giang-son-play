@@ -75,7 +75,8 @@ function refreshDrill(){
  all('.practiceCard').forEach(el=>el.classList.toggle('coachPick',step.own!=null&&fid(+el.dataset.own)===step.own))
  window.GSV6Advisor?.practice()
  const spoken=!!root.querySelector('.qsPractice .qs-ribbon:not([hidden])')
- $('.practiceCoach').innerHTML='<strong>'+ids.length+' / '+n+'</strong>'+(spoken?'':'　'+attr(step.text))
+ const brief=fm?(wrong.length?' · Chạm hoặc kéo đấu sĩ để đổi ô':' · Đã sẵn sàng vào tập'):(n===1?' · Bấm thẻ khác để đổi người':' · Đủ ba đấu sĩ để vào tập')
+ $('.practiceCoach').innerHTML=(fm?'Đội hình ':'Đã chọn ')+'<strong>'+ids.length+' / '+n+'</strong>'+(spoken?brief:'　'+attr(step.text))
  if(valid&&!pending)root.querySelector('.practice .commands .red')?.classList.add('beacon')
  drillHand(step)
 }

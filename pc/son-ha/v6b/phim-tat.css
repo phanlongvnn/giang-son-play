@@ -1,4 +1,8 @@
-.phimBang{display:grid;grid-template-columns:1fr 1fr;gap:.4em 2em}
-#popup .phimBang button.phimO{min-width:7.4em;padding:.4em .7em;font-weight:700;text-align:center}
+.phimBang{display:grid;grid-template-columns:1fr 1fr;gap:.35em 1.8em}
+#popup .phimBang button.phimO{min-width:6.8em;padding:.34em .65em;font-weight:700;text-align:center}
 #popup .phimBang button.phimO.dang{outline:2px solid var(--xau);outline-offset:1px;color:var(--son)}
-#phimBao{min-height:1.5em}
+#phimBao{min-height:1.3em}
+.phimTranHead{margin-top:.35em;padding-top:.55em;border-top:1px solid var(--rule);font:700 var(--c1)/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--son)}
+.phimTran{display:grid;grid-template-columns:1fr 1fr;gap:.32em 1.8em;font-size:var(--c2)}
+.phimTran .pair{align-items:center}
+.phimTran kbd{min-width:6.4em;padding:.24em .55em;border:1px solid var(--dong);border-radius:3px;background:var(--giay-2);color:var(--ngoc);font:700 var(--c1)/1.2 var(--sans);text-align:center}

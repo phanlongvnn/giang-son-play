@@ -375,17 +375,19 @@
    panel.rect(-W,0,3*W,H).fill({color:0x061714,alpha:.7})
    HUD.flash.clear().rect(-W,0,3*W,H).fill(0xffffff)
 
-   tile(panel,center-346,217,692,402,0x081719,brass,24)
-   tile(panel,center-338,225,676,386,pine,0x90673a,21)
-   filigree(panel,center,323,184)
+   tile(panel,center-440,210,880,456,0x081719,brass,24)
+   tile(panel,center-432,218,864,440,pine,0x90673a,21)
+   filigree(panel,center,323,210)
    for(const sign of [-1,1]){
-    const x=center+sign*295
-    for(const y of [264,571])diamond(panel,x,y,10,brass)
+    const x=center+sign*392
+    for(const y of [258,616])diamond(panel,x,y,9,brass)
    }
    label(menu,'Tạm dừng',49,center,273,pale)
    summary=label(menu,'',30,center,366,paper)
    resumeBtn=button(menu,resume,'TIẾP TỤC','continue')
-   label(menu,'Esc   /   Enter',24,center,556,0xdcc297)
+   label(menu,'Esc   /   Enter',23,center,548,0xdcc297)
+   panel.rect(center-345,578,690,1.5).fill({color:brass,alpha:.45})
+   label(menu,'1–5 Tuyệt chiêu   ·   A Tự động/Thủ công   ·   X / Tab ×1–×2   ·   Space / P Tạm dừng',20,center,616,0xedd9b2,720,false)
 
   }
   HUD.hint.renderable=false

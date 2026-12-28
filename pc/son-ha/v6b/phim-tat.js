@@ -70,8 +70,17 @@ window.GSPhim=(()=>{
  }
  function veMacDinh(){if(cho)thoi();const loi=dat({...macDinh});veBang();bao('Đã trả mọi phím về mặc định.'+loi)}
  function mo(){
+  const tran=[
+   ['Tuyệt chiêu (Thủ công)','1 – 5'],
+   ['Tự động / Thủ công','A'],
+   ['Đổi tốc độ ×1 / ×2','X / Tab'],
+   ['Tạm dừng / Tiếp tục','Space / P'],
+   ['Đóng tạm dừng / Rời ván','Esc']
+  ]
   pop('Phím tắt','<div class="phimBang">'+VIEC.map(([k,n])=>'<div class="pair"><span>'+n+'</span>'+b('',"GSPhim.doi('"+k+"')",'phimO','','data-doi="'+k+'"')+'</div>').join('')+'</div>'+
-   '<small id="phimBao" role="status">Chọn một ô rồi bấm phím mới. Phím trong trận không đổi.</small>',
+   '<small id="phimBao" role="status">Chọn một ô rồi bấm phím mới.</small>'+
+   '<div class="phimTranHead">Phím trong trận (cố định)</div>'+
+   '<div class="phimTran">'+tran.map(([n,p])=>'<div class="pair"><span>'+n+'</span><kbd>'+p+'</kbd></div>').join('')+'</div>',
    act('Trả về mặc định','GSPhim.veMacDinh()')+primary('Xong','dismiss()'),'preferences phimTat',gameOptions)
   veBang()
  }

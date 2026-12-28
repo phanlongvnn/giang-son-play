@@ -29,7 +29,7 @@ function goal(s){
  if(s.series?.pending)return ['Tiếp tục ván','Đội đã chốt. Tiếp tục ván đang chơi dở.',3];
  if(s.series&&!s.series.settled)return ['Chuẩn bị ván kế','Xem thống kê ván trước rồi điều chỉnh đội hình.',2];
  if(s.onboarding?.rookies?.length&&!s.progress.firstMatch&&s.roster.length<size)return ['Tuyển đủ '+size+' người','Mở Chợ tân binh. So vai còn thiếu, phí ký và lương tuần.',3];
- if(waiting.length)return ['Chọn thẻ · '+waiting.length+' người','Mở Đội hình → '+waiting[0].name+' → Chọn thẻ. Xem hiệu ứng trước khi nhận.',1];
+ if(waiting.length)return ['Chọn thẻ · '+waiting.length+' người','Bấm nút Chọn thẻ ở thanh đáy Phủ (hoặc chấm đỏ ở Đội hình) để chọn cho '+waiting[0].name+'.',1];
  const e=Q.event(s);
  if(s.series?.settled||s.side?.receipt||e.kind==='rest')return ['Sang tuần',s.silver<Q.totalWage(s)?'Xem Ngân khố trước khi sang tuần. Bạc hiện có thấp hơn lương một tuần.':'Xem thay đổi trong phủ rồi bấm Sang tuần.',s.silver<Q.totalWage(s)?4:1];
  if(['duel','trio'].includes(e.kind))return ['Lôi Đài','Chọn người dự hoặc bỏ qua tuần đấu phụ.',3];
@@ -69,32 +69,57 @@ function book(d,entry,pose=3){
  const s=state(), dialog=d.createElement('dialog'),old=d.activeElement;
  dialog.className='qs-book';dialog.setAttribute('aria-label','Bách khoa');
  const [title,tip,mood]=goal(s);
- const topics=[['Việc tiếp theo',title,tip],...lessons,...Object.entries(roles).filter(([key])=>key!=='siege').map(([key,lines])=>[Q.roles[key],...lines]),
- ['Đọc chỉ số','Máu là sức chịu đựng. Giáp giúp giảm sát thương tùy loại đòn. Tốc đánh tính bằng số đòn mỗi giây.','Nộ dùng để thi triển tuyệt kỹ. XP giúp lên cấp. Dấu ! báo có thẻ đang chờ.'],
- ...(app()?.guideTopics?.().topics||[]).map(([name,text])=>[name,text])];
+ const hostGuide=app()?.guideTopics?.();
+ const toEntry=row=>Array.isArray(row)?{title:row[0],group:'QUÂN SƯ ĐẠI VIỆT',lines:row.slice(1)}:{group:'CẨM NANG',lines:[],...row};
+ const topics=hostGuide?.replace
+  ?[{title:'Việc tiếp theo',group:'QUÂN SƯ ĐẠI VIỆT',lead:title,lines:[tip],mood},...hostGuide.topics.map(toEntry)]
+  :[['Việc tiếp theo',title,tip],...lessons,...Object.entries(roles).map(([key,lines])=>[Q.roles[key],...lines]),
+   ['Đọc chỉ số','Máu là sức chịu đựng. Công tăng sát thương. Giáp giảm sát thương nhận vào. Tốc đánh là số đòn mỗi giây.','Nộ dùng để tung tuyệt chiêu. XP giúp lên cấp. Chấm đỏ báo có thẻ đang chờ.'],
+   ...(hostGuide?.topics||[]).map(([name,text])=>[name,text])].map(toEntry);
  if(entry){
-  const same=topics.findIndex(row=>row[0]===entry[0]);
+  const item=toEntry(entry);
+  const same=topics.findIndex(row=>row.title===item.title);
   if(same>=0)topics.splice(same,1);
-  topics.unshift(entry)
+  topics.unshift(item)
  }
- dialog.innerHTML='<header><strong>Bách khoa</strong>'+(app()?.labs?'<button data-labs>Luyện tập</button>':'')+'<button data-close aria-label="Đóng Bách khoa">Đóng ×</button></header><div class="qs-layout"><aside><input aria-label="Tìm chủ đề" placeholder="Tìm chủ đề…"><div class="qs-list"></div></aside><article><canvas width="320" height="320" aria-hidden="true"></canvas><small>QUÂN SƯ ĐẠI VIỆT</small><h2></h2><div class="qs-copy"></div></article></div><footer><label>Quân sư <select><option value="all">Đồng hành</option><option value="warn">Gợi ý</option><option value="off">Tự do</option></select></label><label><input type="checkbox"> Chuyển động</label></footer>';
- const find=q=>dialog.querySelector(q),list=find('.qs-list'),search=find('aside input'),canvas=find('canvas');
+ const groups=[...new Set(topics.map(t=>t.group).filter(g=>g&&g!=='QUÂN SƯ ĐẠI VIỆT'))];
+ dialog.innerHTML='<header><strong>Bách khoa</strong>'+(app()?.labs?'<button data-labs>Luyện tập</button>':'')+'<button data-close aria-label="Đóng Bách khoa">Đóng ×</button></header><div class="qs-layout"><aside><input type="search" aria-label="Tìm chủ đề" placeholder="Tìm chủ đề, cơ chế, phím…">'+(groups.length>1?'<select class="qs-cat" aria-label="Lọc nhóm chủ đề"><option value="">Tất cả mục</option>'+groups.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('')+'</select>':'')+'<div class="qs-list"></div></aside><article><canvas width="320" height="320" aria-hidden="true"></canvas><small>QUÂN SƯ ĐẠI VIỆT</small><h2></h2><div class="qs-copy"></div></article></div><footer><label>Quân sư <select><option value="all">Đồng hành</option><option value="warn">Gợi ý</option><option value="off">Tự do</option></select></label><label><input type="checkbox"> Chuyển động</label></footer>';
+ const find=q=>dialog.querySelector(q),list=find('.qs-list'),search=find('aside input'),cat=find('.qs-cat'),canvas=find('canvas');
+ function renderCopy(t){
+  let html='';
+  if(t.lead)html+='<p class="qs-lead">'+esc(t.lead)+'</p>';
+  if(t.lines?.length)html+=t.lines.filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('');
+  if(t.points?.length)html+='<ul class="qs-points">'+t.points.map(p=>Array.isArray(p)?'<li><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></li>':'<li><span>'+esc(p)+'</span></li>').join('')+'</ul>';
+  if(t.keys?.length)html+=t.keys.map(sec=>'<h3>'+esc(sec.head)+'</h3><div class="qs-kgrid">'+sec.items.map(([k,v])=>'<div><kbd>'+esc(k)+'</kbd><span>'+esc(v)+'</span></div>').join('')+'</div>').join('');
+  return html;
+ }
  function pick(i){
-  const [heading,...lines]=topics[i];
-  find('h2').textContent=heading;
-  find('.qs-copy').innerHTML=lines.map(t=>'<p>'+esc(t)+'</p>').join('');
+  const t=topics[i];
+  find('article small').textContent=t.group||'QUÂN SƯ ĐẠI VIỆT';
+  find('h2').textContent=t.title;
+  find('.qs-copy').innerHTML=renderCopy(t);
   find('article').scrollTop=0;
-  for(const b of list.children)b.setAttribute('aria-pressed',String(+b.dataset.id===i));
+  for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.id===i));
   portrait(canvas,i===0?(entry?pose:mood):3)
  }
  const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+ const searchable=t=>[t.title,t.group,t.lead,...(t.lines||[]),...(t.points||[]).flat(),...(t.keys||[]).flatMap(s=>[s.head,...s.items.flat()])].filter(Boolean).join(' ');
  function filter(){
   list.replaceChildren();
-  topics.forEach((row,i)=>{if(!normalize(row.join(' ')).includes(normalize(search.value.trim())))return;
-   const b=d.createElement('button');b.textContent=row[0];b.dataset.id=i;b.onclick=()=>pick(i);list.append(b)
+  const q=normalize(search.value.trim()),g=cat?.value||'';
+  let lastGroup='';
+  topics.forEach((row,i)=>{
+   if(g&&row.group!==g)return;
+   if(q&&!normalize(searchable(row)).includes(q))return;
+   if(!g&&groups.length>1&&row.group&&row.group!=='QUÂN SƯ ĐẠI VIỆT'&&row.group!==lastGroup){
+    lastGroup=row.group;
+    const h=d.createElement('div');h.className='qs-group';h.textContent=row.group;list.append(h);
+   }
+   const b=d.createElement('button');b.textContent=row.title;b.dataset.id=i;b.onclick=()=>pick(i);list.append(b)
   });
-  if(list.firstChild)pick(+list.firstChild.dataset.id);else {
-   list.textContent='Không tìm thấy chủ đề.';find('h2').textContent='Thử từ khóa khác';find('.qs-copy').textContent='Ví dụ: đội hình, tuyển, giáp hoặc thẻ.'
+  const first=list.querySelector('button');
+  if(first)pick(+first.dataset.id);else {
+   list.textContent='Không tìm thấy chủ đề.';find('article small').textContent='QUÂN SƯ ĐẠI VIỆT';find('h2').textContent='Thử từ khóa khác';find('.qs-copy').innerHTML='<p>Ví dụ: phong độ, tuyệt học, vân du, phím tắt hoặc cơ sở.</p>'
   }
  }
  d.body.append(dialog);
@@ -102,7 +127,8 @@ function book(d,entry,pose=3){
  find('[data-close]').onclick=()=>dialog.close();
  if(find('[data-labs]'))find('[data-labs]').onclick=()=>app().labs();
  search.oninput=filter;
- const setting=find('select'),anim=find('footer input');setting.value=mode;anim.checked=motion;
+ if(cat)cat.onchange=filter;
+ const setting=find('footer select'),anim=find('footer input');setting.value=mode;anim.checked=motion;
  setting.onchange=anim.onchange=()=>{
   mode=setting.value;motion=anim.checked;
   try{localStorage.setItem('gs.advice',mode);localStorage.setItem('gs.motion',motion)}catch{}

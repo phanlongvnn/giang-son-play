@@ -31,8 +31,9 @@ body {font-variant-numeric:tabular-nums}
 .date small::before,.date small::after{content:"";height:1px;width:2.6em;background:linear-gradient(90deg,transparent,var(--vang))}
 .date small::after{scale:-1 1}
 #game .coins{font-size:var(--c3);color:var(--vang);gap:.4em}
-/* Nút Hướng dẫn chỉ có đầu mùa 1: nhường chỗ bằng cách thu Bách khoa còn biểu tượng. */
-#game .top:has(.link) .qsBook{font-size:0;gap:0}#game .top:has(.link) .qsBook :is(.icon,kbd){font-size:var(--c3)}#game .top:has(.link) .qsBook kbd{display:none}
+/* Nút Hướng dẫn chỉ có đầu mùa 1: ẩn phím tắt [B] để vừa chỗ, vẫn giữ rõ nhãn Bách khoa. */
+#game .top:has(.link) .qsBook kbd{display:none}
+#game .top:has(.link) .qsBook{gap:.32em}
 #game .top .qsBook{display:inline-flex;align-items:center;gap:.4em}
 #game .top .test{display:flex;gap:.54em;color:var(--giay-2);align-items:center;border-left:1px solid color-mix(in srgb,var(--dong) 47%,transparent);padding:.45em .05em .45em 1.14em}
 #game .top .test .mark{width:1.36em;height:1.36em}
@@ -172,7 +173,8 @@ body {font-variant-numeric:tabular-nums}
 #game.manor .quests .questRow strong{font:700 var(--c3) var(--sans);color:var(--xau)}
 #game.manor .quests .questRow .mark{height:1.76em;width:1.76em;color:var(--dong-dam)}
 #game.manor .quests .questRow:is(:hover,:focus-visible){background:color-mix(in srgb,var(--giay-3) 44%,transparent)}
-:root #game.manor .qs-home{bottom:calc(var(--below) + 2.6%);left:1.7%;border-radius:50%;border:2px solid var(--vang);background:color-mix(in srgb,var(--nen-2) 92%,transparent);box-shadow:0 2px 6px color-mix(in srgb,var(--nen) 67%,transparent)}
+:root #game.manor .qs-home{bottom:calc(var(--below) + 3.4%);left:1.7%;border-radius:50%;border:2px solid var(--vang);background:color-mix(in srgb,var(--nen-2) 92%,transparent);box-shadow:0 2px 6px color-mix(in srgb,var(--nen) 67%,transparent)}
+:root #game.manor .qs-home::after{content:'Quân sư';position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);padding:.12em .52em;border:1px solid var(--vang);border-radius:999px;background:var(--nen-2);color:var(--vang);font:700 .78em/1.15 var(--sans);white-space:nowrap;box-shadow:0 2px 5px color-mix(in srgb,var(--nen) 60%,transparent);pointer-events:none}
 :root #game.manor .qs-home canvas{border-radius:50%}
 #game .matchup{justify-content:space-between;gap:.36em;padding:1em 1.18em}
 #game .matchup>.caption{
@@ -474,7 +476,7 @@ body {font-variant-numeric:tabular-nums}
  :root .qs-book .qs-list button{font-size:var(--c1)}
  :root .qs-book footer{font-size:var(--c1);flex-wrap:wrap}
  :root .qs-book footer select{font-size:var(--c1);padding:.35em}
- :root .qs-book .qs-layout aside{padding:.6em}
+ :root .qs-book .qs-layout aside{padding:12px}
 }
 /* Nộ cần hiển thị thành thẻ gọn dưới tên chiêu, không che biểu tượng */
 #game .skillIcon,dialog .skillIcon{position:relative;display:block;line-height:0;font-style:normal}

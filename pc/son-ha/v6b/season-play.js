@@ -169,7 +169,7 @@ function makeArena(can){
   const doc=arenaFrame?.contentDocument
   if(!doc||doc.URL==='about:blank')return
   mixArena(doc.defaultView)
-  for(const file of ['arena-gpu.js','combat-hud.js','combat-cut.js']){
+  for(const file of ['arena-gpu.js','combat-hud.js?v=guide2','combat-cut.js']){
    const skin=doc.createElement('script')
    skin.src=new URL(file,location.href).href
    skin.async=false
