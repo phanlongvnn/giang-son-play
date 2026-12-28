@@ -119,6 +119,14 @@ function dispatch(actions,to=view,msg='',allowDraft=false){
   const previous=game
   next=GSApprovedHome.record(game,next,[].concat(actions)[0],Q)
   saveGame(next)
+  // Count only committed results. Exclude practice, demo and duplicate commands.
+  if(!previewHud && next.revision>previous.revision && !['preseason','chest'].includes(previous.onboarding?.stage)){
+   for(const a of [].concat(actions)){
+    if(a.result?.gameId && (a.type==='result'||(a.type==='van-du'&&a.op==='tran-result')||(a.type==='chieu-hien'&&a.op==='result'))){
+     window.gsProgress?.(5,JSON.stringify([run,a.type,a.result.gameId,a.result.token]))
+    }
+   }
+  }
   if(previous.phase==='off'&&next.phase==='season'&&!vanDuOpen(previous)&&vanDuOpen(next))announceVanDu=true
   const gain=next.quest?.chest&&!previous.quest?.chest?0:Q.questGain(previous,next)
   if(gain)msg='Xong nhiệm vụ · +'+money(gain)+(Q.questStep(previous)==='plan'?' · Có thể đổi lại chiến thuật bất cứ lúc nào':'')

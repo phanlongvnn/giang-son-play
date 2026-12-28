@@ -54,6 +54,7 @@ function commitFounding(){
  }
  catch(e){closeModal();$('#foundError').textContent=e.message;return}
  plan=null;guideSeen=''
+ if(!previewHud)window.gsProgress?.(4)
  exitArena(!!arenaFrame?.contentWindow?.BQ60Bridge?.input) // sân dựng sẵn chưa đánh ván nào thì giữ lại cho trận tập
  chestLive=!game.onboarding.enabled // bỏ hướng dẫn: rương đã nhận lúc lập phủ, vẫn diễn cảnh mở rương rồi mới vào Phủ
  clearFilters();view='home';pick=0;project();clearEdit();render()
