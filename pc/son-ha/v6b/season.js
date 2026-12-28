@@ -175,10 +175,6 @@ window.GSVanDu={
  cards(id){this.go('doi');cards(indexOfF(id))},
  settings(){gameOptions()}
 }
-function thuBossVanDu(){
- const list=Object.entries(Q.VD.bosses).map(([key,x])=>b(x.name,"window.open('season.html?demo=combat&boss="+key+"','_blank','noopener')",'jade',x.goal)).join('')
- pop('Thử sức · Vân Du','<div class="stack">'+list+'</div>',cancel())
-}
 function travelLocked(){
  // Chưa lên Giải Huyện, chỉ giới thiệu Bùi Khê. Chuyến đang dở trong save cũ vẫn mở màn thật.
  layout(`<section class="vd-lock">
@@ -199,7 +195,7 @@ function travelLocked(){
      <dl><div><dt>Thiên phú</dt><dd>Voi Không Lùi</dd></div><div><dt>Bảo vật</dt><dd>Khăn Đỏ</dd></div><div><dt>Truyện</dt><dd>7 hồi · mời về phủ</dd></div></dl>
     </div>
    </div>
-   <div class="vd-lock-note">Vân Du mở khóa ở Giải Huyện ${!window.GSKhung&&!window.BQArtifactAssets?b('Thử sức với boss','thuBossVanDu()','jade','Đấu thử · Không ghi vào mùa giải'):''} ${game.receipts['tieu-an:gift']?b('Sổ truyện','tieuAnBook()','red'):''}</div>
+   <div class="vd-lock-note">Vân Du mở khóa ở Giải Huyện ${game.receipts['tieu-an:gift']?b('Sổ truyện','tieuAnBook()','red'):''}</div>
   </div>
  </section>`,'','','travel-locked')
  root.insertAdjacentHTML('beforeend',GSKho.nut())

@@ -395,22 +395,6 @@ function initCampaign(){
    saveGame(reduce(team,{type:'rookie-buy',offerId:team.onboarding.rookies[0].id}),{motion:true,crest:BQCrest.APPROVED[0].id},true)
    project();clearEdit()
    bootLoad(render).then(()=>{
-    const bossKey=new URLSearchParams(location.search).get('boss')
-    if(Object.hasOwn(Q.VD.bosses,bossKey)){
-     // Ván thử nằm trong previewSave, không đọc hay ghi save mùa giải.
-     const q=new URLSearchParams(location.search),demo=Q.clone(game)
-     const f=Q.clone(demo.roster[0]);f.id='f'+demo.nextId++;demo.roster.push(f)
-     const key=q.get('nghe')||'songkiem'
-     f.key=Object.hasOwn(Q.D.units,key)?key:'songkiem'
-     f.name=Q.D.units[f.key].displayName;f.xp=Q.xpAt(Math.max(1,Math.min(60,parseInt(q.get('cap'),10)||30)));f.form=0;delete f.heroId;f.talent=null;f.talent2=null;f.upgrades={};f.statCards=[];f.baseDelta={}
-     f.growth={THE:'C',LUC:'C',THU:'C',TOC:'B'}
-     for(const card of Q.unitCards(f))if(card.th===(q.get('th')||'a'))f.upgrades[card.id]=1
-     const t={id:'vd-demo',seed:4099,fid:f.id,region:Q.VD.scene(demo.vd,bossKey).vung,key:bossKey,week:5,due:7,n:2,rolls:Array(12).fill(.5)}
-     f.travelId=t.id;demo.week=t.due;demo.vd.trips.push(t)
-     demo.academy=demo.academy.map(id=>id===f.id?null:id)
-     saveGame(demo);project();clearEdit();view='travel';render();return
-    }
-
     pop('Trận thử · 5 đấu 5',note('Xem khung chân dung, thanh nộ và dấu hiệu tung chiêu của hai đội. Tiến độ trận thử được giữ riêng đến khi tải lại trang.'),act('Xem đội hình',"go('squad')")+primary('Vào trận','startRound(false)'))
    })
    return
