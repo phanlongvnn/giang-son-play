@@ -315,6 +315,9 @@
   }
  }
  function mount(){
+  // Tô nền sân, giữ nguyên màu quân và chiêu.
+  const floor=world.children[0]
+  if(floor instanceof PIXI.Sprite&&floor.texture.source.resource===window.BQSanThi?.anh())floor.tint=0xcedce3
   portraitRails()
   // Remove only the fighter role plates, keeping team power and countdown.
   const roles=new Set(Object.values(VAI))

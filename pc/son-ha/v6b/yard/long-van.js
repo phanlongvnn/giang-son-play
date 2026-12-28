@@ -98,15 +98,15 @@ void main(){
  float sides=smoothstep(.31,.54,abs(uv.x-.5))*(1.-smoothstep(.35,.66,depth));
  float corners=smoothstep(.69,.98,depth)*smoothstep(.17,.46,abs(uv.x-.5));
  float outOfFocus=smoothstep(.115,.58,abs(depth-depthStyle.x));
- float lod=min(2.12, .09+.84*top+.36*corners+.225*sides+.34*outOfFocus);
+ float lod=min(2.12, .08+1.1*top+.39*corners+.24*sides+.34*outOfFocus);
  lod*=mix(.4,1.,smoothstep(.1,.49,abs(depth-depthStyle.x))+sides*.08);
  vec3 b=textureLod(image,uv,lod).rgb;
  float value=dot(b,vec3(.24,.66,.10));
  float field=smoothstep(.23,.49,depth)*(1.-smoothstep(.82,1.,depth));
- float faint=.07*depthStyle.y*field+.023*depthStyle.y;
- float paper=mix(.654,.18,depthStyle.z);
+ float faint=.1*depthStyle.y*field+.05*depthStyle.y;
+ float paper=mix(.58,.22,depthStyle.z);
  b=mix(b,vec3(value),.12*field*depthStyle.y);
- b=mix(b,vec3(paper*.985,paper,paper*1.02),faint);
+ b=mix(b,vec3(paper*.65,paper,paper*1.21),faint);
  result=vec4(b*color.a,color.a);return;
  }
  if(kind==1){result=texture(image,uv)*color.a;return;}
@@ -177,13 +177,13 @@ void main(){
  float gap=texture(image,uv+dir*stride*2.3).a;
  float inner=max(0.,texel.a-gap);
  float slope=clamp(.73*inner+.31*edge*nd,0.,1.);
- float bounce=(.065+.26*moon+.13*highlight.z+.07*highlight.w)*(.45+.66*height);
+ float bounce=(.11+.43*moon+.16*highlight.z+.09*highlight.w)*(.45+.66*height);
  diffuse+=base*bounce*punch;
  float y=dot(diffuse,vec3(.23,.68,.09));
- diffuse=mix(vec3(y),diffuse,1.+.19*punch);
+ diffuse=mix(vec3(y),diffuse,1.+.28*punch);
  vec3 trim=mix(vec3(1.,.78,.51),vec3(.64,.83,1.),moon);
  float occlude=.38+.62*height;
- spec+=trim*(.23+.09*moon)*slope*occlude*punch;
+ spec+=trim*(.29+.16*moon)*slope*occlude*punch;
  vec3 c=(diffuse+spec)*(.82+.18*clamp(P.y*6.,0.,1.));
  c=mix(c,1.-.32*exp(-3.125*(c-.68)),greaterThan(c,vec3(.68)));
  float a=origin.w*texel.a;
@@ -338,9 +338,9 @@ ambient=[.54*dawn+.68*day+.49*dusk+.23*night,.58*dawn+.7*day+.48*dusk+.249*night
 key.push(.68*dawn+.75*day+1.04*dusk+.38*night,.60*dawn+.73*day+.73*dusk+.448*night,.56*dawn+.68*day+.51*dusk+.482*night)
 lightClock=(.04*dawn+.29*dusk+night)*(lamps?1:0)
 const lamp=(x,y,h,f,r,c,shadow=false)=>{if(f>.003)points.push({x,y,h,pos:lift(x,y,h),power:f,r,c,shadow})}
-// Warm spill originates at the existing eaves and stall, with broad moonlight across the sparring circle.
-for(let x of (water?[610,795,891,1071]:[647,795,910,1058]))lamp(x,450,2.52,lightClock*4,6.4,[1,.62,.33])
-lamp(213,591,1.93,lightClock*3.56,5.25,[1,.61,.32])
+// Đèn mái hiên và quầy hàng.
+for(let x of (water?[610,795,891,1071]:[647,795,910,1058]))lamp(x,450,2.52,lightClock*6,6.4,[1,.55,.24])
+lamp(213,591,1.93,lightClock*5.25,5.25,[1,.61,.32])
 lamp(456,555,4.8,lightClock*8.4,7.4,[1,.71,.43])
 
 if(test)lamp(testX,testY,2.45,level*7.2,7,[1,.724,.415],true)
@@ -360,9 +360,9 @@ function ground(){
 g.save()
 g.beginPath();g.moveTo(58,620);g.lineTo(327,500);g.lineTo(518,472);g.lineTo(1160,455);g.lineTo(1190,570);g.lineTo(1372,614);g.lineTo(1630,608);g.lineTo(1424,944);g.lineTo(891,944);g.lineTo(272,793);g.lineTo(92,715);g.closePath();g.clip()
 g.globalCompositeOperation='screen'
-glow(825,647,524,'#d0deeb',.058*night,.421)
-for(let L of points){let {x,y,h,power,c,r}=L,m=ppm(y),a=min(.66,power/(h*h+.55)*.196)
-let hue=L.h===2.45?'#ffcd88':'#ffba59'
+glow(825,647,524,'#9cddff',.125*night,.421)
+for(let L of points){let {x,y,h,power,c,r}=L,m=ppm(y),a=min(.66,power/(h*h+.55)*.247)
+let hue=L.h===2.45?'#ffcd88':'#ffac47'
 glow(x,y,min(r*m,2.7*h*m),hue,a,(y-horizon)/focus)
 glow(x,y,h*m*.92,hue,a*.48,(y-horizon)/focus)
 }
@@ -390,7 +390,7 @@ g.save();g.translate(x,y);g.scale(face,-.74);g.globalAlpha=fade*wet*.15
 for(let j=0;j<11;j++){let hh=w*.05,v=-(a/S)*w-hh*(j+1),top=max(v,oy),end=min(v+hh,oy+sh)
 if(end>top)g.drawImage(atlas,srcX,srcY+top-oy,sw,end-top,b+ox*unit+sin(j*4+t)*.95,-S*.05*(j+1)+(top-v)*unit,sw*unit,(end-top)*unit+1)}
 g.restore()}
-glow(x,y,m*.68,'#1b1517',(.61+.12*clarity)*fade,.205);glow(x,y,m*.41,'#160f0b',.62*fade,.093)
+glow(x,y,m*.68,'#1b1517',(.66+.15*clarity)*fade,.205);glow(x,y,m*.41,'#160f0b',.62*fade,.093)
 }
 
 let hybrid=true,hybridPlates=[],clarity=1,skyImages=[],straw=[],crescents=[]
@@ -420,7 +420,7 @@ let f=.39+.11*plane-.22*cloud
 let L=clamp((nights[k]-nights[k+2]-27)/65)*clamp((nights[k]-100)/95)
 f+=L*(.86-f)
 R=mix(R*1.02+sun*17,nights[k],f)+cloud*58;G=mix(G*.91,nights[k+1],f)+cloud*2;B=mix(B*.935+8,nights[k+2],f)-cloud*36
-}else{R*=.957;G*=.963;B*=.966}
+}else{R*=.917;G*=.958;B*=.98}
 let f2=disk*.27,lum=dusk?108:morning?153:163
 rgb[k]=mix(R,lum,f2);rgb[k+1]=mix(G,lum+1,f2);rgb[k+2]=mix(B,lum+2,f2)}}
 p.putImageData(pixels,0,0)
@@ -428,7 +428,7 @@ if(i!==1){
 p.translate(0,LE)
 p.globalCompositeOperation='screen'
 let q=p.createRadialGradient(377,62,1,437,84,553)
-q.addColorStop(0,morning?'#ffeecc72':'#f4926575');q.addColorStop(1,'#ffd7c800')
+q.addColorStop(0,morning?'#ffdfab83':'#fa895176');q.addColorStop(1,'#ffd7c800')
 p.fillStyle=q;p.fillRect(0,-LE,W,CH)
 p.globalCompositeOperation='source-over'
 let a=p.createLinearGradient(0,0,0,720)
@@ -622,7 +622,7 @@ function bake(){
 board=buf(1,1)
 mask=buf(W,H);g=mask.getContext('2d');g.beginPath();g.moveTo(58,620);g.lineTo(327,500);g.lineTo(518,472);g.lineTo(1160,455);g.lineTo(1190,570);g.lineTo(1372,614);g.lineTo(1630,608);g.lineTo(1424,944);g.lineTo(891,944);g.lineTo(272,793);g.lineTo(92,715);g.closePath();g.fill()
 vignette=buf(960,540);g=vignette.getContext('2d');g.scale(.5,.5)
-let q=g.createRadialGradient(962,484,344,960,540,1170);q.addColorStop(0,'#090a1500');q.addColorStop(.67,'#0c13160e');q.addColorStop(1,'#060a114f')
+let q=g.createRadialGradient(962,484,344,960,540,1170);q.addColorStop(0,'#090a1500');q.addColorStop(.67,'#03253324');q.addColorStop(1,'#01162298')
 g.fillStyle=q;g.fillRect(0,0,1920,1080)
 
 }
@@ -677,8 +677,8 @@ for(let i=dau;i<fxQueue.length;i++){let F=fxQueue[i];fxQueue[i]=()=>{g.save();g.
 archery();settlePlayers()
 actors.sort((a,b)=>a.y-b.y);for(let A of actors){
 if(clarity>0){let h=A.ht*A.m
-glow(A.x,A.y-h*.58,h*.78,'#faf4e9',.095*(1-night)*clarity*A.fade,1.15)
-glow(A.x,A.y-h*.58,h*.78,'#0e1618',.18*night*clarity*A.fade,1.15)}
+glow(A.x,A.y-h*.58,h*.78,'#faf4e9',.075*(1-night)*clarity*A.fade,1.15)
+glow(A.x,A.y-h*.58,h*.78,'#04131c',.26*night*clarity*A.fade,1.15)}
 shadows(A)}
 g.people()
 for(let F of fxQueue)F()
