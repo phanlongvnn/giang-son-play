@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="22" height="22" fill="#174c40"><path id="blade" d="M2 2 9 4 24 21 21 24 4 9Z M18 25 25 18 27 20 20 27Z M23 25 25 23 30 28 28 30Z"/><use href="#blade" transform="translate(32 0) scale(-1 1)"/><path stroke="#fff1c9" stroke-width="1" d="M5 5 19 19M27 5 13 19"/></svg>

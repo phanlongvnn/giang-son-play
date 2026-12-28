@@ -186,16 +186,15 @@ function scoutedTrait(f,key){
  return s.scout>=2?traitText(key,Q.traitTier(f,key)):'?'
 }
 function recruitRows(list,p){
- const header='<div class="recruitHead"><b>Đấu sĩ</b><b tabindex="0" data-tip="Lực cá nhân ước tính, chưa cộng Aura đội. Màu đồng đánh dấu mức cao nhất trong danh sách.">Lực</b><b tabindex="0" data-tip="Thể trạng cao giúp giảm nguy cơ chấn thương.">Thể trạng</b><b tabindex="0" data-tip="Tâm lý ảnh hưởng mức mất và hồi phong độ.">Tâm lý</b><b>Lương/tuần</b><b>Phí ký</b></div>'
- const peak=Math.max(...list.map(q=>q.power))
+ const header='<div class="recruitHead"><b>Đấu sĩ</b><b tabindex="0" data-tip="Lực cá nhân ước tính, chưa cộng Aura đội. Biểu tượng song kiếm chỉ lực chiến.">Lực</b><b tabindex="0" data-tip="Thể trạng cao giúp giảm nguy cơ chấn thương.">Thể trạng</b><b tabindex="0" data-tip="Tâm lý ảnh hưởng mức mất và hồi phong độ.">Tâm lý</b><b>Lương/tuần</b><b>Phí ký</b></div>'
  return header+list.map(q=>{
   const score=key=>{
    if(s.season&&s.scout<2)return '<em class="tier" data-tip="Nâng Thám Báo lên cấp 2 để xem.">?</em>'
    const n=s.season?Q.traitTier(q.source,key):q.sheet?.[key]||3
    return '<em class="tier tier'+n+'">' +traitText(key,n)+'</em>'
   }
-  const line='<div class="who">'+portrait(q)+'<div><b>'+attr(q.name)+'</b><small>'+q.type+' · C'+q.level+' · '+(q.sheet?.age??'–')+' tuổi</small></div></div>'+
-   '<em class="might '+(q.power===peak?'peak':'')+'">'+q.power+'</em>'+score('physique')+score('mental')+'<div>'+fmt(q.wage)+'</div><strong>'+fmt(q.fee)+'</strong>'
+  const line='<div class="who"><span class="marketAvatar">'+portrait(q)+'<span class="marketLevel">Lv'+q.level+'</span></span><div><b>'+attr(q.name)+'</b><small>'+q.type+' · '+(q.sheet?.age??'–')+' tuổi</small></div></div>'+
+   '<em class="might">'+q.power+'</em>'+score('physique')+score('mental')+'<div class="marketPrice">'+fmt(q.wage)+'</div><strong class="marketPrice">'+fmt(q.fee)+'</strong>'
   return b(line,'selectRecruit('+q.id+')','recruit'+(q===p?' picked':''),q.type+' · '+q.power+' lực · Phí ký '+money(q.fee), 'aria-pressed="'+(q===p)+'"')
  }).join('')
 }

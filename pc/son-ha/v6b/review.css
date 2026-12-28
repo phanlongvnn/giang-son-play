@@ -13,8 +13,24 @@
 .recruit .who small{display:block;font-size:var(--c2);font-weight:400}
 .recruit .who .face{flex:none}
 .recruit em{font-style:normal}
-.recruit .might{background:var(--ngoc);color:var(--nga);font-size:var(--c4);justify-self:center;min-width:2em;padding:.19em;border-radius:3px}
-.recruit .peak{background:var(--pham-4)}
+
+.recruit .marketAvatar{display:inline-flex;flex:none;position:relative}
+.recruit .marketLevel{display:block;
+ position:absolute;right:0;bottom:0;padding:.06em .21em;
+ border:1px solid #c9a458;border-radius:.32em 0 0;
+ background:#103f34;color:#ffe4a3;font:700 .74em/1.12 var(--sans)
+}
+.recruit .might,.recruit .marketPrice{
+ display:flex;align-items:center;justify-content:center;gap:.25em;
+ white-space:nowrap;font-weight:700;color:var(--muc)
+}
+.recruit .might{font-size:var(--c4)}
+.recruit .might::before,.recruit .marketPrice::before{
+ content:"";flex:none;width:1.18em;height:1.18em;background:url(market-power.svg) center/contain no-repeat
+}
+.recruit .marketPrice::before{background-image:url(market-silver.svg);width:1.06em;height:1.06em}
+.recruit strong.marketPrice{justify-content:flex-end;color:var(--son-dam)}
+@media(max-width:1120px){.recruit strong.marketPrice{justify-content:center}}
 .recruit .tier{font-size:var(--c3);font-weight:700}
 .recruit .tier small{display:inline;font-size:var(--c2);font-weight:400;margin:0}
 .recruit .tier1,.recruit .tier2,.compareRow .minus{color:var(--son)}
