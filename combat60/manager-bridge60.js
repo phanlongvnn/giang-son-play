@@ -178,8 +178,23 @@ function restTextures(keys,walk){
  const own={khienmay:['km'],songkiem:['dual'],giaodai:['spear'],nongbinh:['farm'],phuthuyen:['oars'],tangnhan:['hat','spin','autoMonk']},S=k=>typeof SPR!=='undefined'?SPR[k]:null;
  for(const k of keys)for(const m of own[k]||[])walk(window.BQMotion?.[m]);
  for(const k of keys)walk(window.BQClips?.[k]);
- for(const name of ['ult','hurt','attack','active','death'])for(const k of keys)walk(S(k)?.[name]);
- for(const k of keys)walk(S(k));
+ // Chỉ hoãn nạp GPU cho các đòn đã có hoạt ảnh riêng. SPR vẫn giữ nguyên
+ // để Pixi nạp theo nhu cầu khi có bóng, tư thế đặc biệt hoặc chiêu bị ngắt.
+ // Cung Thủ còn dùng khung gốc nối bước, Đô Vật đánh thường bằng hình gốc.
+ const sheets=keys.map(k=>{
+  const base=S(k)
+  if(!base)return {}
+  const clips=window.BQClips?.[k]
+  const dual=k==='songkiem'&&window.BQMotion?.dual
+  const custom=['nguoinhai','thaythuoc','hoaho','thanco','codong'].includes(k)
+  if(!custom&&!dual?.ready)return base
+  const result={...base}
+  if(dual?.ready?dual.frames[0]?.[0]:clips?.[0]?.frames?.[0])delete result.attack
+  if(dual?.ready?dual.frames[2]?.[0]:clips?.[2]?.frames?.[0])delete result.ult
+  return result
+ })
+ for(const name of ['ult','hurt','attack','active','death'])for(const sheet of sheets)walk(sheet[name])
+ for(const sheet of sheets)walk(sheet)
 }
 // walk dừng ở đấu sĩ: clip có thể giữ người vừa ra đòn (owner), lần tiếp sẽ sang bộ vẽ và kho texture nháp của Pixi.
 // Gom tấm theo thứ tự fill gọi, tối đa limit byte chưa nạp; seen gồm cả tấm đã có trên GPU.

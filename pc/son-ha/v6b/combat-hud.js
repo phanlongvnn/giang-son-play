@@ -18,7 +18,8 @@
 
  const marks=new WeakMap()
  function mount(k){
-  const ink=new PIXI.Graphics()
+  const ink=new PIXI.Graphics(),rim=new PIXI.Graphics()
+  k.c.addChildAt(rim,k.c.getChildIndex(k.base))
   k.c.addChildAt(ink,k.c.getChildIndex(k.base))
   k.base.visible=false
   let keys
@@ -32,7 +33,7 @@
     cap.children[2].style.fill=0xffedcb
    }
   }
-  const m={ink,keys}
+  const m={ink,rim,keys}
   marks.set(k,m)
   return m
  }
@@ -40,7 +41,7 @@
   if(!HUD.cards?.length)return
   for(const k of HUD.cards){
    if(!k.base)continue
-   const mark=marks.get(k)||mount(k),{ink,keys}=mark,u=k.u,dead=u.st==='dead',manual=k.me&&!G.auto
+   const mark=marks.get(k)||mount(k),{ink,rim,keys}=mark,u=k.u,dead=u.st==='dead',manual=k.me&&!G.auto
    const cost=u.d.cost||100,full=!dead&&u.rage>=cost,R=k.R
    if(keys)keys.visible=manual&&!dead
    if(k.glow)k.glow.visible=false
@@ -50,18 +51,23 @@
    // Invalidate only when the visible fill moves, even during gradual regeneration.
    const w=k.bw-6,y=R+8,hp=Math.round(w*cl(u.hp/u.max))
    const rage=Math.round(w*cl(u.rage/cost)),extra=manual?Math.round(w*cl(u.rage/cost-1)):0
-   if(mark.hp===hp&&mark.rage===rage&&mark.extra===extra&&mark.full===full&&mark.dead===dead&&mark.manual===manual)continue
+   // Máu và nộ đổi liên tục. Viền tròn chỉ đổi khi đầy nộ, đổi điều khiển hoặc gục.
+   const redraw=mark.full!==full||mark.dead!==dead||mark.manual!==manual
+   if(!redraw&&mark.hp===hp&&mark.rage===rage&&mark.extra===extra)continue
    Object.assign(mark,{hp,rage,extra,full,dead,manual})
    const side=k.me?0x54dcb9:0xf57455,edge=dead?0x887b68:full?0xffdb71:0xc69755
-   ink.clear().circle(0,0,R+3).stroke({color:0x09171a,width:10})
-    .circle(0,0,R+2).stroke({color:dead?edge:full?0xffc54c:side,width:4})
-    .circle(0,0,R+6).stroke({color:edge,width:2})
-   if(dead)continue
-   if(full){
-    ink.poly([-15,-R-5,0,-R-17,15,-R-5,0,-R+1]).fill(edge)
-    ink.poly([-6,-R-7,0,-R-13,6,-R-7,0,-R-3]).fill(0x993317)
-    if(manual)ink.circle(0,0,R+9).stroke({color:0xffebaf,width:2})
+   if(redraw){
+    rim.clear().circle(0,0,R+3).stroke({color:0x09171a,width:10})
+     .circle(0,0,R+2).stroke({color:dead?edge:full?0xffc54c:side,width:4})
+     .circle(0,0,R+6).stroke({color:edge,width:2})
+    if(full){
+     rim.poly([-15,-R-5,0,-R-17,15,-R-5,0,-R+1]).fill(edge)
+     rim.poly([-6,-R-7,0,-R-13,6,-R-7,0,-R-3]).fill(0x993317)
+     if(manual)rim.circle(0,0,R+9).stroke({color:0xffebaf,width:2})
+    }
    }
+   ink.clear()
+   if(dead)continue
    const x=-w/2
    ink.rect(x-3,y-3,w+6,26).fill(0x0a1518).stroke({width:1.6,color:edge})
    ink.rect(x,y,w,10).fill(0x3f2b25).rect(x,y+13,w,7).fill(0x463c29)

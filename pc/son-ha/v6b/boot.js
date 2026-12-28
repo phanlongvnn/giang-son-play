@@ -64,7 +64,7 @@ async function bootLoad(open,menu=null){
  }
  if(!resume)for(const sheet of document.styleSheets)scan(sheet)
  // Ảnh do script gắn: chân dung đội mình, huy hiệu các phủ và gia huy lập phủ.
- for(const ref of [
+ if(!resume)for(const ref of [
   ...units.flatMap(p=>[art(p),portraitURL(p,512)]),
   'portraits/128/bui-khe.webp','portraits/512/bui-khe.webp',
   'phan-xu/an.webp','phan-xu/dau-'+(settings?.crest||'art-dragon').replace('art-','')+'.webp','tieu-an/phu-chu.webp',
@@ -171,7 +171,7 @@ async function bootLoad(open,menu=null){
   for(let wait=0;!resume&&wait<50&&document.querySelector('.manor .village')&&!document.querySelector('.yard-scene');wait++)await new Promise(next=>setTimeout(next,100))
   await new Promise(next=>requestAnimationFrame(()=>requestAnimationFrame(next)))
   done++;paint()
-  if(local)warmRest(new URL('../../../__v6b/resources.json',location.href)).catch(error=>console.warn('Nạp ngầm ảnh giao diện dừng',error))
+  if(local)warmRest(new URL('../../../__v6b/resources.json',location.href),urls).catch(error=>console.warn('Nạp ngầm ảnh giao diện dừng',error))
  }finally{
   removeEventListener('keydown',hush,true)
   bootDone()
@@ -180,17 +180,33 @@ async function bootLoad(open,menu=null){
 
 // Nạp ngầm ảnh các màn chưa mở vào cache HTTP, từng ảnh một và nhường khi đang đấu hoặc trang bị che.
 // Lỗi thì bỏ qua: màn cần ảnh đó sẽ tự tải lại lúc mở.
-async function warmRest(index){
+async function warmRest(index,loaded){
  const response=await fetch(index,{cache:'no-store',signal:AbortSignal.timeout(30000)})
  if(!response.ok)return
  const root=new URL('../../../',location.href)
- const urls=Object.keys(await response.json())
-  .filter(path=>/^(pc\/son-ha\/(v6b\/(?!yard\/)|i-)|pc\/approved-screens\/doi-hinh\/branches\/).*\.(png|jpe?g|webp|svg|gif)$/i.test(path))
-  .map(path=>new URL(path.split('/').map(encodeURIComponent).join('/'),root).href)
- const have=new Set(performance.getEntriesByType('resource').map(entry=>entry.name))
- for(const url of urls){
-  if(have.has(url))continue
-  while(waiting||document.hidden)await new Promise(next=>setTimeout(next,1000))
-  try{await(await fetch(url,{priority:'low',signal:AbortSignal.timeout(30000)})).blob()}catch{}
+ const files=await response.json()
+ const isPicture=path=>/^(pc\/son-ha\/(v6b\/(?!yard\/)|i-)|pc\/approved-screens\/doi-hinh\/branches\/).*\.(png|jpe?g|webp|svg|gif)$/i.test(path)
+ // Resource Timing có thể đầy ngay khi khởi động. Giữ cả URL đã tải thành công ở bootLoad.
+ const have=new Set(loaded)
+ for(const entry of performance.getEntriesByType('resource'))have.add(entry.name)
+ // Chỉ ghi nhớ phiên bản ảnh để bỏ qua tải ngầm trong cùng tab. Khi hiển thị vẫn dùng HTTP bình thường.
+ const key='v6b.warmRest.v1'
+ let previous={}
+ try{previous=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
+ const warmed=Object.create(null)
+ for(const [path,tag] of Object.entries(files)){
+  if(!isPicture(path))continue
+  if(tag&&previous[path]===tag){warmed[path]=tag;continue}
+  const url=new URL(path.split('/').map(encodeURIComponent).join('/'),root).href
+  if(!have.has(url)){
+   while(waiting||document.hidden)await new Promise(next=>setTimeout(next,1000))
+   try{
+    const result=await fetch(url,{priority:'low',signal:AbortSignal.timeout(30000)})
+    if(!result.ok)continue
+    await result.blob()
+   }catch{continue}
+  }
+  if(tag)warmed[path]=tag
  }
+ try{sessionStorage.setItem(key,JSON.stringify(warmed))}catch{}
 }
