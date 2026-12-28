@@ -21,6 +21,23 @@ html.phone body #combat:not([hidden]){
  --wings:max(var(--arena-w,100vw) - var(--field) - 2 * var(--rim),.32 * (var(--arena-h,100dvh) - var(--foot)));
 }
 html.phone #combat .combatHelp{display:none}
+@media (orientation:landscape) and (max-height:700px){
+html.phone #game{--fit:min(1,tan(atan2(100dvh,660px)),tan(atan2(100vw,1280px)));zoom:var(--fit);height:calc(100dvh / var(--fit))}
+html.phone #popup:not(.upgradeDeck){
+ --fit:min(1,tan(atan2(100dvh,660px)),tan(atan2(100vw,1280px)));
+ zoom:var(--fit);max-width:calc(96vw / var(--fit));max-height:calc(94dvh / var(--fit))
+}
+html.phone #popup.wide:not(.upgradeDeck){width:min(63em,92vw / var(--fit))}
+html.phone #popup.book .bookGrid{height:calc(73dvh / var(--fit))}
+html.phone #popup.book{width:calc(94vw / var(--fit));height:calc(94dvh / var(--fit))}
+html.phone #game kbd,html.phone #popup kbd{display:none}
+html.phone #game.squad .detail{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html.phone #game.squad .detail>*{flex-shrink:0}
+html.phone #game.squad .bench{flex-wrap:nowrap}
+html.phone #game.squad .bench .reserve{min-width:0;flex:1}
+html.phone #game.squad .split>.stack:first-child>.pair{flex-wrap:nowrap}
+html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;--c5:3dvh;--c6:4dvh;height:100dvh;grid-template-rows:16dvh 73dvh 11dvh;--dcHeight:61.8dvh;--dcWidth:min(24.6vw,44.2dvh)}
+}
 </style>
 <script>
 ;(()=>{

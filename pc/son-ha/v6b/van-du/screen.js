@@ -234,11 +234,13 @@ function fitShell(){
  const art=shell.querySelector(':scope>article')
  if(!art||!window.frameElement)return
  const rect=art.getBoundingClientRect(),frame=window.frameElement.getBoundingClientRect()
+ // Parent rectangles include CSS zoom. The map needs unscaled iframe pixels.
+ const scale=Number(parent.getComputedStyle(shell).zoom)||1
  const style=man.style
- style.setProperty('--top',rect.top-frame.top+'px')
- style.setProperty('--side',rect.left-frame.left+'px')
- style.setProperty('--height',rect.height+'px')
- style.setProperty('--foot',shell.querySelector(':scope>footer').getBoundingClientRect().height+'px')
+ style.setProperty('--top',(rect.top-frame.top)/scale+'px')
+ style.setProperty('--side',(rect.left-frame.left)/scale+'px')
+ style.setProperty('--height',rect.height/scale+'px')
+ style.setProperty('--foot',shell.querySelector(':scope>footer').getBoundingClientRect().height/scale+'px')
  style.setProperty('--left-panel',parent.getComputedStyle(shell).getPropertyValue('--left-panel'))
  datMat()
 }
