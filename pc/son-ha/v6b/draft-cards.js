@@ -68,10 +68,10 @@ const draftDeck=(()=>{
   const id=branch?.id||o.id
   const images=[]
   if(/^khe_th_[apu][ab]$/.test(id)||(branch&&!branch.filler&&/^BK\d+$/.test(id))){
-   images.push(image(id+'.png'))
+   images.push(image(id+'.webp'))
   }else if(branch){
    const file=branch.filler?(kheFillers[id]||id.replace(/^[a-z]+_/,'')):id
-   images.push(image('../../../pc/approved-screens/doi-hinh/branches/'+encodeURIComponent(file)+'.png'))
+   images.push(image('../../../pc/approved-screens/doi-hinh/branches/'+encodeURIComponent(file)+'.webp'))
   }
   images.push(skillImage(p,roleSlot[c.kind]??2))
   return {art:images.shift(),fallback:images}

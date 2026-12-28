@@ -163,7 +163,7 @@ function makeArena(can){
  // Render only in the V6B arena. The shared engine and bridge stay untouched.
  arenaFrame.v6Art=Object.fromEntries(Q.D.catalog.map(({unitTypeId:key})=>{
   const prefix=(dossiers[key]?'':'gs-')+'skill-'+key+'-'
-  return [key,{active:new URL(prefix+'active.png',location.href).href,ultimate:new URL(prefix+'ultimate.png',location.href).href}]
+  return [key,{active:new URL(prefix+'active.webp',location.href).href,ultimate:new URL(prefix+'ultimate.webp',location.href).href}]
  }))
  arenaFrame.addEventListener('load',()=>{
   const doc=arenaFrame?.contentDocument

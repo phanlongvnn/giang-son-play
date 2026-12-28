@@ -1,9 +1,9 @@
 /* Vân Du trước Giải Huyện: trang giới thiệu nhân vật Bùi Khê. */
-:root:not(.vd-open) #game nav button[onclick="go('travel')"]::before{content:"";order:9;flex:none;margin-left:.4em;width:1em;height:1em;background:url(gs-lock.png) center/contain no-repeat;opacity:.85}
+:root:not(.vd-open) #game nav button[onclick="go('travel')"]::before{content:"";order:9;flex:none;margin-left:.4em;width:1em;height:1em;background:url(gs-lock.webp) center/contain no-repeat;opacity:.85}
 #game.travel-locked>footer{display:none}
 #game.travel-locked>article{grid-row:2/4;display:flex;min-height:0;overflow:hidden;padding:0}
 .vd-lock{flex:1;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);min-height:0;margin:1.2vh 1.2vw;overflow:hidden;
- background:linear-gradient(90deg,transparent 18%,color-mix(in srgb,var(--nen) 82%,transparent) 40%,color-mix(in srgb,var(--nen) 96%,transparent) 55%),url(son-ha.png) center/cover;
+ background:linear-gradient(90deg,transparent 18%,color-mix(in srgb,var(--nen) 82%,transparent) 40%,color-mix(in srgb,var(--nen) 96%,transparent) 55%),url(son-ha.webp) center/cover;
  border:1px solid color-mix(in srgb,var(--dong) 50%,transparent);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--nen) 33%,transparent),inset 0 0 6em color-mix(in srgb,var(--nen) 40%,transparent);color:var(--giay-2)}
 .vd-lock-art{margin:0;min-height:0;min-width:0;position:relative;overflow:hidden;padding:2.6vh 1vw 0 1.4vw;display:flex;flex-direction:column;gap:1.6vh}
 .vd-lock-art>img{display:block;flex:1;min-height:0;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .6em 1.4em color-mix(in srgb,var(--nen) 53%,transparent))}

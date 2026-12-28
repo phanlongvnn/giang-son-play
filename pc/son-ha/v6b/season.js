@@ -181,9 +181,9 @@ function travelLocked(){
   <figure class="vd-lock-art"><div class="vd-lock-heroes"><small>Kỳ nhân Vân Du · 1/4</small><ul class="vd-lock-faces"><li class="on"><img src="portraits/128/bui-khe.webp" alt="Bùi Khê"></li><li class="unknown" data-tip="Chưa gặp"><span>?</span></li><li class="unknown" data-tip="Chưa gặp"><span>?</span></li><li class="unknown" data-tip="Chưa gặp"><span>?</span></li></ul></div><img src="portraits/512/bui-khe.webp" alt="Bùi Khê"></figure>
   <div class="vd-lock-text">
    <header class="vd-lock-head">
-    <span class="vd-lock-badge"><img src="gs-lock.png" alt="">Vân Du</span>
+    <span class="vd-lock-badge"><img src="gs-lock.webp" alt="">Vân Du</span>
     <h2>Bùi Khê</h2>
-    <p class="vd-lock-sub"><img src="gs-class-songkiem.png" alt="">Song Kiếm · hậu duệ nữ tướng Bùi Thị Xuân</p>
+    <p class="vd-lock-sub"><img src="gs-class-songkiem.webp" alt="">Song Kiếm · hậu duệ nữ tướng Bùi Thị Xuân</p>
 
    </header>
    <div class="vd-lock-body">

@@ -7,7 +7,7 @@ export class OpeningAudio {
  async decode(){if(!this.context)throw Error('Bấm Bắt đầu để bật âm thanh.');await Promise.all([...this.buffers.values()].map(async item=>{if(!item.decoded)item.decoded=await this.context.decodeAudioData(item.data.slice(0));}));}
  source(url,start,destination,offset=0){const buffer=this.buffers.get(url)?.decoded;if(!buffer||offset>=buffer.duration)return;const node=this.context.createBufferSource();node.buffer=buffer;node.connect(destination);node.start(start,Math.max(0,offset));this.sources.push(node);}
  stopSources(){for(const s of this.sources){try{s.stop();}catch{}s.disconnect();}this.sources=[];}
- async prepareMenu(){if(this.menuBuffer)return;if(!this.menuPromise)this.menuPromise=(async()=>{const r=await fetch('assets/audio/menu-flute-from-001.wav');if(!r.ok)throw Error('Không tải được nhạc menu.');this.menuBuffer=await this.context.decodeAudioData(await r.arrayBuffer());})().catch(e=>{this.menuPromise=null;throw e;});return this.menuPromise;}
+ async prepareMenu(){if(this.menuBuffer)return;if(!this.menuPromise)this.menuPromise=(async()=>{const r=await fetch('assets/audio/menu-flute-from-001.mp3');if(!r.ok)throw Error('Không tải được nhạc menu.');this.menuBuffer=await this.context.decodeAudioData(await r.arrayBuffer());})().catch(e=>{this.menuPromise=null;throw e;});return this.menuPromise;}
  async playMenu(fade=0){if(!this.context||this.context.state!=='running'||this.running||this.menuSource||this.menuStarting)return;this.menuStarting=true;const token=this.menuToken;try{await this.prepareMenu();if(token!==this.menuToken||this.running||this.context.state!=='running')return;const n=this.context.createBufferSource();n.buffer=this.menuBuffer;n.loop=true;
  const now=this.context.currentTime;
  if(fade>0){

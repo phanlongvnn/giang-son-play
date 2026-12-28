@@ -1,4 +1,4 @@
-.foundation{background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 44%,transparent),color-mix(in srgb,var(--nen) 91%,transparent)),url(../concept-v5/village.png) center/cover}
+.foundation{background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 44%,transparent),color-mix(in srgb,var(--nen) 91%,transparent)),url(../concept-v5/village.webp) center/cover}
 .foundation article{display:grid;grid-template-columns:1.22fr 1fr;gap:2em;align-items:center;padding:1em 5vw}
 .foundArt{text-align:center;text-shadow:0 2px 5px var(--nen);background:linear-gradient(transparent,color-mix(in srgb,var(--nen) 69%,transparent) 40%,color-mix(in srgb,var(--nen) 97%,transparent));padding:1.8em .8em;border-bottom:2px solid var(--gold)}
 .foundSeal{width:7.5em;height:7.5em;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--nen) 40%,transparent))}
@@ -104,7 +104,7 @@ dialog.guide .actions button{padding-inline:.72em}
 @media(prefers-reduced-motion:reduce){dialog[open],.actor{animation:none}}
 
 #combat aside{display:none}
-#combat.arriving aside{display:flex;position:absolute;inset:0 0 3.1em;align-items:center;justify-content:center;flex-direction:column;gap:1em;background:linear-gradient(color-mix(in srgb,var(--nen) 75%,transparent),color-mix(in srgb,var(--nen) 87%,transparent)),url(../../../pc/approved-home/assets/backgrounds/combat-courtyard.png) center/cover}
+#combat.arriving aside{display:flex;position:absolute;inset:0 0 3.1em;align-items:center;justify-content:center;flex-direction:column;gap:1em;background:linear-gradient(color-mix(in srgb,var(--nen) 75%,transparent),color-mix(in srgb,var(--nen) 87%,transparent)),url(../../../pc/approved-home/assets/backgrounds/combat-courtyard.webp) center/cover}
 #combat.arriving aside .seal{width:7em;height:7em}
 #combat.arriving aside:after{content:"";height:3px;width:13em;background:linear-gradient(to right,var(--dong),var(--vang),var(--dong))}
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e2d"><meta name="gs-build" content="GS-20261214-2259"><title>Giang Sơn · Võ phủ Bát Quốc</title><link rel="icon" href="assets/favicon-crest-red-v5.png"><link rel="preload" href="assets/NotoSerif-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="start.css">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e2d"><meta name="gs-build" content="GS-20261214-2259"><title>Giang Sơn · Võ phủ Bát Quốc</title><link rel="icon" href="assets/favicon-crest-red-v5.png"><link rel="preload" href="../pc/son-ha/NotoSerif-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="start.css">
 <link rel="stylesheet" href="../pc/son-ha/v6b/mo-dau.css">
 <link rel="preload" as="image" href="../pc/son-ha/v6b/cong-lang-v3.webp" fetchpriority="high">
 <script type="module" src="start.js"></script></head>
@@ -10,7 +10,7 @@
     <filter id="intro-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
       <feColorMatrix type="matrix" values="0 0 0 0 .058824  0 0 0 0 .309804  0 0 0 0 .184314  1 0 0 0 0"/>
     </filter>
-    <image id="wordmark" width="2172" height="724" href="assets/giang-son-brush.png" filter="url(#intro-ink)"/>
+    <image id="wordmark" width="2172" height="724" href="assets/giang-son-brush.webp" filter="url(#intro-ink)"/>
   </defs>
 </svg>
 <div id="art-stage" aria-hidden="true">
@@ -18,7 +18,7 @@
 </div>
 <section id="title-screen" aria-labelledby="brand-title" hidden>
   <div class="title-copy">
-    <img class="crest" src="assets/crest-final-red-v5.png" alt="">
+    <img class="crest" src="assets/crest-final-red-v5.webp" alt="">
     <h1 id="brand-title" aria-label="Giang Sơn">
       <svg viewBox="0 0 2172 724" aria-hidden="true"><use href="#wordmark"/></svg>
     </h1>
@@ -53,7 +53,7 @@
 <section id="loading-screen" class="loading-screen" role="status" aria-label="Giang Sơn">
   <img id="gate-art" src="../pc/son-ha/v6b/cong-lang-v3.webp" alt="" fetchpriority="high">
   <div class="gate-brand" aria-hidden="true">
-    <img src="assets/crest-final-red-v5.png" alt="">
+    <img src="assets/crest-final-red-v5.webp" alt="">
     <svg viewBox="0 0 2172 724"><use href="#wordmark"/></svg>
   </div>
   <div class="gate-status">
@@ -70,7 +70,7 @@
   </div>
 </section>
 </main>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><form method="dialog"><button class="close" aria-label="Đóng cài đặt">×</button><h2 id="settings-title">Cài đặt mở đầu</h2><label><input id="mute-audio" type="checkbox"> Tắt âm thanh mở đầu</label><label class="volume-row" for="music-volume">Nhạc nền <input id="music-volume" type="range" min="0" max="100" value="50"><output id="music-value">50%</output></label><p class="audio-note">Phim có chữ tiếng Việt và nhạc nền. Lần đầu cần xem hết phim để mở nút Bỏ qua cho các lần sau.</p><button class="button" value="close">Đóng</button></form></dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><form method="dialog"><button class="close" aria-label="Đóng cài đặt">×</button><h2 id="settings-title">Cài đặt mở đầu</h2><label><input id="mute-audio" type="checkbox"> Tắt âm thanh mở đầu</label><label class="volume-row" for="music-volume">Nhạc nền <input id="music-volume" type="range" min="0" max="100" value="50"><output id="music-value">50%</output></label><p class="audio-note">Phim có chữ tiếng Việt và nhạc nền. Có thể bấm Bỏ qua hoặc phím Esc sau vài giây đầu.</p><button class="button" value="close">Đóng</button></form></dialog>
 <dialog id="skip-dialog" aria-labelledby="skip-title"><h2 id="skip-title">Rời đoạn dẫn truyện?</h2><p>Bạn có thể xem lại từ màn bắt đầu.</p><div class="dialog-actions"><button id="keep-watching" class="button">Xem tiếp</button><button id="confirm-skip" class="button red">Bỏ qua</button></div></dialog>
 <noscript>Bật JavaScript để mở Giang Sơn.</noscript>
 </body></html>

@@ -68,18 +68,18 @@ async function bootLoad(open,menu=null){
   ...units.flatMap(p=>[art(p),portraitURL(p,512)]),
   'portraits/128/bui-khe.webp','portraits/512/bui-khe.webp',
   'phan-xu/an.webp','phan-xu/dau-'+(settings?.crest||'art-dragon').replace('art-','')+'.webp','tieu-an/phu-chu.webp',
-  ...['active','passive','ultimate'].map(kind=>'skill-bui-khe-'+kind+'.png'),
+  ...['active','passive','ultimate'].map(kind=>'skill-bui-khe-'+kind+'.webp'),
   ...new Set([...Object.keys(idle),...Object.keys(marketIdle)].map(key=>'../concept-v5/'+key+'.webp')),
   ...Q.D.catalog.flatMap(({unitTypeId:key})=>[
-   'gs-class-'+key+'.png',
-   '../../../combat60/img/sprite/'+key+'_idle.png',
-   ...['active','passive','ultimate'].map(kind=>(dossiers[key]?'':'gs-')+'skill-'+key+'-'+kind+'.png')
+   'gs-class-'+key+'.webp',
+   '../../../combat60/img/sprite/'+key+'_idle.webp',
+   ...['active','passive','ultimate'].map(kind=>(dossiers[key]?'':'gs-')+'skill-'+key+'-'+kind+'.webp')
   ]),
   ...['mau','cong','giap','toc','trong'].map(name=>'the/'+name+'.webp'),
   ...facilityKeys.flatMap(k=>[1,2,3,4,5].map(n=>'co-so/'+k+'-'+n+'.webp')),
-  'gs-cho.png','gs-offer.png','gs-refresh.png','gs-chest-closed.png','gs-chest-open.png','gs-chest-silver.png',
+  'gs-cho.webp','gs-offer.webp','gs-refresh.webp','gs-chest-closed.webp','gs-chest-open.webp','gs-chest-silver.webp',
   ...Object.values(GSHomeTeamLogos).map(x=>'../../../pc/approved-home/'+x),
-  ...['bamboo','carp','crane','phoenix','tiger','tortoise'].map(x=>'../../../pc/approved-ui/lap-phu-20261211/crest-art/'+x+'.png')
+  ...['bamboo','carp','crane','phoenix','tiger','tortoise'].map(x=>'../../../pc/approved-ui/lap-phu-20261211/crest-art/'+x+'.webp')
  ])add(ref,location.href)
 
  const image=url=>()=>{

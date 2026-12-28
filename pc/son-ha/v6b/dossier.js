@@ -66,8 +66,8 @@ modal.addEventListener('keydown',e=>{
 function skillImage(p,i){
  const slot=['passive','active','ultimate'][i]
  if(p.source?.heroId==='bui-khe'||p.source?.talent==='voikhonglui')
-  return '<img alt="" draggable="false" src="skill-bui-khe-'+slot+'.png">'
- return '<img alt="" draggable="false" src="'+(p.extra?'gs-':'')+'skill-'+p.key+'-'+slot+'.png">'
+  return '<img alt="" draggable="false" src="skill-bui-khe-'+slot+'.webp">'
+ return '<img alt="" draggable="false" src="'+(p.extra?'gs-':'')+'skill-'+p.key+'-'+slot+'.webp">'
 }
 // Nhánh Tuyệt Học thay hẳn chủ động và tuyệt chiêu gốc. Nội tại chồng thêm nên giữ dòng gốc.
 function ownKit(p,i,desc){

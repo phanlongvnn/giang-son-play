@@ -6,7 +6,7 @@ const GSChieuHien=(()=>{
  const roleOf=f=>({TANK:1,DAMAGE:2,SUPPORT:3,MAGIC:4})[Q.D.units[f.key].balanceRole]
  const unit=f=>Q.D.units[f.key].displayName,cat=f=>Q.D.catalog.find(x=>x.unitTypeId===f.key)
  const d=()=>game.chieuHien,team=k=>d().teams[k].map(i=>d().pool[i]),club=k=>attr(k?shortName(game.competition.clubs[k].name):game.name)
- const face=f=>portrait(f,'chFace'),coin=n=>'<span class="coin"><img alt="" src="gs-silver.png">'+n+' bạc</span>'
+ const face=f=>portrait(f,'chFace'),coin=n=>'<span class="coin"><img alt="" src="gs-silver.webp">'+n+' bạc</span>'
  const price=()=>d().award.rank===2?R.price:0
  let host,shadow,app,dlg,selected,filter,page,focus,moving,drag,actions
  function entry(){
@@ -78,7 +78,7 @@ const GSChieuHien=(()=>{
   const stage=d()?.stage||'invite'
   const which={invite:0,draft:1,bracket:2,line:2,result:2,reward:3,done:3}[stage]
   const steps=['Ghi danh','Chọn quân','Thi đấu','Nhận thưởng'].map((t,i)=>'<span class="'+(i===which?'lit':'')+'">'+t+'</span>').join('<i>◆</i>')
-  app.innerHTML='<header class="top"><div class="brandX"><img alt="" src="gs-league-badge.png"><h3>Đại Hội Chiêu Hiền</h3></div><div class="steps">'+steps+'</div>'+btn('Về phủ',hide,'jade')+'</header>'+({invite,draft,bracket,line:formation,result:report,reward,done})[stage]()
+  app.innerHTML='<header class="top"><div class="brandX"><img alt="" src="gs-league-badge.webp"><h3>Đại Hội Chiêu Hiền</h3></div><div class="steps">'+steps+'</div>'+btn('Về phủ',hide,'jade')+'</header>'+({invite,draft,bracket,line:formation,result:report,reward,done})[stage]()
  }
  function pop(title,content,label,fn){
   if(dlg.open)dlg.close()
@@ -89,10 +89,10 @@ const GSChieuHien=(()=>{
  function prizeRow(rank,receipt){
   const amount=R.prizes[rank],net=amount-R.fee
   const award=receipt||{},xp=receipt?Math.round(award.xp):R.xp
-  const art=rank===3?'<img alt="" src="gs-league-badge.png">':'<img alt="" src="gs-chest-'+['dong','bac','vang'][rank]+'-open.webp">'
+  const art=rank===3?'<img alt="" src="gs-league-badge.webp">':'<img alt="" src="gs-chest-'+['dong','bac','vang'][rank]+'-open.webp">'
   const extra=[
    '<span class="sub">Thưởng bạc</span>',
-   '<b class="chXP"><img alt="" src="gs-xp.png"> '+xp+' XP</b><span class="sub">Chia cho quân dưới cấp 60</span>',
+   '<b class="chXP"><img alt="" src="gs-xp.webp"> '+xp+' XP</b><span class="sub">Chia cho quân dưới cấp 60</span>',
    '<b>Mua 1 người</b><span class="sub">Tùy chọn · '+R.price+' bạc</span>',
    '<b>Nhận 1 người miễn phí</b><span class="sub">Chọn trong 5 quân vừa thi đấu</span>'
   ][rank]
@@ -110,7 +110,7 @@ const GSChieuHien=(()=>{
   const heroes=['khienmay','cungthu','songkiem'].map(key=>face({key,face:2})).join('')
   const rules=prizes
   const join=()=>pop('Ghi danh đại hội','<p>Phí '+R.fee+' bạc. Ngân khố còn '+(game.silver-R.fee)+' bạc.</p><p>Cấp '+range+' theo 5 người cấp cao nhất trong phủ. Hoàn tất giải trước khi sang tuần.</p>','Trả '+R.fee+' bạc',()=>commit('enter'))
-  return body('<div class="hero">'+heroes+'</div><article class="paper letter"><div class="eyebrow">TUẦN 14　◆　CHỢ GÒ</div><h1>Đại Hội<br>Chiêu Hiền</h1><h3>8 phủ · 5 đấu 5 · Cấp '+range+'</h3><hr><p>Mỗi phủ chọn 5 trong 48 nhân tài. Thứ tự đảo chiều sau mỗi lượt.</p><p>Thắng 2 ván để đi tiếp. Thua một trận là dừng.</p><div class="prize"><img src="gs-chest-open.png" alt=""><strong>Vô địch được đón một người trong đội về phủ.</strong></div></article>',
+  return body('<div class="hero">'+heroes+'</div><article class="paper letter"><div class="eyebrow">TUẦN 14　◆　CHỢ GÒ</div><h1>Đại Hội<br>Chiêu Hiền</h1><h3>8 phủ · 5 đấu 5 · Cấp '+range+'</h3><hr><p>Mỗi phủ chọn 5 trong 48 nhân tài. Thứ tự đảo chiều sau mỗi lượt.</p><p>Thắng 2 ván để đi tiếp. Thua một trận là dừng.</p><div class="prize"><img src="gs-chest-open.webp" alt=""><strong>Vô địch được đón một người trong đội về phủ.</strong></div></article>',
    '<b>Ngân khố　'+coin(game.silver)+'</b>',btn('Phần thưởng',rules,'jade')+main(game.silver<R.fee?'Thiếu '+(R.fee-game.silver)+' bạc':'Ghi danh · '+R.fee+' bạc',join,game.silver<R.fee),'gate')
  }
  function talents(f){return [f.talent,f.talent2].map(k=>Q.D.talents[k]?.name).filter(Boolean).join(' · ')}

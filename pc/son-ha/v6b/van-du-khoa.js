@@ -3,9 +3,9 @@
 window.GSKheShow=(()=>{
  // Chỉ số chiêu đọc thẳng từ thẻ Tuyệt Học trong game60 (khe_th_*), không chép tay để khỏi lệch khi cân lại.
  const skills=[
-  {slot:'PASSIVE',kind:'Nội tại',icon:'skill-bui-khe-passive.png'},
-  {slot:'ACTIVE',kind:'Chủ động',icon:'skill-bui-khe-active.png'},
-  {slot:'ULTIMATE',kind:'Tuyệt chiêu',icon:'skill-bui-khe-ultimate.png'}
+  {slot:'PASSIVE',kind:'Nội tại',icon:'skill-bui-khe-passive.webp'},
+  {slot:'ACTIVE',kind:'Chủ động',icon:'skill-bui-khe-active.webp'},
+  {slot:'ULTIMATE',kind:'Tuyệt chiêu',icon:'skill-bui-khe-ultimate.webp'}
  ]
  const branches=slot=>{
   const f={...Q.clone(game.roster[0]),key:'songkiem',heroId:'bui-khe',talent:'voikhonglui',upgrades:{}}

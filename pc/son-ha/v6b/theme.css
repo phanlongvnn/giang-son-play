@@ -58,7 +58,7 @@ kbd{font:600 var(--c1) var(--sans);padding:.04em .38em;border:1px solid currentC
 .crests .seal{height:5.4em;width:5.4em}
 .split{height:100%;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:1.3vw;grid-template-rows:minmax(0,1fr)}
 .smallgap{gap:.41em}.line{gap:.68em}
-main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(115deg,color-mix(in srgb,var(--nen) 94%,transparent),color-mix(in srgb,var(--nen-2) 89%,transparent)),url(../concept-v5/table.png) center/cover}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(115deg,color-mix(in srgb,var(--nen) 94%,transparent),color-mix(in srgb,var(--nen-2) 89%,transparent)),url(../concept-v5/table.webp) center/cover}
 .top,footer,nav{background:linear-gradient(115deg,var(--nen-2),var(--nen-2) 48%,var(--nen));padding:.56em 1.7vw;border-bottom:1px solid color-mix(in srgb,var(--dong) 50%,transparent)}
 .top{min-height:8.3vh;position:relative}
 .brand{gap:.55em;font-size:var(--c4);color:var(--gold);letter-spacing:-.02em}
@@ -88,7 +88,7 @@ option{background:var(--giay-2);color:var(--ink)}
 button.jade small{color:var(--nga)}
 .land{gap:1.4vh;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .scenery{display:grid;place-items:center;container-type:size;background:radial-gradient(ellipse,color-mix(in srgb,var(--muc-2) 53%,transparent),transparent 73%)}
-.village{width:min(100cqw,177.7778cqh);aspect-ratio:16/9;position:relative;background:url(../concept-v5/village.png) center/contain no-repeat;box-shadow:0 0 0 1px var(--dong),0 0 0 4px var(--nen),0 4px 17px color-mix(in srgb,var(--nen) 40%,transparent)}
+.village{width:min(100cqw,177.7778cqh);aspect-ratio:16/9;position:relative;background:url(../concept-v5/village.webp) center/contain no-repeat;box-shadow:0 0 0 1px var(--dong),0 0 0 4px var(--nen),0 4px 17px color-mix(in srgb,var(--nen) 40%,transparent)}
 .plaque{position:absolute;translate:-50% -50%;color:var(--nga);background:linear-gradient(color-mix(in srgb,var(--muc-2) 96%,transparent),color-mix(in srgb,var(--muc) 95%,transparent));font-size:var(--c3);border-color:var(--vang);padding:.36em .83em;box-shadow:0 3px 4px color-mix(in srgb,var(--muc) 44%,transparent),inset 0 0 0 2px var(--muc),inset 0 0 0 3px var(--dong)}
 .plaque:after{content:"";position:absolute;top:100%;left:calc(50% - .34em);border:.38em solid transparent;border-top-color:var(--vang)}
 .actor{display:block;position:absolute;bottom:0;left:50%;translate:-50% 0;pointer-events:none;background-size:800% 400%;height:100%;filter:drop-shadow(0 .15em .1em color-mix(in srgb,var(--muc) 36%,transparent))}
@@ -133,7 +133,7 @@ dialog .body{padding:1.1em 0}
 .card{min-height:11em}.card strong{color:var(--son);font-size:var(--c6)}
 .ledger{gap:2em}.ledger .muted{margin-top:1em}
 .choices button{min-height:6.3em}
-.squad{background:linear-gradient(color-mix(in srgb,var(--nen) 35%,transparent),color-mix(in srgb,var(--nen) 66%,transparent)),url(../concept-v5/table.png) center/cover}
+.squad{background:linear-gradient(color-mix(in srgb,var(--nen) 35%,transparent),color-mix(in srgb,var(--nen) 66%,transparent)),url(../concept-v5/table.webp) center/cover}
 .squad article>.split>.stack:first-child{padding:.6em;background:color-mix(in srgb,var(--nen) 52%,transparent);border:1px solid var(--dong)}
 .bench{gap:.48em}.reserve{flex:1;min-width:0;text-align:left;padding:.42em .55em;gap:.55em;cursor:grab}
 .reserve .face{width:2.65em;height:2.65em}.reserve small{font-size:var(--c2)}
@@ -155,7 +155,7 @@ dialog .body{padding:1.1em 0}
 .statrow{padding:.32em .62em;min-height:0;flex:1;max-height:6em;display:grid;grid-template-columns:3.2em 1.25fr 1fr 4em}
 .statrow strong{text-align:right}.statrow .bar{background:var(--giay-3)}
 .reportCard{gap:.55em}.awards .rule{padding:.35em 0}
-.field{height:100%;gap:0;background:url(../../../pc/approved-home/assets/backgrounds/combat-courtyard.png) center/cover;box-shadow:0 0 0 2px var(--dong);position:relative}
+.field{height:100%;gap:0;background:url(../../../pc/approved-home/assets/backgrounds/combat-courtyard.webp) center/cover;box-shadow:0 0 0 2px var(--dong);position:relative}
 .scoretop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--nen-2) 97%,transparent),color-mix(in srgb,var(--nen-2) 91%,transparent),color-mix(in srgb,var(--son-dam) 96%,transparent));padding:.45em 3.6%;text-align:center;border-bottom:2px solid var(--dong)}
 .scoretop .line:last-child{justify-content:flex-end}
 .scoretop .line{font:700 var(--c4) var(--sans)}.scoretop h2{font-size:var(--c5);color:var(--nga)}
@@ -239,7 +239,7 @@ dialog .body{padding:1.1em 0}
  .ledger{gap:1.3em}.ledger>div+div:before{left:-.65em}
 }
 /* V6B · Sơn Hà */
-main{background:linear-gradient(110deg,color-mix(in srgb,var(--nen) 91%,transparent),color-mix(in srgb,var(--nen-2) 88%,transparent)),url(../concept-v5/table.png) center/cover}
+main{background:linear-gradient(110deg,color-mix(in srgb,var(--nen) 91%,transparent),color-mix(in srgb,var(--nen-2) 88%,transparent)),url(../concept-v5/table.webp) center/cover}
 .top,footer{background:linear-gradient(95deg,color-mix(in srgb,var(--nen) 85%,transparent),color-mix(in srgb,var(--nen-2) 85%,transparent),color-mix(in srgb,var(--nen) 94%,transparent))}
 nav{justify-content:center;gap:.5vw;background:color-mix(in srgb,var(--nen) 88%,transparent);border-bottom:1px solid var(--dong)}
 nav button{flex:0 1 auto;padding:.56em 2.1vw;border:0}
@@ -258,10 +258,10 @@ button.plaque{background:linear-gradient(90deg,transparent,color-mix(in srgb,var
 .enlist .rookie p{min-height:2.8em}
 .enlist .rookie h2{font-size:var(--c4)}
 .enlist .rookie:hover{background:color-mix(in srgb,var(--nga) 50%,transparent)}
-.squad .detail .preview{background:linear-gradient(color-mix(in srgb,var(--nga) 56%,transparent),color-mix(in srgb,var(--nga) 79%,transparent)),url(son-ha.png) center/100% 100%;overflow:hidden}
+.squad .detail .preview{background:linear-gradient(color-mix(in srgb,var(--nga) 56%,transparent),color-mix(in srgb,var(--nga) 79%,transparent)),url(son-ha.webp) center/100% 100%;overflow:hidden}
 .squad .detail .preview .actor{height:94%;max-height:none}
 .result .reportCard{justify-content:center;gap:clamp(.4em,1.5vh,1.35em)}
-.spot{display:flex;align-items:center;gap:1em;min-height:5.3em;background:linear-gradient(95deg,color-mix(in srgb,var(--nga) 49%,transparent),color-mix(in srgb,var(--nga) 96%,transparent) 58%),url(son-ha.png) center/cover;border-block:1px solid var(--rule)}
+.spot{display:flex;align-items:center;gap:1em;min-height:5.3em;background:linear-gradient(95deg,color-mix(in srgb,var(--nga) 49%,transparent),color-mix(in srgb,var(--nga) 96%,transparent) 58%),url(son-ha.webp) center/cover;border-block:1px solid var(--rule)}
 .spot .star{position:relative;width:29%;height:clamp(5em,13vh,9em)}
 .spot .star .actor{height:96%}.spot h2{font-size:var(--c4)}
 .outcome{text-align:center;font:700 var(--c4) var(--serif);color:var(--son)}

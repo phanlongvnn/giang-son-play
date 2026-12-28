@@ -7,7 +7,7 @@ function estateScene(i){
  const cap=office().facilities[facilityKeys[i]]
  return '<span aria-hidden="true" class="estateScene" style="background:url(co-so/'+facilityKeys[i]+'-'+Math.min(5,cap)+'.webp) center/100% 100%"></span>'
 }
-const ink=k=>'<img class="miniArt" src="gs-'+k.replaceAll('.','-')+'.png" alt="">'
+const ink=k=>'<img class="miniArt" src="gs-'+k.replaceAll('.','-')+'.webp" alt="">'
 const act=(label,fn,tip='')=>b(label,fn,'pale',tip)
 const tabs=(list,index,command)=>'<div class="line choicesNav">'+list.map((n,i)=>b(n,command+'('+i+')',i===index?'picked':'')).join('')+'</div>'
 const mod=(name,body)=>pop(name,body,closeButton(),'wide')
@@ -41,7 +41,7 @@ function metricAttr(n=0,title=''){
 function metrics(p,known=true){
  const d=p.sheet||dossiers[p.key]
  const people=p.source?statGroup(p.source):[],current=p.source&&!p.practiceStats?Q.resolved(p.source,people):null
- return '<div class="coreStats">'+[['heart','Máu',p.hp,'hp'],['attack','Công',p.atk,'attack'],['armor','Giáp',p.armor,'armor'],['speed','Tốc đánh',d.attackRate,'attackRate']].map(([k,title,v,key])=>'<div '+(s.season&&stock().includes(p)?marketStatAttr(p,key):current?liveAttr(p.source,key,people,known):known?metricAttr(d.baseDelta[key],title):'tabindex="0" data-tip="'+title+'"')+'><img class="miniArt" src="gs-'+k+'.png" alt="'+title+'"><strong>'+fmt(current?.[key]??v)+'</strong></div>').join('')+'</div>'
+ return '<div class="coreStats">'+[['heart','Máu',p.hp,'hp'],['attack','Công',p.atk,'attack'],['armor','Giáp',p.armor,'armor'],['speed','Tốc đánh',d.attackRate,'attackRate']].map(([k,title,v,key])=>'<div '+(s.season&&stock().includes(p)?marketStatAttr(p,key):current?liveAttr(p.source,key,people,known):known?metricAttr(d.baseDelta[key],title):'tabindex="0" data-tip="'+title+'"')+'><img class="miniArt" src="gs-'+k+'.webp" alt="'+title+'"><strong>'+fmt(current?.[key]??v)+'</strong></div>').join('')+'</div>'
 }
 function asFighter(p){
  const f=copy(p.source||samples[p.key])

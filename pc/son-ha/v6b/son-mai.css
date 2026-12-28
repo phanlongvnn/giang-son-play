@@ -2,13 +2,13 @@
 :root {
  --ink:var(--muc);--gold:var(--vang);--pine:var(--ngoc);--red:var(--son);--rule:color-mix(in srgb,var(--dong-dam) 30%,transparent);
  --lacquer:linear-gradient(110deg,var(--nen),var(--nen-2) 52%,var(--nen));
- --sheet:linear-gradient(117deg,color-mix(in srgb,var(--giay) 93%,transparent) 12%,color-mix(in srgb,var(--giay) 86%,transparent) 61%,color-mix(in srgb,var(--giay-2) 80%,transparent)),url(son-ha.png) center/cover;
+ --sheet:linear-gradient(117deg,color-mix(in srgb,var(--giay) 93%,transparent) 12%,color-mix(in srgb,var(--giay) 86%,transparent) 61%,color-mix(in srgb,var(--giay-2) 80%,transparent)),url(son-ha.webp) center/cover;
  --inlay:url(kham.svg) 42 / clamp(20px,1.85vw,42px);
  --gilt:linear-gradient(100deg,var(--dong-dam),var(--vang) 25%,var(--dong) 43%,var(--nga) 52%,var(--dong) 77%,var(--vang));
 }
 body {font-variant-numeric:tabular-nums}
 #game:not(.foundation){
- background:linear-gradient(115deg,color-mix(in srgb,var(--nen) 94%,transparent),color-mix(in srgb,var(--nen) 86%,transparent) 45%,color-mix(in srgb,var(--nen) 94%,transparent)),url(son-ha.png) center/cover
+ background:linear-gradient(115deg,color-mix(in srgb,var(--nen) 94%,transparent),color-mix(in srgb,var(--nen) 86%,transparent) 45%,color-mix(in srgb,var(--nen) 94%,transparent)),url(son-ha.webp) center/cover
 }
 #game .top,:root .qs-book header{
  background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 88%,transparent) 10%,transparent 32% 68%,color-mix(in srgb,var(--nen) 93%,transparent) 86%),url(son-thuy.svg) center/100% 100% no-repeat,var(--lacquer);
@@ -142,7 +142,7 @@ body {font-variant-numeric:tabular-nums}
 #game:is(.manor,.travel,.squad,.market,.facility,.scouts,.league)>article>.split{grid-template-columns:minmax(0,var(--left-panel)) minmax(0,1fr)}
 #game.manor .land{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.18vh;grid-template-columns:100%}
 #game.manor .scenery{container-type:size;min-height:0;position:relative;overflow:clip;
- background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 93%,transparent),color-mix(in srgb,var(--nen-2) 95%,transparent),color-mix(in srgb,var(--nen) 93%,transparent)),url(son-ha.png) center/cover;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 93%,transparent),color-mix(in srgb,var(--nen-2) 95%,transparent),color-mix(in srgb,var(--nen) 93%,transparent)),url(son-ha.webp) center/cover;
  box-shadow:0 0 0 1px var(--dong)}
 #game.manor .village{
  /* Phóng cùng lúc tranh và vùng bấm. Giữ viền, đồng hồ và quân sư trong phần nhìn thấy. */
@@ -184,7 +184,7 @@ body {font-variant-numeric:tabular-nums}
 }
 #game .matchup>.caption::after{scale:-1 1}
 #game .matchup .duel{
- background:linear-gradient(0deg,color-mix(in srgb,var(--nen) 95%,transparent),color-mix(in srgb,var(--nen-2) 40%,transparent) 66%,color-mix(in srgb,var(--nen) 81%,transparent)),url(giai-hoi.png) center 57%/cover;
+ background:linear-gradient(0deg,color-mix(in srgb,var(--nen) 95%,transparent),color-mix(in srgb,var(--nen-2) 40%,transparent) 66%,color-mix(in srgb,var(--nen) 81%,transparent)),url(giai-hoi.webp) center 57%/cover;
  color:var(--nga);padding:.93em .36em 1.06em;border-block:2px solid var(--dong);
  text-shadow:0 2px 3px var(--nen);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);position:relative;isolation:isolate
 }
@@ -234,7 +234,7 @@ body {font-variant-numeric:tabular-nums}
  --be:1.75em;--chan:2.4em;
  display:grid;flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));
  text-align:center;isolation:isolate;box-shadow:0 0 0 1px var(--dong);
- background:linear-gradient(color-mix(in srgb,var(--giay) 22%,transparent) 0 0),url(phu-yard.png) center bottom/100% 115%
+ background:linear-gradient(color-mix(in srgb,var(--giay) 22%,transparent) 0 0),url(phu-yard.webp) center bottom/100% 115%
 }
 #game.squad .board>b{font:600 var(--c2)/1.3 var(--sans);color:var(--nga);background:var(--nen-2);padding:.3em 0;margin-bottom:.7em}
 #game.squad .cell{
@@ -301,7 +301,7 @@ body {font-variant-numeric:tabular-nums}
 #game .marketList .recruit:not(.picked):hover{background:var(--nga);filter:none}
 #game .marketList .recruit .might{border-radius:1px}
 #game .marketList{scrollbar-color:var(--dong) var(--giay-2)}
-#game.market .preview,.enlist .rookie .rookieArt{background:linear-gradient(0deg,color-mix(in srgb,var(--giay-2) 38%,transparent),color-mix(in srgb,var(--giay) 86%,transparent)),url(son-ha.png) center/cover}
+#game.market .preview,.enlist .rookie .rookieArt{background:linear-gradient(0deg,color-mix(in srgb,var(--giay-2) 38%,transparent),color-mix(in srgb,var(--giay) 86%,transparent)),url(son-ha.webp) center/cover}
 /* Hàng nút ứng viên luôn một dòng, nút Ký giữ nguyên chỗ dù khóa bằng lý do dài. */
 #game.market .detail{gap:.48em}
 #game.market .detail>.pair:last-child button{flex:none;white-space:nowrap}
@@ -314,7 +314,7 @@ body {font-variant-numeric:tabular-nums}
 #game .scoutNav{gap:.45em}
 #game .scoutNav button{font-size:var(--c3);padding:.52em .1em}
 :root .qs-book .qs-list button[aria-pressed=true]{color:var(--muc);background:linear-gradient(100deg,var(--vang),var(--nga));border-color:var(--dong-dam)}
-#game.foundation{background:linear-gradient(105deg,color-mix(in srgb,var(--nen) 25%,transparent),color-mix(in srgb,var(--nen) 80%,transparent)),url(../concept-v5/village.png) center/cover}
+#game.foundation{background:linear-gradient(105deg,color-mix(in srgb,var(--nen) 25%,transparent),color-mix(in srgb,var(--nen) 80%,transparent)),url(../concept-v5/village.webp) center/cover}
 .foundation .foundArt{
  position:relative;background:linear-gradient(0deg,color-mix(in srgb,var(--nen) 98%,transparent) 4%,color-mix(in srgb,var(--nen-2) 86%,transparent) 48%,color-mix(in srgb,var(--nen) 52%,transparent));
  border:none;padding:1.25em 1em 1.6em;box-shadow:0 5px 14px color-mix(in srgb,var(--nen) 41%,transparent)
@@ -520,10 +520,10 @@ body {font-variant-numeric:tabular-nums}
 
 /* Chỉ số dùng chung. Tên nằm ở alt và chú thích khi trỏ hoặc dùng phím. */
 .coreStats>div{display:flex;align-items:center;justify-content:center;gap:.32em}
-:is(.coreStats,.tradeStats) img[src="gs-heart.png"]{filter:hue-rotate(189deg) saturate(1.65) brightness(1.4)}
-:is(.coreStats,.tradeStats) img[src="gs-attack.png"]{filter:hue-rotate(224deg) saturate(2) brightness(1.8)}
-:is(.coreStats,.tradeStats) img[src="gs-armor.png"]{filter:hue-rotate(45deg) brightness(1.5)}
-:is(.coreStats,.tradeStats) img[src="gs-speed.png"]{filter:brightness(1.45)}
+:is(.coreStats,.tradeStats) img[src="gs-heart.webp"]{filter:hue-rotate(189deg) saturate(1.65) brightness(1.4)}
+:is(.coreStats,.tradeStats) img[src="gs-attack.webp"]{filter:hue-rotate(224deg) saturate(2) brightness(1.8)}
+:is(.coreStats,.tradeStats) img[src="gs-armor.webp"]{filter:hue-rotate(45deg) brightness(1.5)}
+:is(.coreStats,.tradeStats) img[src="gs-speed.webp"]{filter:brightness(1.45)}
 
 /* Chợ: ảnh đứng theo binh chủng, không tham gia vòng hoạt ảnh của Đội hình. */
 #game.market .detail:has(.marketBio){position:relative;isolation:isolate;padding:1.22em;gap:0}

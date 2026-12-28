@@ -3,7 +3,7 @@
  /* Khung bị phóng theo cửa sổ (ty() trong nha-kho.js), nên chia lại để cỡ thật trên màn vẫn đúng sáu cỡ. */
  --ty:max(min(tan(atan2(100vw,1600px)),tan(atan2(100vh,900px))),min(1,tan(atan2(100vw,1470px)),tan(atan2(100vh,832px))));
  --k1:calc(var(--c1)/var(--ty));--k2:calc(var(--c2)/var(--ty));--k3:calc(var(--c3)/var(--ty));--k4:calc(var(--c4)/var(--ty));--k5:calc(var(--c5)/var(--ty));--k6:calc(var(--c6)/var(--ty));
- --bang:linear-gradient(117deg,color-mix(in srgb,var(--giay) 93%,transparent) 12%,color-mix(in srgb,var(--giay) 86%,transparent) 61%,color-mix(in srgb,var(--giay-2) 80%,transparent)),url(../son-ha.png) center/cover;
+ --bang:linear-gradient(117deg,color-mix(in srgb,var(--giay) 93%,transparent) 12%,color-mix(in srgb,var(--giay) 86%,transparent) 61%,color-mix(in srgb,var(--giay-2) 80%,transparent)),url(../son-ha.webp) center/cover;
  position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none!important;margin:0;padding:0;border:0;outline:0;box-shadow:none;overflow:hidden;display:block!important;
  color:var(--muc);font:600 var(--k1)/1.35 var(--sans);font-variant-numeric:tabular-nums;user-select:none}
 :is(#nha-kho,#cho-go)::backdrop{background:none}

@@ -125,8 +125,8 @@ async function warmManor(signal, report) {
   const template = document.createElement('template');
   template.innerHTML = await response.text();
   const paths = [
-    'yard/colors.webp', 'yard/normals.webp', 'phu-v3.png', '../concept-v5/table.png',
-    'yard/midday.webp', 'yard/moon.webp', 'yard/target.webp', 'son-ha.png', 'giai-hoi.png',
+    'yard/colors.webp', 'yard/normals.webp', 'phu-v3.webp', '../concept-v5/table.webp',
+    'yard/midday.webp', 'yard/moon.webp', 'yard/target.webp', 'son-ha.webp', 'giai-hoi.webp',
     '../../../pc/quan-su.css'
   ];
   for (const el of template.content.querySelectorAll('script[src], link[rel=stylesheet][href]')) {
@@ -231,7 +231,10 @@ function progress() {
   $('story-progress').max=total;
   $('story-progress').value=pos;
   $('time').textContent='0:'+String(Math.floor(pos)).padStart(2,'0')+' / 0:'+Math.floor(total);
-  if (!movie.seeking && mode==='story') watched = Math.max(watched,pos);
+  if (!movie.seeking && mode==='story') {
+    watched = Math.max(watched,pos);
+    if (!canSkip && pos >= 2.5) { canSkip = true; $('skip').hidden = $('skip').disabled = false; controls(); }
+  }
 }
 function play() {
   const token=session;
@@ -252,6 +255,17 @@ function startIntro(replay=false) {
   resumeVisible = resumeDialog = false;
   watched = 0;
   $('skip').hidden = $('skip').disabled = !canSkip;
+  if (!canSkip) {
+    const tToken = session;
+    clearTimeout(window.__earlySkipTimer);
+    window.__earlySkipTimer = setTimeout(() => {
+      if (mode === 'story' && session === tToken && !canSkip) {
+        canSkip = true;
+        $('skip').hidden = $('skip').disabled = false;
+        controls();
+      }
+    }, 2500);
+  }
   $('buffering').hidden = false;
   $('load-error').hidden = true;
   setMode('story');

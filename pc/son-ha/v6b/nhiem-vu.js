@@ -32,7 +32,7 @@ function questBox(){
  if(!tip&&!step)return ''
  const [text]=(tip?questTips[tip]:questJobs[step])(),chest=!tip&&step==='chest'
  const head=tip?'Lưu ý':chest?'Nhiệm vụ hoàn tất':'Nhiệm vụ '+(n+1)+'/'+questRules.steps.length
- return b((chest?'<img src="gs-chest-closed.png" alt="">':'')+'<span><small>'+head+'</small><b>'+text+'</b></span>'+(tip||chest?'':'<strong>+'+money(questRules.steps[n].silver)+'</strong>')+done,'questGo()','mainQuest'+(chest?' questChest':''))
+ return b((chest?'<img src="gs-chest-closed.webp" alt="">':'')+'<span><small>'+head+'</small><b>'+text+'</b></span>'+(tip||chest?'':'<strong>+'+money(questRules.steps[n].silver)+'</strong>')+done,'questGo()','mainQuest'+(chest?' questChest':''))
 }
 function questGo(){
  const tip=Q.questTip(game),step=Q.questPrompt(game)
@@ -51,7 +51,7 @@ function questChestOpen(){chestKind='quest';chestScreen()}
 function questCoin(){
  const from=root.querySelector('.questDone'),to=root.querySelector('.coins')
  if(!from||!to||chestCalm())return
- const a=from.getBoundingClientRect(),z=to.getBoundingClientRect(),coin=Object.assign(new Image(),{src:'gs-silver.png',className:'questCoin',alt:''})
+ const a=from.getBoundingClientRect(),z=to.getBoundingClientRect(),coin=Object.assign(new Image(),{src:'gs-silver.webp',className:'questCoin',alt:''})
  coin.style.left=a.left+a.width/2+'px';coin.style.top=a.top+a.height/2+'px'
  document.body.append(coin)
  coin.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate('+(z.left+z.width/2-a.left-a.width/2)+'px,'+(z.top+z.height/2-a.top-a.height/2)+'px) scale(.5)',opacity:.3}],{duration:800,delay:250,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}).onfinish=()=>coin.remove()

@@ -16,7 +16,7 @@ function paintFounding(){
  panel(tag('Danh xưng')+'<div class="line"><input id="clubName" aria-label="Tên phủ" maxlength="22" placeholder="Tên phủ">'+act('Tên ngẫu nhiên','randomClub()')+'</div>'+tag('Huy hiệu')+'<div class="foundMarks">'+BQCrest.APPROVED.map((c,i)=>b(BQCrest.svg(c.id,'seal'),'setFoundMark('+i+')',plan.crest===c.id?'picked':'',c.name,'aria-label="'+attr(c.name)+'" aria-pressed="'+(c.id===plan.crest)+'"')).join('')+'</div>'+tag('Bộ khởi đầu')+'<div class="foundSets">'+starters.map((v,i)=>{
   // Bộ còn khóa: hiện ổ khóa và tên; bấm hoặc đưa tiêu điểm vào mới hiện điều kiện. Không đổi lựa chọn, không đổi xem trước.
   const ok=open.includes(v.id)
-  return b((ok?'':'<img class="setLock" src="gs-lock.png" alt="Còn khóa">')+v.name,ok?'setParty('+i+')':'lockedParty('+i+')',(plan.i===i?'picked':'')+(ok?'':' locked'),ok?v.desc:CD.starters[v.id].lock,ok?'aria-pressed="'+(i===plan.i)+'"':'aria-disabled="true"')
+  return b((ok?'':'<img class="setLock" src="gs-lock.webp" alt="Còn khóa">')+v.name,ok?'setParty('+i+')':'lockedParty('+i+')',(plan.i===i?'picked':'')+(ok?'':' locked'),ok?v.desc:CD.starters[v.id].lock,ok?'aria-pressed="'+(i===plan.i)+'"':'aria-disabled="true"')
  }).join('')+'</div><p>'+attr(CD.starters[st.id].line)+'</p><p id="foundLock" role="status"></p><p id="foundError" role="alert"></p>','foundPanel')+'</article><footer><label><input id="trainingOn" type="checkbox" '+(plan.tutorial?'checked':'')+'> Hướng dẫn · 3 trận tập</label>'+primary('Lập phủ','submitFounding()')+'</footer>'
  const input=$('#clubName')
  input.value=plan.name
@@ -102,12 +102,12 @@ function chestScreen(){
  const quest=chestKind==='quest',season=chestKind==='season'&&seasonChests[game.tier],prize=season&&Q.chestFighter(game)
  const name=season?season[0]+' · Mùa '+s.season:quest?'Rương nhập môn':'Rương lập phủ',got=season?game.summary.chest:quest?game.quest.chest:game.onboarding.chestReceipt
  const gain=season?game.summary.award:got?got.silver:(quest?questRules:foundingRules).chest.silver,p=got&&(season?adapt(prize.f,0):me(indexOfF(got.fighterId)))
- const purse=silver()-(got||season?gain:0),art=side=>season&&season[1]?'gs-chest-'+season[1]+side+'.webp':'gs-chest-'+side+'.png'
+ const purse=silver()-(got||season?gain:0),art=side=>season&&season[1]?'gs-chest-'+season[1]+side+'.webp':'gs-chest-'+side+'.webp'
  chestLive=true;chestRun++
  root.className='foundation chestScene'
  root.innerHTML='<div class="top">'+tag(season?season[2]+' · Hạng '+(Q.standings(game).findIndex(c=>c.id==='player')+1):'Đại Việt · '+attr(game.name))+h(name)+'<span class="chestPurse">'+icon('silver')+'<b id="chestSilver" data-from="'+purse+'">'+fmt(purse)+'</b> bạc</span></div>'+
  '<article><div class="chestStage" data-phase="closed"><div class="chestLoot">'+
- '<section class="paper lootCard"><img class="lootCoin" src="gs-chest-silver.png" alt=""><b>+'+money(gain)+'</b></section>'+
+ '<section class="paper lootCard"><img class="lootCoin" src="gs-chest-silver.webp" alt=""><b>+'+money(gain)+'</b></section>'+
  '<section class="paper lootCard">'+(p?portrait(p,'lootFace')+'<div>'+h(p.name)+tag(p.type+' · Cấp '+p.level)+(quest||season?'<div class="lootGrowth">'+Object.values(p.source.growth).map(r=>SquadPotential.badge(r)).join('')+'</div>':'')+(season?'<div class="lootTalents">'+talentPair(p)+'</div>':'')+'</div>':'')+'</section></div>'+
  '<div class="chestSpot"><div class="chestRig" onclick="claimChest()"><div class="chestFx" aria-hidden="true"><i class="chestHalo"></i><i class="chestRays"></i><i class="chestBeam"></i><i class="chestFlare"></i><span class="chestSparks">'+'<i></i>'.repeat(14)+'</span></div>'+
  '<img class="chestShut" src="'+art('closed')+'" alt="'+name+'" draggable="false"><img class="chestBase" src="'+art('open')+'" alt="" draggable="false"><img class="chestLid" src="'+art('open')+'" alt="" draggable="false"></div>'+

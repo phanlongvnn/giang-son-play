@@ -7,7 +7,7 @@
   },
   "scenes": [
     {
-      "image": "assets/scene-1.png",
+      "image": "assets/scene-1.webp",
       "effect": 1,
       "start": 0,
       "end": 11.5,
@@ -15,7 +15,7 @@
       "name": "Trống làng gọi bạn"
     },
     {
-      "image": "assets/scene-2.png",
+      "image": "assets/scene-2.webp",
       "effect": 2,
       "start": 11.5,
       "end": 20.5,
@@ -23,7 +23,7 @@
       "name": "Chung sức luyện tài"
     },
     {
-      "image": "assets/scene-3.png",
+      "image": "assets/scene-3.webp",
       "effect": 3,
       "start": 20.5,
       "end": 29.5,
@@ -31,7 +31,7 @@
       "name": "Tranh tài Bát Quốc"
     },
     {
-      "image": "assets/poem-thuong-vo-bat-quoc.png",
+      "image": "assets/poem-thuong-vo-bat-quoc.webp",
       "effect": 7,
       "start": 29.5,
       "end": 40,
@@ -82,8 +82,8 @@
     }
   ],
   "audio": {
-    "music": "assets/audio/intro-flute-040-080.wav",
-    "drum": "assets/audio/trong-lang-roll.wav",
+    "music": "assets/audio/intro-flute-040-080.mp3",
+    "drum": "assets/audio/trong-lang-roll.mp3",
     "narration": false,
     "musicAuthorship": "VIETNAM | My Home — Version 2: Sáo — MyoMouse / Masew / Nguyen Loi",
     "musicStatus": "User-selected copyrighted track for local prototype; commercial game rights not verified",
@@ -93,7 +93,7 @@
     "sourceOut": 80,
     "processing": "40s excerpt; -16 LUFS normalization/-2dBTP target, 0.65s fade-in, 2.5s fade-out, music reduced beneath first drum roll",
     "menu": {
-      "file": "assets/audio/menu-flute-from-001.wav",
+      "file": "assets/audio/menu-flute-from-001.mp3",
       "sourceIn": 1,
       "sourceOut": 61,
       "loop": true,

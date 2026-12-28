@@ -10,7 +10,7 @@ const art=p=>portraitURL(p,128)
 const smallPortraits=new Set(['face','thumb','scoutFace','dcPortrait'])
 const portrait=(p,c='face')=>`<img class="${c}" alt="" draggable="false" src="${smallPortraits.has(c)?art(p):portraitURL(p,512)}">`
 const cssSprite=p=>`aspect-ratio:${(idle[p.key]||marketIdle[p.key])[0]}/200;background-image:url(../concept-v5/${p.key}.webp)`
-const actor=p=>p.extra?`<i class="actor combatIdle" aria-hidden="true" data-unit="${p.key}" style="aspect-ratio:1;background-image:url(../../../combat60/img/sprite/${p.key}_idle.png)"></i>`:`<i class="actor" aria-hidden="true" data-unit="${p.key}" style="${cssSprite(p)}"></i>`
+const actor=p=>p.extra?`<i class="actor combatIdle" aria-hidden="true" data-unit="${p.key}" style="aspect-ratio:1;background-image:url(../../../combat60/img/sprite/${p.key}_idle.webp)"></i>`:`<i class="actor" aria-hidden="true" data-unit="${p.key}" style="${cssSprite(p)}"></i>`
 const attr=t=>String(t).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
 const b=(label,action,c='',hint='',extra='')=>`<button type="button" class="${c}" ${action?`onclick="${attr(action)}"`:'disabled'} ${hint&&hint!==label?`data-tip="${attr(hint)}"`:''} ${extra}>${label}</button>`
 const primary=(label,action)=>b(label,action,'red')

@@ -49,7 +49,7 @@
 .arenaCard h2{font-size:var(--c4)}
 .arenaCard.current{border-color:var(--ngoc);box-shadow:inset 0 3px var(--tot)}
 .arenaCard>strong{text-align:center;color:var(--son)}
-.arenaVs{display:flex;align-items:center;justify-content:space-between;flex:1;position:relative;background:linear-gradient(color-mix(in srgb,var(--nga) 10%,transparent),color-mix(in srgb,var(--giay-3) 21%,transparent)),url(giai-hoi.png) center/cover;isolation:isolate}
+.arenaVs{display:flex;align-items:center;justify-content:space-between;flex:1;position:relative;background:linear-gradient(color-mix(in srgb,var(--nga) 10%,transparent),color-mix(in srgb,var(--giay-3) 21%,transparent)),url(giai-hoi.webp) center/cover;isolation:isolate}
 .arenaVs b{color:var(--nga);background:color-mix(in srgb,var(--nen-2) 93%,transparent);padding:.28em .5em;border:1px solid var(--vang);font:700 var(--c4) var(--sans);position:absolute;top:7%;left:50%;transform:translateX(-50%);white-space:nowrap}
 .arenaVs span{position:relative;width:50%;height:100%;display:block}
 .arenaVs span:last-child{transform:scaleX(-1)}
@@ -57,7 +57,7 @@
 .arenaVs.size3 .actor{height:50%;left:76%;bottom:9%;z-index:2}
 .arenaVs.size3 .actor:nth-child(2){left:46%;bottom:28%;z-index:1}
 .arenaVs.size3 .actor:nth-child(3){left:20%;bottom:6%}
-.league .matchup .duel{background:linear-gradient(color-mix(in srgb,var(--nga) 33%,transparent),color-mix(in srgb,var(--nga) 74%,transparent)),url(giai-hoi.png) center/cover;padding:.7em .2em;border-block:1px solid var(--dong)}
+.league .matchup .duel{background:linear-gradient(color-mix(in srgb,var(--nga) 33%,transparent),color-mix(in srgb,var(--nga) 74%,transparent)),url(giai-hoi.webp) center/cover;padding:.7em .2em;border-block:1px solid var(--dong)}
 .league .matchup .duel h3,.league .matchup .duel strong{text-shadow:0 0 6px var(--nga),0 0 3px var(--nga)}
 .facility .estateDetails .facilityArt{flex:0 0 36%;min-height:0}
 .facility .estateDetails>button:last-child{margin-top:auto}
@@ -68,7 +68,7 @@
  .tournament .cupPair{font-size:var(--c3)}
 }
 
-.reportCard .spot{background-image:linear-gradient(95deg,color-mix(in srgb,var(--nga) 27%,transparent),color-mix(in srgb,var(--nga) 96%,transparent) 58%),url(giai-hoi.png)}
+.reportCard .spot{background-image:linear-gradient(95deg,color-mix(in srgb,var(--nga) 27%,transparent),color-mix(in srgb,var(--nga) 96%,transparent) 58%),url(giai-hoi.webp)}
 #game .loiDai .treeStage.dangDau>b{background:var(--son);color:var(--nga)}
 #game .loiDai .cupPair.live{outline:2px solid var(--xau);outline-offset:1px}
 #game .loiDai .bracketTeam.loai{opacity:.55}

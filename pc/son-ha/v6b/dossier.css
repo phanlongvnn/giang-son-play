@@ -8,7 +8,7 @@
 .people small{margin-top:.2em;font-size:var(--c2)}
 .bookTabs button{flex:auto;padding:.5em}
 .profile-sheet{display:grid;grid-template-columns:26% 1fr;min-height:0;flex:1;gap:1em}
-.profile-portrait{position:relative;width:min(100%,32vh);margin-inline:auto;align-self:start;background:linear-gradient(color-mix(in srgb,var(--nga) 47%,transparent),color-mix(in srgb,var(--nga) 67%,transparent)),url(son-ha.png) center/cover}
+.profile-portrait{position:relative;width:min(100%,32vh);margin-inline:auto;align-self:start;background:linear-gradient(color-mix(in srgb,var(--nga) 47%,transparent),color-mix(in srgb,var(--nga) 67%,transparent)),url(son-ha.webp) center/cover}
 .profile-portrait img{width:100%;display:block;height:auto;aspect-ratio:1;object-fit:contain;object-position:center bottom}
 .profile-status{display:block;text-align:center;padding:.46em;background:var(--ngoc);color:var(--nga)}
 .is-injured{background:var(--son)}

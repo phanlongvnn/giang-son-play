@@ -125,7 +125,7 @@
 #popup.upgradeDeck :is(.dcFrame,.dcBack)::before{
  content:"";inset:var(--dcRim);z-index:-2;
  background:linear-gradient(177deg,var(--giay) 58%,color-mix(in srgb,var(--giay) 95%,transparent) 68%,color-mix(in srgb,var(--giay) 93%,transparent) 89%,color-mix(in srgb,var(--giay-2) 72%,transparent)),
- url(son-ha.png) left bottom/auto 58% no-repeat,var(--giay)
+ url(son-ha.webp) left bottom/auto 58% no-repeat,var(--giay)
 }
 #popup.upgradeDeck .dcSlot:nth-child(2) .dcFrame::before{background-position:center bottom}
 #popup.upgradeDeck .dcSlot:nth-child(3) .dcFrame::before{background-position:right bottom}
