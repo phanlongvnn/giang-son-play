@@ -31,9 +31,9 @@ function progress(onManor=false){
  if(Q.sideOpen(game))return arenaHurt().length?primary('Thay người','sideMenu()'):primary(game.side.cup.winners.length?'Đánh trận '+(game.side.cup.winners.length+1):'Vào đài','startRound()')
  if(game.chieuHien&&game.chieuHien.stage!=='done')return primary('Tiếp tục đại hội','GSChieuHien.open()')
  if(z?.settled||game.side?.receipt||stage()==='rest')return (!onManor&&pending()?green(stamp('manual')+' Thẻ · '+cardQueue().length,'cards()'):'')+primary(s.week===20?'Tổng kết mùa':'Sang tuần','ledger(true)')
- if(s.rookie)return primary('Tuyển tân binh','rookies()')
+ if(s.rookie)return (onManor?teamNeed(lineup().length):'')+primary('Tuyển tân binh','rookies()')
  if(!z&&sideWeek())return act('Bỏ qua','skipSide()')+primary('Chọn '+Q.sideInfo(game).size+' người','sideMenu()')
- if(!ready()&&!z?.pending)return (Q.canForfeit(game)?act('Nhận thua','yieldDialog()'):'')+primary(nextAction(),'work()')
+ if(!ready()&&!z?.pending)return (onManor?teamNeed(lineup().length):'')+(Q.canForfeit(game)?act('Nhận thua','yieldDialog()'):'')+primary(nextAction(),'work()')
  return b(stamp('flag')+' Nhanh · Ván '+(s.rounds.length+1),'startRound(true)','quick')+primary(z?.pending?'Tiếp tục':z?'Ván kế tiếp':'Xuất trận','startRound()')
 }
 function yieldDialog(){ask('Nhận thua?',note('Ghi kết quả 0 – 2 cho tuần này.'),'Nhận thua',"dispatch({type:'forfeit',confirmed:true},'home')")}

@@ -73,7 +73,7 @@ function advisorTopics(){
  const card=game.roster.map(f=>Q.nextCard(f)).filter(Boolean).sort((a,b)=>a.xp-b.xp)[0]
  return [
   ['Đích đến của mùa','Top 2 giải vòng tròn được thăng hạng. Khung Nhiệm vụ mùa ở Phủ có ba mốc, mỗi mốc hoàn thành tự trả bạc.'],
-  ['Tuyển đủ năm người','Ở Chợ, so phí ký và lương tuần, chọn vai đội còn thiếu. Phải còn đủ bạc sau khi ký và có chỗ trống.'],
+  ['Tuyển đủ năm người','Bạn có thể bấm Áp dụng để lưu đội hình khi còn thiếu người. Cần đủ 5 đấu sĩ trên sân mới hiện nút Xuất trận. Tuyển tân binh ở Chợ hoặc xếp người dự bị vào ô trống.'],
   ['Đọc chỉ số gốc','Ở Chợ, bấm So sánh để đặt ứng viên cạnh người trong phủ. Tiềm năng quyết định tăng trưởng về sau.'],
   ['Xếp đội','Đặt người chịu đòn phía trước, để chủ lực sau lưng. Chọn người rồi chọn ô hoặc kéo thả. Nhấn Áp dụng để lưu.'],
   ['Gỡ hòa khi thua ván đầu','Giải vòng tròn đánh hai ván. Thắng ván hai lấy lại 1 điểm. Lúc nghỉ, đổi chiến thuật đội rồi Áp dụng. Cúp cần thắng hai ván.'],

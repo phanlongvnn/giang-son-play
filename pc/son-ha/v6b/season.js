@@ -310,14 +310,18 @@ function autoDraft(){
  }catch(e){toast(e.message)}
 }
 function applyTeam(to='home'){
- if(!draft||count()!==target())return toast('Xếp đủ người trước khi áp dụng.')
+ if(!canApplyTeam())return toast('Chưa thể áp dụng đội hình này.')
  const ids=present(draft.team).map(fid)
- const cmds=[{type:'lineup',ids}]
+ const cmds=[{type:'lineup',ids,allowPartial:true}]
  draft.team.forEach((id,i)=>{if(id!=null)cmds.push({type:'place',fid:fid(id),row:2-i%3,col:Math.floor(i/3)})})
  cmds.push({type:'team-plan',plan:Q.TACTIC_PLANS[draft.tactic]})
  for(const [id,value] of Object.entries(draft.personal||{}))cmds.push({type:'personal-tactic',fid:fid(+id),value})
  if(game.quest)cmds.push({type:'quest-check',before:Q.questLine(game)})
- if(dispatch(cmds,to,'Đã chốt đội hình',true)&&orderStep===3)finishOrderLesson()
+ const message=ids.length<target()?'Đã lưu đội hình '+ids.length+'/'+target()+' · Cần đủ người để xuất trận':'Đã chốt đội hình'
+ const recruitNext=to==='market'&&s.rookie
+ if(!dispatch(cmds,recruitNext?'squad':to,message,true))return
+ if(orderStep===3)finishOrderLesson()
+ if(recruitNext)rookies()
 }
 function strategy(open=true,teach=false){
  if(open){beginOrderLesson(teach);planDraft=copy(draft||changes())}

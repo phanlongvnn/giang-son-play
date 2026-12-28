@@ -60,8 +60,8 @@ function commitFounding(){
  clearFilters();view='home';pick=0;project();clearEdit();render()
 }
 const guideSteps={
- roster5:['Chào mừng về phủ','Tuyển một trong ba tân binh giảm nửa giá để đủ năm người ra sân.','Mở Chợ','rookies()'],
- firstMatch:['Trước trận đầu','Mở Đội hình để nhìn đủ năm người rồi xuất trận.','Xem đội hình',"dismiss();go('squad')"],
+ roster5:['Chào mừng về phủ','Bạn có 4/5 đấu sĩ. Trong Đội hình, chọn đấu sĩ rồi chạm ô trống và bấm Áp dụng để lưu vị trí. Tuyển thêm 1 tân binh giảm 50% để đủ 5 người. Khi đó nút Xuất trận sẽ hiện.','Mở Chợ','rookies()'],
+ firstMatch:['Trước trận đầu','Đã đủ 5 người. Mở Đội hình, bấm Áp dụng nếu đổi vị trí rồi chọn Xuất trận.','Xem đội hình',"dismiss();go('squad')"],
  levelUp:['Lên cấp','Sau trận, đấu sĩ nhận XP. Mở hồ sơ trong Đội hình để xem cấp và chọn thẻ khi đủ điều kiện.','Mở Đội hình',"advanceGuide('tabs','squad')"],
  tabs:['Mở thêm mục','Xem lịch và bảng xếp hạng ở Giải đấu. Nâng công trình trong Cơ sở để phát triển phủ.','Hoàn tất hướng dẫn',"advanceGuide('done','home')"]
 }

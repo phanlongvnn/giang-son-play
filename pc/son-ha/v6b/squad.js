@@ -1,6 +1,14 @@
 'use strict'
 const dirty=()=>draft&&JSON.stringify(draft)!==JSON.stringify(changes())
 const count=()=>present(draft.team).length
+function teamNeed(n){
+ return '<span class="teamNeed" role="status">'+n+'/'+target()+' · Cần đủ '+target()+' người để xuất trận</span>'
+}
+function canApplyTeam(){
+ if(!draft||!count()||count()>target())return false
+ if(s.season?office().series?.pending:count()!==target())return false
+ return present(draft.team).every(id=>{const p=me(id);return p&&!p.inj&&!p.source?.travelId})
+}
 function validMove(id,i){
  const p=me(id)
  if(!p||p.source?.travelId||p.inj||i<0||i>8||draft.team[i]===id)return false
@@ -89,15 +97,15 @@ function squad(){
  const right=panel(`<div class="pair">${tag(p.inj?'Dưỡng thương':draft.team.includes(p.id)?'Đang ra sân':'Dự bị')}${b('Hồ sơ đấu sĩ',`showUnit(${p.id})`)}</div><div class="line squadIdentity">${portrait(p)}<div class="xpName">${h(attr(p.name)+(s.season?distinction(p.source):''))}${s.season?teamXP(p):''}</div></div><div class="pair"><b>${p.type} · Cấp ${p.level}</b>${s.season?conditionHint(p):b('Phong độ · '+fitness(p)+'%','formInfo('+p.id+')','fitness')}</div>`+skillStrip(p,true)+(s.season?'<div class="squadTraits">'+row('Thể trạng',traitText('physique',Q.traitTier(p.source,'physique')))+row('Tâm lý',traitText('mental',Q.traitTier(p.source,'mental')))+'<div class="talentNote">Thiên phú '+talentPair(p)+'</div></div>':'')+`<div>${metrics(p)+row('Hành vi',draft.orders[p.id]||'Theo đội')+(dirty()?row('Lực đội trước → sau',power(s.team)+' → '+power(draft.team)):row(p.role,(draft.team.includes(p.id)?'Lực trên sân · ':'Lực dự bị · ')+live(p)))}</div>`+(p.inj?note(`Chưa thể ra sân · Nghỉ ${p.inj} tuần`):b(moving!=null?'Hủy chuyển':draft.team.includes(p.id)?'Chuyển ô':'Đặt quân',`pin(${p.id},${moving==null})`)),'detail')
  // Một nút đỏ duy nhất theo việc cần làm; các nút khác giữ chỗ, chỉ đổi màu để chân màn không nhảy.
  const quick=s.season&&!office().series?.pending&&count()<target()&&healthy().length>=target(),need=s.phase==='prep'&&shortage()
- const lead=dirty()&&count()===target()?'apply':need?'next':!dirty()&&ready()?'go':quick?'quick':''
- const status=moving!=null?'Chọn ô đích · Esc hủy':dirty()?'Bản nháp chưa áp dụng':''
- layout(split(left,right),b('Về Phủ',`go('home')`)+(s.season?toolIcon('squad','Tổng quan đội','rosterBook()'):b('Aura','auraInfo()'))+(quick&&lead!=='quick'?b('Xếp nhanh','autoDraft()'):'')+(s.season?toolIcon('manual','Di sản trong phủ','legacyList()'):b('Di sản','dossier('+p.id+',3)'))+`<span>${status}</span>`,(need?(lead==='next'?primary:b)(nextAction(),`go('market')`):'')+b('Hủy nháp',dirty()?'clearEdit();squad()':'')+(lead==='apply'?primary:b)('Áp dụng',dirty()&&count()===target()?'applyTeam()':'')+(lead==='go'?progress():'')+(lead==='quick'?primary('Xếp nhanh','autoDraft()'):''),'squad')
+ const lead=dirty()&&canApplyTeam()?'apply':need?'next':!dirty()&&ready()?'go':quick?'quick':''
+ const status=moving!=null?'Chọn ô đích · Esc hủy':s.season&&count()<target()?teamNeed(count()):dirty()?'Bản nháp chưa áp dụng':''
+ layout(split(left,right),b('Về Phủ',`go('home')`)+(s.season?toolIcon('squad','Tổng quan đội','rosterBook()'):b('Aura','auraInfo()'))+(quick&&lead!=='quick'?b('Xếp nhanh','autoDraft()'):'')+(s.season?toolIcon('manual','Di sản trong phủ','legacyList()'):b('Di sản','dossier('+p.id+',3)'))+`${moving==null&&s.season&&count()<target()?status:'<span>'+status+'</span>'}`,(need?(lead==='next'?primary:b)(nextAction(),`go('market')`):'')+b('Hủy nháp',dirty()?'clearEdit();squad()':'')+(lead==='apply'?primary:b)('Áp dụng',lead==='apply'?'applyTeam()':'')+(lead==='go'?progress():'')+(lead==='quick'?primary('Xếp nhanh','autoDraft()'):''),'squad')
  if(s.season)doanGan(root.querySelector('.board'))
  if(moving!=null)markCells(moving)
 }
 function leave(to){
  // Bỏ nháp: vẽ lại đội đã chốt trước khi đi; go() có đường dừng sớm (Chợ chưa mở, có tân binh) không vẽ lại, để lại màn Xếp đội với draft=null.
- pop('Đội hình chưa áp dụng',note('Áp dụng để giữ vị trí và chiến thuật. Bỏ nháp sẽ khôi phục đội đã chốt.'),b('Ở lại','dismiss()')+b('Bỏ nháp',`clearEdit();render();go('${to}')`)+green('Áp dụng',count()===target()?`applyTeam('${to}')`:''))
+ pop('Đội hình chưa áp dụng',note(count()<target()?'Áp dụng để lưu vị trí và chiến thuật. Cần đủ '+target()+' người mới có thể xuất trận.':'Áp dụng để giữ vị trí và chiến thuật. Bỏ nháp sẽ khôi phục đội đã chốt.'),b('Ở lại','dismiss()')+b('Bỏ nháp',`clearEdit();render();go('${to}')`)+green('Áp dụng',canApplyTeam()?`applyTeam('${to}')`:''))
 }
 function applyTeam(to='home'){
  if(!draft||count()!==target()||present(draft.team).some(id=>me(id).inj))return
@@ -137,7 +145,7 @@ function rookies(){
    '<p>'+(s.season?p.role:summaries[p.id])+'</p>'+
    '<div class="pair"><s>'+money(p.fee)+'</s><strong>'+money(cost(p))+'</strong></div>'+
    green('Tuyển ngay','recruit('+p.id+')'),'rookie')).join('')
- pop('Chọn người thứ năm','<div class="pair">'+tag('Giảm 50%')+'<b>Ngân khố: '+money(silver())+'</b></div>'+(s.season&&coachMode()!=='off'?note('Chọn một trong ba tân binh để đủ năm người.'):'')+'<div class="three">'+list+'</div>',b('So chỉ số','compareRookies()')+b('Để sau','dismiss()'),'wide enlist')
+ pop('Chọn người thứ năm','<div class="pair">'+tag('Giảm 50%')+'<b>Ngân khố: '+money(silver())+'</b></div>'+(s.season&&coachMode()!=='off'?note('Cần đủ 5 người để xuất trận. Tuyển 1 tân binh để lấp ô trống.'):'')+'<div class="three">'+list+'</div>',b('So chỉ số','compareRookies()')+b('Để sau','dismiss()'),'wide enlist')
 }
 function compareRookies(){
  const grid=stock().map(p=>panel(tag(p.type)+h(p.name)+row('Máu',fmt(p.hp))+row('Công',p.atk)+row('Giáp',p.armor)+row('Lực đội',power(s.team)+' → '+(power(s.team)+p.power))+row('Còn sau khi ký',money(silver()-cost(p)))+green('Tuyển · '+money(cost(p)),'recruit('+p.id+')'),'rookie')).join('')
