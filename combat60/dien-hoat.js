@@ -1,6 +1,7 @@
 /* Per-frame bone weights for the existing AutoSprite attack. Atlas local units.
    Feet, knees and pelvis have zero rotation. Shoulder keyframes drive the hands;
-   the head has a separate neck joint. Angles are in screen coordinates. */
+   the head has a separate neck joint. Angles are in screen coordinates.
+   Phase 3: Uses PixiJS native Mesh + bounded LRU RenderTexture pool (0 extra WebGL2 contexts, 0 eager bake). */
 window.GD=(()=>{
 const frames=[5,6,7,8,9,10,11,12,14,17,19,20,21,22,23,24,25];
 const shoulderX=[132,122,121,122,122,134,143,152,149,150,148,141,133,123,120,125,132];
@@ -16,84 +17,56 @@ function position(x,y,j,angle){
  const lift=Math.sin(a)*15*arms;
  return [cx+cs*dx-sn*dy,cy+sn*dx+cs*dy+lift]
 }
-// Each output is a posed mesh, drawn with a fixed camera and transparent surround.
+const CLEAR=[0,0,0,0];
 function rig(sheet,atlas,custom){
- const cv=document.createElement('canvas');cv.width=544;cv.height=480;
- const gl=cv.getContext('webgl2',{alpha:true,preserveDrawingBuffer:true,antialias:false});
- if(!gl)throw Error('Cần WebGL 2 để xem diễn hoạt');
- const pg=gl.createProgram();
- function shader(type,src){
- const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+src);gl.compileShader(sh);
- if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
- gl.attachShader(pg,sh)
- }
- shader(gl.VERTEX_SHADER,'layout(location=0) in vec4 data;out vec2 uv;void main(){gl_Position=vec4(data.x/272.-1.,1.-data.y/240.,0.,1.);uv=data.zw;}');
- shader(gl.FRAGMENT_SHADER,'precision highp float;in vec2 uv;uniform sampler2D src;out vec4 color;void main(){color=texture(src,uv);if(color.a<0.003)discard;}');
- gl.linkProgram(pg);gl.useProgram(pg);
- gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
- gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
- for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
- const nx=83,ny=64,idx=[],vertices=new Float32Array((nx+1)*(ny+1)*4);
- for(let y=ny-1;y>=0;y--)for(let x=0;x<nx;x++){const a=y*(nx+1)+x,b=a+nx+1;idx.push(a,a+1,b,b,a+1,b+1)}
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
- const cache=new Map();
+ const src=sheet&&sheet.isTextureSource?sheet:(sheet&&sheet.source?sheet.source:PIXI.Texture.from(sheet).source);
+ const sw=src.pixelWidth||src.width,sh=src.pixelHeight||src.height;
+ const nx=24,ny=18,count=(nx+1)*(ny+1);
+ const positions=new Float32Array(count*2),uvs=new Float32Array(count*2),idx=[];
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const a=y*(nx+1)+x,b=a+nx+1;idx.push(a,a+1,b,b,a+1,b+1)}
+ const geom=new PIXI.MeshGeometry({positions,uvs,indices:new Uint32Array(idx)});
+ const mesh=new PIXI.Mesh({geometry:geom,texture:new PIXI.Texture({source:src})});
+ const MAX_CACHE=16,cache=new Map();
  return function pose(j,angle){
-   const key=j+':'+angle;if(cache.has(key))return cache.get(key);
-   const f=atlas.frames[custom?j:frames[j]];let q=0;
-   for(let i=0;i<=ny;i++)for(let k=0;k<=nx;k++){
-     const x=k*f.w/nx,y=i*f.h/ny,[px,py]=(custom||position)(x,y,j,angle);
-     vertices[q++]=px+20;vertices[q++]=py+60;vertices[q++]=(f.x+x)/sheet.width;vertices[q++]=(f.y+y)/sheet.height;
-   }
-   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);gl.clear(gl.COLOR_BUFFER_BIT);
-   gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
-   const out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;out.getContext('2d').drawImage(cv,0,0);
-   cache.set(key,out);return out;
+  const key=j+':'+angle;
+  if(cache.has(key)){const hit=cache.get(key);cache.delete(key);cache.set(key,hit);return hit}
+  if(!app?.renderer)return null;
+  const f=atlas.frames[custom?j:frames[j]];if(!f)return null;
+  let p=0,q=0;
+  for(let i=0;i<=ny;i++)for(let k=0;k<=nx;k++){
+   const x=k*f.w/nx,y=i*f.h/ny,[px,py]=(custom||position)(x,y,j,angle);
+   positions[p++]=px+20;positions[p++]=py+60;
+   uvs[q++]=(f.x+x)/sw;uvs[q++]=(f.y+y)/sh;
+  }
+  geom.getBuffer('aPosition').update();
+  geom.getBuffer('aUV').update();
+  let rt;
+  if(cache.size>=MAX_CACHE){const oldest=cache.keys().next().value;rt=cache.get(oldest);cache.delete(oldest)}
+  else rt=PIXI.RenderTexture.create({width:544,height:480,resolution:1});
+  app.renderer.render({container:mesh,target:rt,clear:true,clearColor:CLEAR});
+  cache.set(key,rt);return rt;
  };
 }
 return {frames,position,rig}
 })();
 
-
-/* Directional normal attacks, in the H sandbox only. Aim is sampled before
-   contact and held through recovery. No game coordinates, clocks or damage change. */
+/* Directional normal attacks, lazy on-demand via PixiJS Mesh + LRU RenderTexture. */
 (()=>{
 const angles=[-24,-17,-10,11,17,23,29];
-const frames=new Map(),motions=new WeakMap(),report=window.GDtest={ready:false,enabled:true,events:[],count:0};
-function prepare(){
- const A=SPR.giaodai.attack;
- const sheet=A.tex[0].source.resource;
-  const atlas={frames:[]};
+const motions=new WeakMap(),report=window.GDtest={ready:true,enabled:true,events:[],count:0};
+let pose=null,poseSrc=null;
+function getPose(A){
+ const src=A.tex[0]?.source;
+ if(!src)return null;
+ if(pose&&poseSrc===src)return pose;
+ const atlas={frames:[]};
  A.tex.forEach((t,j)=>{
-   const {x,y,width:w,height:h}=t.frame;
-   if(!Number.isFinite(x+y+w+h)||w!==494||h!==384)throw Error('Khung Giáo Dài không khớp');
-   atlas.frames[GD.frames[j]]={x,y,w,h};
+  const {x,y,width:w,height:h}=t.frame;
+  if(!Number.isFinite(x+y+w+h)||w!==494||h!==384)throw Error('Khung Giáo Dài không khớp');
+  atlas.frames[GD.frames[j]]={x,y,w,h};
  });
- const check=document.createElement('canvas');check.width=check.height=64;
- const ctx=check.getContext('2d',{willReadFrequently:true});
- report.checked=0;report.rejected=[];
- const pose=GD.rig(sheet,atlas);
- for(const angle of angles){
-      const textures=A.tex.map((tex,j)=>{
-     const c=pose(j,angle);
-     ctx.clearRect(0,0,64,64);ctx.drawImage(c,0,0,64,64);
-     const data=ctx.getImageData(0,0,64,64).data;
-     let visible=0;
-     for(let i=3;i<data.length;i+=4)if(data[i]>80)visible++;
-     report.checked++;
-     if(visible<90){report.rejected.push({angle,j,visible});return null}
-     return PIXI.Texture.from(c);
-   });
-   if(textures.some(t=>!t)){for(const t of textures)t?.destroy(true);continue}
-   frames.set(angle,textures);
- }
- report.ready=true;
+ poseSrc=src;pose=GD.rig(src,atlas);return pose;
 }
-const timer=setInterval(()=>{
- if(!SPR.giaodai?.attack?.tex?.length)return;
- clearInterval(timer);try{prepare()}catch(e){report.error=e.message;report.ready=true;report.enabled=false;console.warn(e)}
-},30);
 const base=sprFrame;
 sprFrame=function(u,dt){
  base(u,dt);
@@ -103,30 +76,30 @@ sprFrame=function(u,dt){
  if(j<0)return;
  const t=u.tgt;
  let m=motions.get(u);
- if(!m||m.target!==t||j<m.j){
-   m={target:t,j,angle:0,recorded:false};motions.set(u,m)
- }
+ if(!m||m.target!==t||j<m.j){m={target:t,j,angle:0,recorded:false};motions.set(u,m)}
  m.j=j;
  if(!m.recorded){
-   const dy=t.y-t.jump-u.y+u.jump,dx=Math.abs(t.x-u.x);
-   const delta=dy/(scaleAt(u.y)*u.sk*.86);
-   const degrees=Math.atan2(delta,Math.max(155,Math.min(292,dx/(scaleAt(u.y)*u.sk*.86)-46)))*180/Math.PI;
-   m.angle=!frames.size||Math.abs(dy)<32?0:angles.reduce((a,b)=>Math.abs(b-degrees)<Math.abs(a-degrees)?b:a);
-   if(u.st==='strike'){
-     m.recorded=true;
-     report.events.push({at:G.t,dy,dx,direction:u.face,angle:m.angle,target:t.key,frame:j});
-   }
+  const dy=t.y-t.jump-u.y+u.jump,dx=Math.abs(t.x-u.x);
+  const delta=dy/(scaleAt(u.y)*u.sk*.86);
+  const degrees=Math.atan2(delta,Math.max(155,Math.min(292,dx/(scaleAt(u.y)*u.sk*.86)-46)))*180/Math.PI;
+  m.angle=Math.abs(dy)<32?0:angles.reduce((a,b)=>Math.abs(b-degrees)<Math.abs(a-degrees)?b:a);
+  if(u.st==='strike'){
+   m.recorded=true;
+   report.events.push({at:G.t,dy,dx,direction:u.face,angle:m.angle,target:t.key,frame:j});
+  }
  }
- if(!report.enabled||!m.angle||!frames.has(m.angle))return;
- const textures=frames.get(m.angle);
+ if(!report.enabled||!m.angle)return;
+ let fn;
+ try{fn=getPose(A)}catch(e){report.error=e.message;report.enabled=false;return}
+ if(!fn)return;
  for(const q of [u.spr,u.sfl,u.sp2]){
-   const i=A.tex.indexOf(q.texture);if(i<0)continue;
-   const px=q.anchor.x*494,py=q.anchor.y*384;
-   q.texture=textures[i];q.anchor.set((px+20)/544,(py+60)/480);
+  const i=A.tex.indexOf(q.texture);if(i<0)continue;
+  const tex=fn(i,m.angle);if(!tex)continue;
+  const px=q.anchor.x*494,py=q.anchor.y*384;
+  q.texture=tex;q.anchor.set((px+20)/544,(py+60)/480);
  }
  report.count++;
 };
-
 })();
 {
  const memory=new WeakMap();
@@ -274,43 +247,44 @@ BQMotion.drawBar=(u,x,y,w)=>{
 }
 
 
-if(BQMotion.v==='P'){
- const state=BQMotion.autoMonk={ready:false,checked:0,frames:[],count:0};
- const {atlas,png,keys,pivot,rel}=BQMotion.monkData;
- const img=new Image();
- img.onload=()=>{
-   try{
-     const source=PIXI.Texture.from(mongCon4(img,atlas.frames,4)).source;
-     const c=document.createElement('canvas');c.width=c.height=48;
-     const ctx=c.getContext('2d',{willReadFrequently:true});
-     for(const [id,{x,y,w,h}] of Object.entries(atlas.frames)){
-       ctx.clearRect(0,0,48,48);
-       ctx.drawImage(img,x,y,w,h,0,0,48,48);
-       const pixels=ctx.getImageData(0,0,48,48).data;
-       let sum=0;
-       for(let k=3;k<pixels.length;k+=4)sum+=pixels[k]/255;
-       if(!Number.isFinite(x+y+w+h)||sum<32||sum>2100)throw Error('Ảnh lỗi ở khung '+id);
-       state.frames[id]=new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'autosp-'+id});
-       state.checked++;
-     }
-     state.ready=true;
-   }catch(e){state.error=e.message;console.error(e)}
- };
- img.onerror=()=>{state.error='Không nạp được hình Tăng Nhân'};
- img.src='data:image/png;base64,'+png;
- BQMotion.down={keys,point:(u,t)=>({x:t.x-u.face*34,y:chest(t).y-30*scaleAt(t.y)}),paint(){}};
- BQMotion.autoPose={pivot,rel};
+// Phase 3: Lazy motion data/image/audio loader per unit (tangnhan, phuthuyen, khienmay, songkiem, giaodai, nongbinh).
+const _motionUnits=new Set(['tangnhan','phuthuyen','khienmay','songkiem','giaodai','nongbinh']);
+const _motionInits={},_motionAudios={},_motionPromises={},_motionDone=new Set(),_motionSoundDone=new Set();
+let _motionSoundCtx=null;
+function _loadImg(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Lỗi ảnh '+src));im.src=src})}
+function _decodeB64(ctx,b64){return ctx.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)}
+function _loadUnitScript(k){
+ return new Promise((ok,no)=>{
+  const s=document.createElement('script');s.src='motion/data-'+k+'.js';
+  s.onload=ok;s.onerror=()=>no(Error('Không tải được motion/data-'+k+'.js'));
+  document.head.append(s);
+ });
 }
-if(BQMotion.v==='P'){
- BQMotion.autoMonk.played=0;
- BQMotion.loadMonkSound=async ctx=>{
-   try{
-     const bytes=Uint8Array.from(atob(BQMotion.monkData.sound),c=>c.charCodeAt(0));
-     BQMotion.autoMonk.sound=await ctx.decodeAudioData(bytes.buffer);BQAmThanh.mixer.measure('monkPro',BQMotion.autoMonk.sound);
-   }catch(e){BQMotion.autoMonk.soundError=e.message}
- };
+function _decodeUnitAudio(k){
+ if(!_motionSoundCtx||!_motionDone.has(k)||_motionSoundDone.has(k)||!_motionAudios[k])return Promise.resolve();
+ _motionSoundDone.add(k);
+ return Promise.resolve(_motionAudios[k](_motionSoundCtx)).catch(e=>{console.warn('Âm diễn hoạt',k,e)});
 }
+function _loadMotionUnit(k){
+ if(!_motionUnits.has(k))return Promise.resolve();
+ return _motionPromises[k]??=(async()=>{
+  await _loadUnitScript(k);
+  if(_motionInits[k])await _motionInits[k]();
+  _motionDone.add(k);
+  if(_motionSoundCtx)_decodeUnitAudio(k);
+ })().catch(e=>{delete _motionPromises[k];console.warn('Dùng hình dự phòng',k,e)});
+}
+BQMotion.loadMonkSound=async ctx=>{
+ _motionSoundCtx=ctx;
+ await Promise.all([..._motionDone].map(_decodeUnitAudio));
+};
 
+if(BQMotion.v==='P'){
+ const state=BQMotion.autoMonk={ready:false,checked:0,frames:[],count:0,played:0};
+ const meta=BQMotion.monkMeta||{keys:[[0,3],[.19,9],[.48,16],[.63,24],[.76,30],[.89,34],[.966,36],[1,37],[1.052,39],[1.16,42],[1.25,49],[1.36,54],[1.61,59],[1.88,62],[2,63]],pivot:{x:.4502,y:.875},rel:1.125};
+ BQMotion.down={keys:meta.keys,point:(u,t)=>({x:t.x-u.face*34,y:chest(t).y-30*scaleAt(t.y)}),paint(){}};
+ BQMotion.autoPose={pivot:meta.pivot,rel:meta.rel};
+}
 // One grounded sweep, built from the original project's unused transitions
 // and turning poses. The skill clips, attack timer and contact callback stay intact.
 if(BQMotion.v==='N'||BQMotion.v==='O'||BQMotion.v==='P'){
@@ -414,28 +388,9 @@ if(BQMotion.v==='N'||BQMotion.v==='O'||BQMotion.v==='P'){
  };
 }
 
-if(BQMotion.v==='P' && BQMotion.spinData){
- const D=BQMotion.spinData,S=BQMotion.spin={frames:[],played:0,ready:false};
- const image=new Image();
- image.onload=()=>{
-  try{
-   const source=PIXI.Texture.from(image).source;
-   for(let i=0;i<64;i++){
-    const {x,y,w,h}=D.atlas.frames[i];
-    if(!(w>0&&h>0&&x>=0&&y>=0&&x+w<=image.width&&y+h<=image.height))throw Error('Sai atlas '+i);
-    S.frames.push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'conloc-'+i}));
-   }
-   S.ready=true;
-  }catch(e){S.error=e.message}
- };
- image.onerror=()=>S.error='Lỗi ảnh Côn Lốc';
- image.src='data:image/png;base64,'+D.png;
- const before=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  before(ctx);
-  try{S.sound=await ctx.decodeAudioData(Uint8Array.from(atob(D.sound),v=>v.charCodeAt(0)).buffer);BQAmThanh.mixer.measure('conLocPro',S.sound)}
-  catch(e){S.audioError=e.message}
- };
+if(BQMotion.v==='P'){
+ const S=BQMotion.spin={frames:[],played:0,ready:false};
+ const H=BQMotion.hat={played:0,seen:[0,0],frames:[],ready:false};
  BQAmThanh.AM.conLocPro={cach:0,g:.75,f:(B,opt)=>{
    const ctx=BQAmThanh.ctx,src=ctx.createBufferSource();
    B.src=src;src.buffer=S.sound;src.connect(B.out);
@@ -452,15 +407,59 @@ if(BQMotion.v==='P' && BQMotion.spinData){
    }
    requestAnimationFrame(check);
  }};
+ BQAmThanh.AM.hatTurbo={cach:.03,g:.78,f:B=>{
+   const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=H.sound;
+   src.connect(B.out);src.start(B.t0);B.end=B.t0+src.buffer.duration;H.played++;
+ }};
+ _motionInits.tangnhan=async()=>{
+  const M=BQMotion.monkData,SD=BQMotion.spinData,HD=BQMotion.hatData;
+  await Promise.all([
+   M?(async()=>{
+    const img=await _loadImg(M.pngUrl||'data:image/png;base64,'+M.png);
+    const source=PIXI.Texture.from(M.prebaked?img:mongCon4(img,M.atlas.frames,4)).source;
+    const st=BQMotion.autoMonk;
+    for(const [id,{x,y,w,h}] of Object.entries(M.atlas.frames)){
+     st.frames[id]=new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'autosp-'+id});
+     st.checked++;
+    }
+    st.ready=true;
+   })():null,
+   SD?(async()=>{
+    const img=await _loadImg(SD.pngUrl||'data:image/png;base64,'+SD.png);
+    const source=PIXI.Texture.from(img).source;
+    for(let i=0;i<64;i++){
+     const {x,y,w,h}=SD.atlas.frames[i];
+     S.frames.push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'conloc-'+i}));
+    }
+    S.ready=true;
+   })():null,
+   HD?(async()=>{
+    const img=await _loadImg(HD.pngUrl||'data:image/png;base64,'+HD.png);
+    const source=PIXI.Texture.from(HD.prebaked?img:mongCon4(img,HD.atlas.frames,0)).source;
+    for(const {x,y,w,h} of Object.values(HD.atlas.frames)){
+     H.frames.push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'hat-'+H.frames.length}));
+    }
+    H.ready=H.frames.length>HD.keys.at(-1)[1];
+   })():null
+  ]);
+ };
+ _motionAudios.tangnhan=async ctx=>{
+  const M=BQMotion.monkData,SD=BQMotion.spinData,HD=BQMotion.hatData;
+  await Promise.all([
+   M?.sound?_decodeB64(ctx,M.sound).then(b=>{BQMotion.autoMonk.sound=b;BQAmThanh.mixer.measure('monkPro',b)}).catch(e=>BQMotion.autoMonk.soundError=e.message):null,
+   SD?.sound?_decodeB64(ctx,SD.sound).then(b=>{S.sound=b;BQAmThanh.mixer.measure('conLocPro',b)}).catch(e=>S.audioError=e.message):null,
+   HD?.sound?_decodeB64(ctx,HD.sound).then(b=>{H.sound=b;BQAmThanh.mixer.measure('hatTurbo',b)}).catch(e=>H.error=e.message):null
+  ]);
+ };
  const original=sprFrame;
  sprFrame=function(u,dt){
    original(u,dt);
-   if(u.key!=='tangnhan'||u.st==='dead'||u.ghost||!S.ready||u.holdFrame||u.dm?.vat||u.dm?.sink||u.dm?.bay)return;
+   const D=BQMotion.spinData;
+   if(u.key!=='tangnhan'||u.st==='dead'||u.ghost||!S.ready||!D||u.holdFrame||u.dm?.vat||u.dm?.sink||u.dm?.bay)return;
    if(u.an==='attack'||u.an==='active'){
     const T=atkLen(u.S,u),h=hitOf(u.S,u),A=u.S.active;
     if(A?.tex?.length>=18){
      const q=u.st==='wind'?u.t/(T*h):1+cl((u.t/T+(u.st==='recover'?.1:0))/(1-h));
-     // Từ thế chống gậy về thế ngang và ngược lại, ngoài khoảng tiếp xúc.
      if(q<.29||q>1.85){
       const j=q<.29?Math.round(4*sm(.08,.29,q)):Math.round(14+3*sm(1.85,1.98,q));
       for(const o of [u.spr,u.sfl,u.sp2]){o.texture=A.tex[j];o.anchor.set(A.pivot.x,A.pivot.y);o.scale.set(u.sk*A.rel)}
@@ -471,10 +470,8 @@ if(BQMotion.v==='P' && BQMotion.spinData){
    }
    if(u.st!=='ult'&&!(u.clEnd>G.t)&&!(u.thKC>G.t))return;
    let i;
-   // Tuyệt Học (tuyet-hoc.js) không đặt clEnd vì clEnd còn mang luật Côn Lốc; hình đọc mốc riêng thMua, thVung.
    const mua=G.t-u.thMua;
    if(u.thKC>G.t){
-    // Kim Cang: mở bằng một vòng múa côn, sau đó quật côn mỗi lần phản đòn, còn lại đứng thủ.
     if(u.st!=='idle'||u.stun>0)return;
     const q=G.t-u.thVung,M=BQMotion.autoMonk,P=BQMotion.autoPose;
     if(mua<1.6)i=7+Math.min(45,Math.floor(mua/1.6*46));
@@ -484,7 +481,6 @@ if(BQMotion.v==='P' && BQMotion.spinData){
      u.sp2.alpha=0;return
     }else return
    }
-   // Cuồng Phong: 66 bước trong 3,5 giây, khung 16–35 là một vòng xoay nên đi hai lượt.
    else if(u.st==='ult'&&u.thU==='A'&&mua<3.5){const n=Math.min(65,Math.floor(mua/3.5*66));i=n<29?7+n:n-13}
    else if(u.clEnd>G.t)i=7+Math.min(45,Math.floor(cl(1-(u.clEnd-G.t)/2.5)*46));
    else if(u.clEnd>0&&G.t-u.clEnd>=0&&G.t-u.clEnd<.26)i=53+Math.round(10*sm(0,.25,G.t-u.clEnd));
@@ -495,39 +491,12 @@ if(BQMotion.v==='P' && BQMotion.spinData){
    }
    u.sp2.alpha=0;
  };
-}
-
-
-if(BQMotion.v==='P'&&BQMotion.hatData){
- const D=BQMotion.hatData,H=BQMotion.hat={played:0,seen:[0,0],frames:[]};
- const img=new Image();
- img.onload=()=>{
-  try{
-   const source=PIXI.Texture.from(mongCon4(img,D.atlas.frames,0)).source;
-   for(const {x,y,w,h} of Object.values(D.atlas.frames)){
-    if(!(w>0&&h>0&&x>=0&&y>=0&&x+w<=img.width&&y+h<=img.height))throw Error('Sai atlas Côn Hất');
-    H.frames.push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'hat-'+H.frames.length}));
-   }
-   H.ready=H.frames.length>D.keys.at(-1)[1];
-  }catch(e){H.error=e.message}
- };
- img.src='data:image/png;base64,'+D.png;
- const load=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  load(ctx);
-  try{H.sound=await ctx.decodeAudioData(Uint8Array.from(atob(D.sound),v=>v.charCodeAt(0)).buffer);BQAmThanh.mixer.measure('hatTurbo',H.sound)}
-  catch(e){H.error=e.message}
- };
- BQAmThanh.AM.hatTurbo={cach:.03,g:.78,f:B=>{
-   const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=H.sound;
-   src.connect(B.out);src.start(B.t0);B.end=B.t0+src.buffer.duration;H.played++;
- }};
  H.paint=(u,p)=>{
-  if(!H.ready||u.holdFrame||u.ghost||!u.actAnim||u.key!=='tangnhan'||!Number.isFinite(p))return;
+  const D=BQMotion.hatData;
+  if(!H.ready||!D||u.holdFrame||u.ghost||!u.actAnim||u.key!=='tangnhan'||!Number.isFinite(p))return;
   const hit=hitOf(u.S,u),phase=p<hit?p/hit:1+(p-hit)/(1-hit);
   let i=1;while(i<D.keys.length-1&&phase>D.keys[i][0])i++;
   const [a,f]=D.keys[i-1],[b,l]=D.keys[i];
-  // Hạ gậy qua thế ngang trước khi chuyển sang đoạn khép tay.
   const j=phase>1.5?Math.round(lerp(26,36,cl((phase-1.5)/.35))):Math.round(lerp(f,l,cl((phase-a)/(b-a))));
   for(const o of [u.spr,u.sfl,u.sp2]){
     o.texture=H.frames[j];o.anchor.set(D.x,D.y);o.scale.set(u.sk*D.rel);
@@ -536,39 +505,39 @@ if(BQMotion.v==='P'&&BQMotion.hatData){
  };
 }
 
-if(BQMotion.oarData){
- const states=BQMotion.oars={};
- for(const [name,D] of Object.entries(BQMotion.oarData)){
-  const s=states[name]={frames:[],seen:[0,0],played:0};
-  const img=new Image();
-  img.onload=()=>{
-   try{
-    const source=PIXI.Texture.from(img).source;
-    for(const {x,y,w,h} of Object.values(D.atlas.frames)){
-     if(!(x>=0&&y>=0&&w>0&&h>0&&x+w<=img.width&&y+h<=img.height))throw Error('Sai atlas '+name);
-     s.frames.push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'oar-'+name+'-'+s.frames.length}));
-    }
-    s.ready=s.frames.length>D.keys.at(-1)[1];
-   }catch(e){s.error=e.message}
-  };
-  img.src='data:image/png;base64,'+D.png;
-  BQAmThanh.AM['oar'+name]={cach:.03,g:D.volume,f:B=>{
+{
+ const states=BQMotion.oars={active:{frames:[],seen:[0,0],played:0},attack:{frames:[],seen:[0,0],played:0},turbo:{frames:[],seen:[0,0],played:0}};
+ for(const name of ['active','attack','turbo']){
+  const s=states[name];
+  BQAmThanh.AM['oar'+name]={cach:.03,g:.75,f:B=>{
     const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=s.sound;
     src.connect(B.out);src.start(B.t0);B.end=B.t0+src.buffer.duration;s.played++;
   }};
  }
- const before=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  before(ctx);
-  for(const [name,D] of Object.entries(BQMotion.oarData)){
-   try{states[name].sound=await ctx.decodeAudioData(Uint8Array.from(atob(D.sound),v=>v.charCodeAt(0)).buffer);BQAmThanh.mixer.measure('oar'+name,states[name].sound)}
+ _motionInits.phuthuyen=async()=>{
+  const OD=BQMotion.oarData;if(!OD)return;
+  await Promise.all(Object.entries(OD).map(async([name,D])=>{
+   const s=states[name];
+   BQAmThanh.AM['oar'+name].g=D.volume;
+   const img=await _loadImg(D.pngUrl||'data:image/png;base64,'+D.png);
+   const source=PIXI.Texture.from(img).source;
+   for(const {x,y,w,h} of Object.values(D.atlas.frames)){
+    s.frames.push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'oar-'+name+'-'+s.frames.length}));
+   }
+   s.ready=s.frames.length>D.keys.at(-1)[1];
+  }));
+ };
+ _motionAudios.phuthuyen=async ctx=>{
+  const OD=BQMotion.oarData;if(!OD)return;
+  await Promise.all(Object.entries(OD).map(async([name,D])=>{
+   try{states[name].sound=await _decodeB64(ctx,D.sound);BQAmThanh.mixer.measure('oar'+name,states[name].sound)}
    catch(e){states[name].error=e.message}
-  }
+  }));
  };
  BQMotion.oarPaint=(u,name,p)=>{
-  const s=states[name];
-  if(!s?.ready||u.holdFrame||u.ghost||!Number.isFinite(p))return;
-  const D=BQMotion.oarData[name],h=hitOf(u.S,u),q=p<h?p/h:1+(p-h)/(1-h);
+  const s=states[name],D=BQMotion.oarData?.[name];
+  if(!s?.ready||!D||u.holdFrame||u.ghost||!Number.isFinite(p))return;
+  const h=hitOf(u.S,u),q=p<h?p/h:1+(p-h)/(1-h);
   let i=1;while(i<D.keys.length-1&&q>D.keys[i][0])i++;
   const [a,f]=D.keys[i-1],[b,l]=D.keys[i],j=Math.round(lerp(f,l,cl((q-a)/(b-a))));
   for(const o of [u.spr,u.sfl,u.sp2]){
@@ -660,42 +629,39 @@ if(BQMotion.force){
 }
 
 
-if(BQMotion.kmData){
- const D=BQMotion.kmData,K=BQMotion.km={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
- let loaded=0;
- for(const [i,d] of D.entries()){
-  const img=new Image();
-  img.onload=()=>{
-   const source=PIXI.Texture.from(img).source;
-   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
-    if(!(x>=0&&y>=0&&w>0&&h>0&&x+w<=img.width&&y+h<=img.height)){K.error='Atlas '+i;return}
-    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'km-'+i+'-'+K.frames[i].length}));
-   }
-   if(++loaded===3)K.ready=true;
-  };
-  img.onerror=()=>K.error='Ảnh '+i;
-  img.src='data:image/png;base64,'+d.image;
+{
+ const K=BQMotion.km={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
+ for(let i=0;i<3;i++){
   BQAmThanh.AM['km'+i]={cach:.025,g:[.57,.65,.86][i],f:B=>{
+   const d=BQMotion.kmData?.[i];if(!d?.buffer)return;
    const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=d.buffer;
-   // Húc khiên chạm ở +30 ms sau strike. Mẫu tiếng bắt đầu ngay bằng tiếng va.
    const at=B.t0+(i===0?.03/Math.max(.25,G.speed||1):0);
    src.connect(B.out);src.start(at);B.end=at+src.buffer.duration;K.played[i]++
   }};
  }
- const load=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  load(ctx);
-  try{await Promise.all(D.map(async d=>d.buffer=await ctx.decodeAudioData(Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0)).buffer)));D.forEach((x,i)=>BQAmThanh.mixer.measure('km'+i,x.buffer));K.soundReady=true}
+ _motionInits.khienmay=async()=>{
+  const D=BQMotion.kmData;if(!D)return;
+  await Promise.all(D.map(async(d,i)=>{
+   const img=await _loadImg(d.imageUrl||'data:image/png;base64,'+d.image);
+   const source=PIXI.Texture.from(img).source;
+   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
+    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'km-'+i+'-'+K.frames[i].length}));
+   }
+  }));
+  K.ready=true;
+ };
+ _motionAudios.khienmay=async ctx=>{
+  const D=BQMotion.kmData;if(!D)return;
+  try{await Promise.all(D.map(async d=>d.buffer=await _decodeB64(ctx,d.audio)));D.forEach((x,i)=>BQAmThanh.mixer.measure('km'+i,x.buffer));K.soundReady=true}
   catch(e){K.error=e.message}
  };
  const strikes=new WeakMap(),starts=new WeakMap(),oldCut=cutIn;cutIn=function(u){if(u.key==="khienmay"){starts.set(u,G.t);strikes.delete(u)}return oldCut(u)};K.slam=u=>{strikes.set(u,G.t);if(K.soundReady&&K.ready&&u.st!=='dead')BQAmThanh.phat('km2',{unit:u,uuTien:1,pan:cl(u.x/W*2-1,-1,1)*.55})};
- // Chỉ dịch hình và bóng chân, không thay vị trí chiến đấu hoặc đẩy đối thủ.
  const bash=new WeakMap();
  K.step=u=>u.an==='attack'&&!u.actAnim&&bash.get(u);
  K.contact=(u,t)=>{
-  const k=u.sk*D[0].rel*scaleAt(u.y)*.795;
+  const rel=BQMotion.kmData?.[0]?.rel??1;
+  const k=u.sk*rel*scaleAt(u.y)*.795;
   const reach=(313-170)*k,aim=t.x-u.face*40*scaleAt(t.y);
-  // Cả hai trục chia sẻ một giới hạn. Không đuổi theo khi địch rút khỏi tầm.
   let dx=u.face*cl((aim-u.x)*u.face-reach,-22,68);
   let dy=cl((t.y-u.y)*.75,-65,65);
   const ratio=Math.min(1,78/Math.max(1,Math.hypot(dx,dy)));
@@ -709,7 +675,8 @@ if(BQMotion.kmData){
    bash.delete(u);
    if(u.an==='idle')u.xf=u.sp3.alpha=0
   }
-  if(u.key!=='khienmay'||!K.ready||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
+  const D=BQMotion.kmData;
+  if(u.key!=='khienmay'||!K.ready||!D||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
   let i,q;
   if(u.guard>0&&u.dm?.giu){
    i=1;q=1+Math.min(.24,u.dm.giu.t*1.5)+.76*sm(0,1,1-u.guard/.29);
@@ -733,22 +700,11 @@ if(BQMotion.kmData){
  };
 }
 
-if(BQMotion.dualData){
- const D=BQMotion.dualData,K=BQMotion.dual={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
- let loaded=0;
- for(const [i,d] of D.entries()){
-  const img=new Image();
-  img.onload=()=>{
-   const source=PIXI.Texture.from(i===2?img:mongCon4(img,d.atlas.frames,2+i)).source;
-   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
-    if(!(x>=0&&y>=0&&w>0&&h>0&&x+w<=img.width&&y+h<=img.height)){K.error='Atlas '+i;return}
-    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'dual-'+i+'-'+K.frames[i].length}));
-   }
-   if(++loaded===3)K.ready=true;
-  };
-  img.onerror=()=>K.error='Ảnh '+i;
-  img.src='data:image/png;base64,'+d.image;
+{
+ const K=BQMotion.dual={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
+ for(let i=0;i<3;i++){
   BQAmThanh.AM['dual'+i]={cach:.025,g:[.62,.62,1.1][i],f:(B,o)=>{
+   const d=BQMotion.dualData?.[i];if(!d?.buffer)return;
    const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=d.buffer;
    const ctx=BQAmThanh.ctx,g=ctx.createGain();
    src.connect(g);g.connect(B.out);src.playbackRate.value=B.modern?1:G.speed||1;
@@ -767,17 +723,28 @@ if(BQMotion.dualData){
    }
   }};
  }
- const load=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  load(ctx);
-  try{await Promise.all(D.map(async d=>d.buffer=await ctx.decodeAudioData(Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0)).buffer)));D.forEach((x,i)=>BQAmThanh.mixer.measure('dual'+i,x.buffer));K.soundReady=true}
+ _motionInits.songkiem=async()=>{
+  const D=BQMotion.dualData;if(!D)return;
+  await Promise.all(D.map(async(d,i)=>{
+   const img=await _loadImg(d.imageUrl||'data:image/png;base64,'+d.image);
+   const source=PIXI.Texture.from((i===2||d.prebaked)?img:mongCon4(img,d.atlas.frames,2+i)).source;
+   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
+    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'dual-'+i+'-'+K.frames[i].length}));
+   }
+  }));
+  K.ready=true;
+ };
+ _motionAudios.songkiem=async ctx=>{
+  const D=BQMotion.dualData;if(!D)return;
+  try{await Promise.all(D.map(async d=>d.buffer=await _decodeB64(ctx,d.audio)));D.forEach((x,i)=>BQAmThanh.mixer.measure('dual'+i,x.buffer));K.soundReady=true}
   catch(e){K.error=e.message}
  };
  K.dances=new WeakMap();
  const prior=sprFrame;
  sprFrame=function(u,dt){
   prior(u,dt);
-  if(u.key!=='songkiem'||!K.ready||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
+  const D=BQMotion.dualData;
+  if(u.key!=='songkiem'||!K.ready||!D||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
   const v=window.BQSongKiemUltArt?.states.get(u),dance=K.dances.get(u);
   let i,q;
   if(u.an==='ultVisual'&&v){
@@ -810,11 +777,11 @@ if(BQMotion.dualData){
  };
 }
 
-if(BQMotion.spearData){
- const D=BQMotion.spearData,K=BQMotion.spear={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
+{
+ const K=BQMotion.spear={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
  const enabled=true;
  Object.defineProperty(K,'clean',{get:()=>enabled&&K.ready});
- const recent=new WeakMap(),aim=new WeakMap(),angles=new Map();
+ const recent=new WeakMap(),aim=new WeakMap();
  K.contact=(u,t,shield,o)=>{
   if(G.t-(recent.get(u)??-1)<.115)return;
   recent.set(u,G.t);
@@ -837,42 +804,39 @@ if(BQMotion.spearData){
  }
  let pose;
  function angled(j,a){
-  const key=j+':'+a;
-  if(!angles.has(key)){
-   pose??=GD.rig(K.frames[1][0].source.resource,{frames:Object.values(D[1].atlas.frames)},tilt);
-   const tex=PIXI.Texture.from(pose(j,a));tex.label='spear-1-'+j+'@'+a;angles.set(key,tex)
-  }
-  return angles.get(key)
+  pose??=GD.rig(K.frames[1][0].source,{frames:Object.values(BQMotion.spearData[1].atlas.frames)},tilt);
+  return pose(j,a)||K.frames[1][j];
  }
- let loaded=0;
- for(const [i,d] of D.entries()){
-  if(i){const img=new Image();
-  img.onload=()=>{
-   const source=PIXI.Texture.from(i===1?mongCon4(img,d.atlas.frames,1):img).source;
-   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
-    if(!(x>=0&&y>=0&&w>0&&h>0&&x+w<=img.width&&y+h<=img.height)){K.error='Atlas '+i;return}
-    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'spear-'+i+'-'+K.frames[i].length}));
-   }
-   if(++loaded===2)K.ready=true;
-  };
-  img.onerror=()=>K.error='Ảnh '+i;
-  img.src='data:image/png;base64,'+d.image;}
+ for(let i=0;i<3;i++){
   BQAmThanh.AM['spear'+i]={cach:.025,g:[.56,.77,.86][i],f:B=>{
+   const d=BQMotion.spearData?.[i];if(!d?.buffer)return;
    const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=d.buffer;
    src.connect(B.out);src.start(B.t0);B.end=B.t0+src.buffer.duration;K.played[i]++
   }};
  }
- const load=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  load(ctx);
-  try{await Promise.all(D.map(async d=>d.buffer=await ctx.decodeAudioData(Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0)).buffer)));D.forEach((x,i)=>BQAmThanh.mixer.measure('spear'+i,x.buffer));K.soundReady=true}
+ _motionInits.giaodai=async()=>{
+  const D=BQMotion.spearData;if(!D)return;
+  await Promise.all(D.map(async(d,i)=>{
+   if(!i)return;
+   const img=await _loadImg(d.imageUrl||'data:image/png;base64,'+d.image);
+   const source=PIXI.Texture.from((i===1&&!d.prebaked)?mongCon4(img,d.atlas.frames,1):img).source;
+   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
+    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'spear-'+i+'-'+K.frames[i].length}));
+   }
+  }));
+  K.ready=true;
+ };
+ _motionAudios.giaodai=async ctx=>{
+  const D=BQMotion.spearData;if(!D)return;
+  try{await Promise.all(D.map(async d=>d.buffer=await _decodeB64(ctx,d.audio)));D.forEach((x,i)=>BQAmThanh.mixer.measure('spear'+i,x.buffer));K.soundReady=true}
   catch(e){K.error=e.message}
  };
  const strikes=new WeakMap(),starts=new WeakMap(),oldCut=cutIn;cutIn=function(u){if(u.key==="giaodai"){starts.set(u,G.t);strikes.delete(u);if(K.clean)BQAmThanh.phat("spearRise",{unit:u,pan:cl(u.x/W*2-1,-1,1)*.55})}return oldCut(u)};K.slams=strikes;K.slam=u=>{strikes.set(u,G.t);if(K.soundReady&&K.ready&&u.st!=='dead')BQAmThanh.phat('spear2',{unit:u,uuTien:1,pan:cl(u.x/W*2-1,-1,1)*.55})};
  const prior=sprFrame;
  sprFrame=function(u,dt){
   prior(u,dt);
-  if(u.key!=='giaodai'||!K.ready||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
+  const D=BQMotion.spearData;
+  if(u.key!=='giaodai'||!K.ready||!D||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
   let i,q;
   if(u.st==='ult'&&u.an==='ult'){
    i=2;const since=G.t-(strikes.get(u)??-99);
@@ -888,7 +852,7 @@ if(BQMotion.spearData){
   if(i===1&&K.clean&&u.tgt){
    const a=(u.st==='wind'?K.ray(u,u.tgt):aim.get(u))?.a;
    if(a&&j>3&&j<27&&!K.rigError){
-    try{tex=angled(j,a);ax=(512*d.x+16)/544;ay=(512*d.y-20)/480}
+    try{const t2=angled(j,a);if(t2&&t2!==K.frames[1][j]){tex=t2;ax=(512*d.x+16)/544;ay=(512*d.y-20)/480}}
     catch(e){K.rigError=e.message;console.warn(e)}
    }
   }
@@ -897,37 +861,37 @@ if(BQMotion.spearData){
  };
 }
 
-if(BQMotion.farmData){
- const D=BQMotion.farmData,K=BQMotion.farm={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
- let loaded=0;
- for(const [i,d] of D.entries()){
-  const img=new Image();
-  img.onload=()=>{
-   const source=PIXI.Texture.from(img).source;
-   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
-    if(!(x>=0&&y>=0&&w>0&&h>0&&x+w<=img.width&&y+h<=img.height)){K.error='Atlas '+i;return}
-    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'farm-'+i+'-'+K.frames[i].length}));
-   }
-   if(++loaded===3)K.ready=true;
-  };
-  img.onerror=()=>K.error='Ảnh '+i;
-  img.src='data:image/png;base64,'+d.image;
+{
+ const K=BQMotion.farm={ready:false,soundReady:false,played:[0,0,0],seen:[0,0,0],frames:[[],[],[]]};
+ for(let i=0;i<3;i++){
   BQAmThanh.AM['farm'+i]={cach:.025,g:[.57,.65,.86][i],f:B=>{
+   const d=BQMotion.farmData?.[i];if(!d?.buffer)return;
    const src=BQAmThanh.ctx.createBufferSource();B.src=src;src.buffer=d.buffer;
    src.connect(B.out);src.start(B.t0);B.end=B.t0+src.buffer.duration;K.played[i]++
   }};
  }
- const load=BQMotion.loadMonkSound;
- BQMotion.loadMonkSound=async ctx=>{
-  load(ctx);
-  try{await Promise.all(D.map(async d=>d.buffer=await ctx.decodeAudioData(Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0)).buffer)));D.forEach((x,i)=>BQAmThanh.mixer.measure('farm'+i,x.buffer));K.soundReady=true}
+ _motionInits.nongbinh=async()=>{
+  const D=BQMotion.farmData;if(!D)return;
+  await Promise.all(D.map(async(d,i)=>{
+   const img=await _loadImg(d.imageUrl||'data:image/png;base64,'+d.image);
+   const source=PIXI.Texture.from(img).source;
+   for(const {x,y,w,h} of Object.values(d.atlas.frames)){
+    K.frames[i].push(new PIXI.Texture({source,frame:new PIXI.Rectangle(x,y,w,h),label:'farm-'+i+'-'+K.frames[i].length}));
+   }
+  }));
+  K.ready=true;
+ };
+ _motionAudios.nongbinh=async ctx=>{
+  const D=BQMotion.farmData;if(!D)return;
+  try{await Promise.all(D.map(async d=>d.buffer=await _decodeB64(ctx,d.audio)));D.forEach((x,i)=>BQAmThanh.mixer.measure('farm'+i,x.buffer));K.soundReady=true}
   catch(e){K.error=e.message}
  };
  const strikes=new WeakMap(),starts=new WeakMap(),oldCut=cutIn;cutIn=function(u){if(u.key==="nongbinh"){starts.set(u,G.t);strikes.delete(u)}return oldCut(u)};K.buff=u=>{strikes.set(u,G.t);if(K.soundReady&&K.ready&&u.st!=='dead')BQAmThanh.phat('farm2',{unit:u,uuTien:1,pan:cl(u.x/W*2-1,-1,1)*.55})};
  const prior=sprFrame;
  sprFrame=function(u,dt){
   prior(u,dt);
-  if(u.key!=='nongbinh'||!K.ready||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
+  const D=BQMotion.farmData;
+  if(u.key!=='nongbinh'||!K.ready||!D||u.ghost||u.st==='dead'||u.dm?.bay||u.dm?.vat||u.dm?.sink)return;
   let i,q;
   if(u.st==='ult'&&u.an==='ult'){
    i=2;const since=G.t-(strikes.get(u)??-99);q=since<2?1+cl(since/.94):Math.min(.98,(G.t-(starts.get(u)??G.t))/.52)
@@ -940,6 +904,20 @@ if(BQMotion.farmData){
   const [a,x]=d.keys[z-1],[b,y]=d.keys[z],j=Math.round(lerp(x,y,cl((q-a)/(b-a))));
   for(const o of [u.spr,u.sfl,u.sp2]){o.texture=K.frames[i][j];o.anchor.set(d.x,d.y);o.scale.set(u.sk*d.rel)}
   u.sp2.alpha=0;u.sp3.alpha=0;K.seen[i]++;
+ };
+}
+
+// Hook BQArt so only units in the current match fetch motion/data-<k>.js + WebPs.
+if(window.BQArt){
+ for(const k of _motionUnits)if(BQArt.wants(k))_loadMotionUnit(k);
+ const prevLoad=BQArt.load;
+ BQArt.load=function(k){
+  const base=prevLoad.call(this,k);
+  return _motionUnits.has(k)?Promise.all([base,_loadMotionUnit(k)]).then(v=>v[0]):base;
+ };
+ const prevHas=BQArt.has;
+ BQArt.has=function(keys){
+  return prevHas.call(this,keys)&&keys.every(k=>!_motionUnits.has(k)||_motionDone.has(k));
  };
 }
 
@@ -1092,7 +1070,7 @@ if(BQMotion.farmData){
   let painting=false;
   const changes=[];
   renderer.render=function(...args){
-   if(painting||!G?.units?.length||G.menu||!L.txt||!world)return render.apply(this,args);
+   if(painting||args[0]?.target||!G?.units?.length||G.menu||!L.txt||!world)return render.apply(this,args);
    painting=true;
    const undo=[],live=[];
    function set(o,k,v){const old=o[k];if(old===v)return;changes.push(o,k,old);o[k]=v}

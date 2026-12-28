@@ -5,7 +5,7 @@ const url = new URL('colors.webp', import.meta.url).href;
 export async function yardAtlas(warm, signal) {
   let cache, saved;
   try {
-    cache = await caches.open('gs-v6b-yard');
+    cache = await caches.open('gs-v6b-yard-v2');
     saved = await cache.match(url);
   } catch {
     // Cache Storage may be disabled. The yard still has its normal image loader.

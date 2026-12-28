@@ -636,16 +636,7 @@ const dauCon=[
  [24,61],[8,60],[2,60],[8,52],[19,45],[60,37],[82,36],[110,45],
  [117,50],[123,60],[123,64],[121,73],[120,77]
 ];
-const tdClips=[];
-if(typeof Image!=='undefined')window.BQQueLong?.forEach((url,k)=>{
- const image=new Image();
- image.onload=()=>{
-  const size=image.width/5,source=PIXI.Texture.from(image).source;
-  tdClips[k]=Array.from({length:20},(_,i)=>new PIXI.Texture({source,
-    frame:new PIXI.Rectangle(i%5*size,Math.floor(i/5)*size,size,size),label:(k?'long-mach-':'que-nay-')+i}))
- };
- image.src=url
-});
+const tdClips=window.BQThanhDongArt?window.BQThanhDongArt.tdClips:[];
 const bagua=paint(560,560,c=>{
  c.translate(280,280);c.strokeStyle='#ffc665';c.fillStyle='#40271698';c.lineWidth=6;
  c.beginPath();c.arc(0,0,266,0,TAU);c.fill();c.stroke();

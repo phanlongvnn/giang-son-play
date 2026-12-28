@@ -135,7 +135,7 @@ async function loadFrames(k){
  const sheets=k==='hoaho'?[...clips,clips[0].up,clips[0].down,clips[0].join].filter(Boolean):clips;
  return clips.loading??=Promise.all(sheets.map(async (c,i)=>{
   const img=new Image();
-  img.src='data:image/png;base64,'+c.image;
+  img.src=c.image.startsWith('clips/')?c.image:'data:image/png;base64,'+c.image;
   await img.decode();
   // Dây cung nằm sau lớp nhân vật để bàn tay và ống tay áo vẫn che dây.
   let sheet=img;
