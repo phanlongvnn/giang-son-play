@@ -185,6 +185,12 @@ function marketTalent(p){
 function scoutedTrait(f,key){
  return s.scout>=2?traitText(key,Q.traitTier(f,key)):'?'
 }
+function mobileRecruitTraits(p){
+ if(!s.season||!document.documentElement.classList.contains('phone'))return ''
+ const info=s.scout<2?'Thể trạng và Tâm lý · Mở ở Thám Báo cấp 2':
+  '<span>Thể trạng · '+scoutedTrait(p.source,'physique')+'</span><span>Tâm lý · '+scoutedTrait(p.source,'mental')+'</span>'
+ return '<div class="marketTraits">'+info+'</div>'
+}
 function recruitRows(list,p){
  const header='<div class="recruitHead"><b>Đấu sĩ</b><b tabindex="0" data-tip="Lực cá nhân ước tính, chưa cộng Aura đội. Biểu tượng song kiếm chỉ lực chiến.">Lực</b><b tabindex="0" data-tip="Thể trạng cao giúp giảm nguy cơ chấn thương.">Thể trạng</b><b tabindex="0" data-tip="Tâm lý ảnh hưởng mức mất và hồi phong độ.">Tâm lý</b><b>Lương/tuần</b><b>Phí ký</b></div>'
  return header+list.map(q=>{
@@ -232,7 +238,7 @@ function market(){
  '<div class="pair">'+note(list.length+' ứng viên · '+s.roster.length+'/'+capacity()+' người trong phủ · Đơn vị bạc')+act(ink('refresh')+' Làm mới · '+money(refreshFee()),'refreshMarket()')+'</div>','stock')
  const reason=!p?'':s.season&&office().series&&!office().series.settled?'Hoàn tất trận trước':s.phase==='complete'?'Đã kết tuần':silver()<p.fee?'Thiếu '+money(p.fee-silver()):s.roster.length>=capacity()?'Đã đầy chỗ':''
  const right=panel(!p?h('Chưa chọn đấu sĩ'):marketFigure(p)+'<section class="marketBio">'+tag(p.type+(s.season?' · '+p.sheet.age+'&nbsp;tuổi':''))+'<div class="pair">'+h(p.name)+'</div>'+marketTalent(p)+metrics(p,s.scout>=3)+(s.season&&s.scout>=2?row('Tiềm năng',candidateGrowth(p,false)):'')+row(s.season?stamp('purse')+' Lương đội':'Lương đội',wage()+' → '+money(wage()+p.wage))+row('Bạc sau ký',money(silver()-p.fee))+row(s.season?stamp('squad')+' Chỗ trống':'Chỗ còn lại',Math.max(0,capacity()-1-s.roster.length))+
- '</section><div class="pair">'+act('Hồ sơ','candidate('+p.id+')')+(s.season?act('So sánh','compareRecruit('+p.id+')'):'')+primary(reason||'Ký · '+money(p.fee),reason?'':'askBuy('+p.id+')')+'</div>','detail')
+ '</section>'+mobileRecruitTraits(p)+'<div class="pair">'+act('Hồ sơ','candidate('+p.id+')')+(s.season?act('So sánh','compareRecruit('+p.id+')'):'')+primary(reason||'Ký · '+money(p.fee),reason?'':'askBuy('+p.id+')')+'</div>','detail')
  layout(split(left,right),act('Về Phủ',"go('home')")+act('Thám Báo',"go('scouts')"),(ready()?act:green)('Xếp đội',"go('squad')"),'market')
 }
 // Đang gõ dấu bằng IME thì chờ ghép xong chữ mới vẽ lại Chợ.

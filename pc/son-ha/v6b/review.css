@@ -269,3 +269,26 @@
 .marketTalent{display:flex;align-items:center;gap:.42em;cursor:help;padding:.46em .6em;background:color-mix(in srgb,var(--giay-3) 16%,transparent);border-block:1px solid color-mix(in srgb,var(--dong) 42%,transparent);color:var(--muc-2)}
 .marketTalent b{margin-left:auto;color:var(--ngoc)}
 .marketTalent .mark{width:1.28em;height:1.28em;vertical-align:middle}
+
+/* Mobile recruitment: keep the comparison columns on one line. */
+html.phone #game.market .stock .marketTools{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:.5em}
+html.phone #game.market .stock .marketTools>*{min-width:0;width:100%}
+html.phone #game.market .marketList :is(.recruit,.recruitHead){
+ grid-template-columns:minmax(0,1fr) 12% 21% 15%;padding:.23em .55em;gap:.25em;font-size:16px
+}
+html.phone #game.market .marketList .who{grid-column:auto}
+html.phone #game.market .marketList .recruitHead b:first-child{display:block;text-align:left}
+html.phone #game.market .marketList :is(.recruitHead b:nth-child(3),.recruitHead b:nth-child(4),.tier){display:none}
+html.phone #game.market .marketList .recruitHead b{font-size:15px}
+html.phone #game.market .marketList .recruitHead b:last-child{text-align:center}
+html.phone #game.market .marketList .who b{font-size:18px}
+html.phone #game.market .marketList .who small{font-size:14px}
+html.phone #game.market .marketList .might{font-size:17px}
+html.phone #game.market .marketList .marketLevel{font-size:13px}
+html.phone #game.market .marketList{gap:.16em}
+html.phone #game.market .marketList .recruit .marketPrice{justify-content:center}
+html.phone #game.market .marketList .recruit .who .face{width:2.55em;height:2.55em}
+html.phone #game.market .marketTraits{
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2em .6em;padding:.5em 0;
+ border-top:1px solid var(--dong);color:var(--ngoc);font:700 14px/1.35 var(--sans)
+}
