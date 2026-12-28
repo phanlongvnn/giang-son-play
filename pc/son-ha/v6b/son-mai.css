@@ -520,10 +520,10 @@ body {font-variant-numeric:tabular-nums}
 
 /* Chỉ số dùng chung. Tên nằm ở alt và chú thích khi trỏ hoặc dùng phím. */
 .coreStats>div{display:flex;align-items:center;justify-content:center;gap:.32em}
-.coreStats img[src="gs-heart.png"]{filter:hue-rotate(189deg) saturate(1.65) brightness(1.4)}
-.coreStats img[src="gs-attack.png"]{filter:hue-rotate(224deg) saturate(2) brightness(1.8)}
-.coreStats img[src="gs-armor.png"]{filter:hue-rotate(45deg) brightness(1.5)}
-.coreStats img[src="gs-speed.png"]{filter:brightness(1.45)}
+:is(.coreStats,.tradeStats) img[src="gs-heart.png"]{filter:hue-rotate(189deg) saturate(1.65) brightness(1.4)}
+:is(.coreStats,.tradeStats) img[src="gs-attack.png"]{filter:hue-rotate(224deg) saturate(2) brightness(1.8)}
+:is(.coreStats,.tradeStats) img[src="gs-armor.png"]{filter:hue-rotate(45deg) brightness(1.5)}
+:is(.coreStats,.tradeStats) img[src="gs-speed.png"]{filter:brightness(1.45)}
 
 /* Chợ: ảnh đứng theo binh chủng, không tham gia vòng hoạt ảnh của Đội hình. */
 #game.market .detail:has(.marketBio){position:relative;isolation:isolate;padding:1.22em;gap:0}
@@ -543,7 +543,8 @@ body {font-variant-numeric:tabular-nums}
 .marketBio .marketTalent>b{display:flex;gap:.3em;align-items:center;margin:0}
 .marketBio .coreStats{grid-template-columns:1fr 1fr;gap:.32em}
 #game.market .marketBio .coreStats>div{justify-content:start;padding:.4em .18em;background:none;border:none}
-.marketBio .coreStats img{width:1.32em;height:1.32em}
+.marketBio .coreStats img,.tradePerson .tradeStats img.miniArt,.tradeStats .mark-purse{width:1.32em;height:1.32em;flex:none}
+.tradeRole .mark,.neededRole .mark{color:var(--dong-dam);fill:currentColor;stroke:none}
 #game.market .marketBio .coreStats strong{font-size:1.04em}
 .marketBio .rule{font-size:.9em;gap:.25em;padding:.45em 0;border-color:var(--dong)}
 .marketBio .rule strong{white-space:nowrap}

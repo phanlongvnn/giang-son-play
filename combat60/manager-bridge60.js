@@ -148,7 +148,7 @@ function prepareBattleTextures(keys){
  // Only atlas pages used in the opening exchanges. Share pages across duplicate fighters.
  const units=keys?keys.map(key=>({key,S:SPR[key]})):[...new Map(G.units.map(u=>[u.key,u])).values()];
  const special={khienmay:'km',songkiem:'dual',giaodai:'spear',nongbinh:'farm'};
- return gather((upload,walk)=>{
+ const batch=gather((upload,walk)=>{
  // The portraits, move sheets and archer's opening shot appear together at kickoff.
  for(const k of HUD.cards||[])upload(k.p?.texture);
  for(const tex of window.BQHinhSom?.anh||[])upload(tex);
@@ -172,6 +172,22 @@ function prepareBattleTextures(keys){
  }
  restTextures(units.map(u=>u.key),walk);
  },1536*1024*1024);
+ // Chỉ thu hồi khi đã chốt đội ván thật. Lướt đội hình và Quân sư không làm mất ảnh đang dùng.
+ if(!keys)releaseBenchedSheets(new Set(units.map(u=>u.key)),batch.seen);
+ return batch;
+}
+function releaseBenchedSheets(active,keep){
+ const other=Object.keys(SPR).filter(k=>!active.has(k));
+ if(!other.length)return;
+ // limit 0 chỉ lấy tấm đã lên GPU. Bỏ qua ảnh dùng chung, đích vẽ và ảnh nhỏ.
+ const {seen}=gather((upload,walk)=>restTextures(other,walk),0);
+ for(const s of seen){
+  if(keep.has(s)||s.width*s.height<1024*1024)continue;
+  if(!(s.resource instanceof HTMLImageElement||s.resource instanceof HTMLCanvasElement))continue;
+  if(pinned.delete(s))s.autoGarbageCollect=true;
+  // Giữ ảnh nguồn và toàn bộ khung cắt. Pixi có thể nạp lại nguyên cỡ khi quân trở lại.
+  s.unload();
+ }
 }
 // Các tấm còn lại mà lần đầu ra chiêu sẽ nạp giữa trận (mỗi tấm 2304–4096 px khựng 40–400 ms): hình chiêu riêng, clip, ult, trúng đòn, ngã.
 function restTextures(keys,walk){

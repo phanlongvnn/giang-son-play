@@ -370,14 +370,28 @@ function priceAdvice(f,price){
  const market=Q.value(game,f),pct=Math.round(100*(price/market-1))
  return 'Giá thị trường '+money(market)+' · '+(pct?(pct>0?'Cao hơn ':'Thấp hơn ')+Math.abs(pct)+'%':'Ngang giá')
 }
+function tradeRoleIcon(role){
+ return '<svg class="mark" aria-hidden="true" viewBox="0 0 32 32"><path fill-rule="evenodd" d="'+scoutPaths[role]+'"/></svg>'
+}
 function transferCard(f){
  const p=adapt(f,-1),role=Q.role(f),pos=['tank','melee'].includes(role)?'Tuyến trước':'Tuyến sau'
  const stats=[['heart','Máu',p.hp],['attack','Công',p.atk],['armor','Giáp',p.armor],['speed','Tốc đánh',p.sheet.attackRate],['silver','Lương tuần',Q.wage(game,f)]]
- const metrics=stats.map(([key,label,value])=>'<span data-tip="'+label+'" aria-label="'+label+' '+fmt(value)+'">'+ink(key)+fmt(value)+'</span>').join('')
- return '<div class="tradePerson">'+portrait(p)+'<div class="tradeInfo"><b><i class="tenNguoi">'+attr(f.name)+'</i> · Cấp '+p.level+' · '+f.age+' tuổi'+(f.retirement?' · Mùa cuối '+f.retirement.finalSeason:'')+'</b><small>'+p.type+' · '+pos+'</small><div class="tradeStats">'+metrics+'</div></div><span class="tradeRole" tabindex="0" aria-label="'+p.role+'" data-tip="'+p.role+'">'+scoutIcon(role)+'</span></div>'
+ const metrics=stats.map(([key,label,value])=>'<span data-tip="'+label+'" aria-label="'+label+' '+fmt(value)+'">'+(key==='silver'?stamp('purse'):ink(key))+fmt(value)+'</span>').join('')
+ return '<div class="tradePerson">'+portrait(p)+'<div class="tradeInfo"><b><i class="tenNguoi">'+attr(f.name)+'</i> · Cấp '+p.level+' · '+f.age+' tuổi'+(f.retirement?' · Mùa cuối '+f.retirement.finalSeason:'')+'</b><small>'+p.type+' · '+pos+'</small><div class="tradeStats">'+metrics+'</div></div><span class="tradeRole" tabindex="0" aria-label="'+p.role+'" data-tip="'+p.role+'">'+tradeRoleIcon(role)+'</span></div>'
+}
+function counterDialog(i){
+ const {a,club,f,reason}=Q.counterQuote(game,game.aiMarket.counters[i].id)
+ const action=()=>dispatch({type:'league-counter',counterId:a.id,expectedPrice:a.price},'scouts','Đã mua · '+f.name)
+ pop('Giá chốt · '+attr(club.name),(f?transferCard(f):'')+(a.refund?row('Đã hoàn',money(a.refund)):'')+note(reason||'Chốt trước khi hết tuần '+a.week+' để nhận quân ngay.'),cancel()+primary('Chốt ngay · '+money(a.price),reason?'':'acceptLeaguePrice()'))
+ window.acceptLeaguePrice=()=>modal.open&&action()
 }
 function leagueSearch(){
- return '<div class="line marketTools"><select id="findClub" aria-label="Phủ"><option value="">Tất cả phủ</option>'+game.competition.clubs.slice(1).map((c,i)=>'<option value="'+(i+1)+'">'+attr(c.name)+'</option>').join('')+'</select><select aria-label="Vai trò" id="findRole">'+roleOptions()+'</select><input id="findName" onkeydown="if(event.key===&quot;Enter&quot;)findRivals()" type="search" placeholder="Tên hoặc binh chủng">'+green(ink('search')+' Tìm','findRivals()')+'</div><div class="listArea tradeList" id="rivalRows">'+(game.aiMarket.bids||[]).map(a=>row(attr(a.name),(a.type==='league-sale'?'Chờ bán · ':'Đã hỏi mua · ')+money(a.price))).join('')+(game.aiMarket.answers||[]).map(t=>note(attr(t))).join('')+'</div>'
+ const counters=game.aiMarket.counters||[]
+ const replies=counters.map((a,i)=>{
+  const {club,f}=Q.counterQuote(game,a.id)
+  return row(attr(f?.name||club?.name)+' · Hết tuần '+a.week,green('Giá chốt · '+money(a.price),'counterDialog('+i+')'))
+ }).join('')
+ return '<div class="line marketTools"><select id="findClub" aria-label="Phủ"><option value="">Tất cả phủ</option>'+game.competition.clubs.slice(1).map((c,i)=>'<option value="'+(i+1)+'">'+attr(c.name)+'</option>').join('')+'</select><select aria-label="Vai trò" id="findRole">'+roleOptions()+'</select><input id="findName" onkeydown="if(event.key===&quot;Enter&quot;)findRivals()" type="search" placeholder="Tên hoặc binh chủng">'+green(ink('search')+' Tìm','findRivals()')+'</div><div class="listArea tradeList" id="rivalRows">'+replies+(game.aiMarket.bids||[]).map(a=>row(attr(a.name),(a.type==='league-sale'?'Chờ bán · ':a.held?'Đã giữ 1 chỗ · ':'Đã hỏi mua · ')+money(a.price))).join('')+(game.aiMarket.answers||[]).filter(t=>!counters.some(a=>a.message===t)).map(t=>note(attr(t))).join('')+'</div>'
 }
 function findRivals(){
  const ci=+$('#findClub').value,k=$('#findRole').value,q=$('#findName').value.trim().toLowerCase()
@@ -385,15 +399,15 @@ function findRivals(){
   if(!i||ci&&ci!==i)return ''
   return c.roster.map((f,j)=>{
    if(!Q.supported(f)||k&&Q.role(f)!==k||!(f.name+' '+Q.D.units[f.key].displayName).toLowerCase().includes(q))return ''
-   const sent=game.aiMarket.bids?.some(a=>a.fid===f.id)
-   return '<div class="tradeRow rivalDeal">'+transferCard(f)+'<div class="tradeClub">'+crest(i)+'<b>'+attr(shortName(c.name))+'</b></div><b class="tradePrice">'+ink('silver')+fmt(Q.value(game,f))+'</b>'+green(sent?'Đã gửi':game.week===20?'Hết hạn':'Hỏi mua',sent||game.week===20?'':'priceDialog('+i+','+j+',true)')+'</div>'
+   const sent=game.aiMarket.bids?.some(a=>a.fid===f.id),counter=(game.aiMarket.counters||[]).findIndex(a=>a.fid===f.id)
+   return '<div class="tradeRow rivalDeal">'+transferCard(f)+'<div class="tradeClub">'+crest(i)+'<b>'+attr(shortName(c.name))+'</b></div><b class="tradePrice">'+ink('silver')+fmt(Q.value(game,f))+'</b>'+(counter>=0?green('Giá chốt','counterDialog('+counter+')'):green(sent?'Đã gửi':game.week===20?'Hết hạn':'Hỏi mua',sent||game.week===20?'':'priceDialog('+i+','+j+',true)'))+'</div>'
   }).join('')
  }).join('')||note('Không tìm thấy đấu sĩ phù hợp.')
 }
 function demandBoard(){
  return h('Nhu cầu các phủ')+(game.aiMarket.news||[]).map(t=>note(attr(t))).join('')+'<div class="listArea tradeList">'+(Q.aiBoard(game).map(o=>{
   const i=numClub(o.clubId)
-  return b(crest(i)+'<div><b>'+attr(o.name)+'</b><span class="demandIcons">'+o.needs.map(k=>'<span class="neededRole" data-tip="'+Q.roles[k]+'">'+scoutIcon(k)+'</span>').join('')+'</span></div><div>Quỹ '+money(o.fund.free)+note('Trần lương '+money(o.wageCap))+'</div>Chào bán ›','saleList('+i+')','tradeRow demandDeal')
+  return b(crest(i)+'<div><b>'+attr(o.name)+'</b><span class="demandIcons">'+o.needs.map(k=>'<span class="neededRole" data-tip="'+Q.roles[k]+'">'+tradeRoleIcon(k)+'</span>').join('')+'</span></div><div>Quỹ '+money(o.fund.free)+note('Trần lương '+money(o.wageCap))+'</div>Chào bán ›','saleList('+i+')','tradeRow demandDeal')
  }).join('')||note('Chưa có phủ cần bổ sung quân.'))+'</div>'
 }
 function saleList(i){
@@ -413,11 +427,11 @@ function priceDialog(i,j,buy){
   submit.disabled=!!reason
   submit.textContent=(buy?'Hỏi mua':'Chào bán')+' · '+money(q.price)
   $('#dealText').textContent=a.percent+'% · '+(reason||q.chance.toLocaleString('vi-VN',{maximumFractionDigits:1})+'% đồng ý')
-  $('#dealNet').textContent=reason?'':buy?'Trừ bạc khi được đồng ý tuần sau.':'Tuần sau nếu bán được, nhận '+money(q.net)+(q.price>q.net?' · Phí bán sớm '+money(q.price-q.net):'')
+  $('#dealNet').textContent=reason?'':buy?'Giữ ngay '+money(q.price)+' và 1 chỗ. '+(q.chance===100?'Tuần sau nhận quân.':'Nếu bị từ chối, hoàn đủ bạc.'):'Tuần sau nếu bán được, nhận '+money(q.net)+(q.price>q.net?' · Phí bán sớm '+money(q.price-q.net):'')
   return {...a,expectedPrice:q.net}
  }
  pop((buy?'Hỏi mua · ':'Chào bán · ')+c.name,transferCard(f)+'<label class="priceControl">Giá thị trường '+money(base)+'<input type="range" id="dealRate" min="'+(buy?100:70)+'" max="'+ceiling+'" value="'+(buy?100:90)+'"><b id="dealText"></b></label>'+note('<span id="dealNet"></span>')+(buy?'':row('Quỹ còn',money(Q.aiBoard(game).find(o=>o.clubId===c.id)?.fund.free||0))),cancel()+primary('Gửi đề nghị','submitDeal()'))
  $('#dealRate').oninput=update
  update()
- window.submitDeal=()=>modal.open&&$('#dealRate')&&!modal.querySelector('.actions .red').disabled&&dispatch(update(),'scouts',buy?'Đã gửi yêu cầu mua':'Đã chào bán · Chờ tuần sau')
+ window.submitDeal=()=>modal.open&&$('#dealRate')&&!modal.querySelector('.actions .red').disabled&&dispatch(update(),'scouts',buy?'Đã giữ bạc và 1 chỗ':'Đã chào bán · Chờ tuần sau')
 }

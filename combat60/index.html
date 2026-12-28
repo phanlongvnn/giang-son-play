@@ -2028,12 +2028,14 @@ function dot(u,d,src){d=heldDamageB(u,d);d*=BQStats.damageMultiplier(u,{dot:1},s
   const incoming=amt;
   if(window.BQArcher)amt=BQArcher.absorb(t,amt);
   const blocked=incoming>amt||t.shield>0||t.guard>0;
+  // Quyết Tử giữ lại 1 HP. Phần sát thương bị chặn không sinh nộ.
+  const rageDamage=t.key==='nongbinh'&&!t.ghost&&t.lmEnd>G.t?Math.min(amt,Math.max(0,t.hp-1)):amt;
   t.hp-=amt;const c=chest(t),dir=src?Math.sign(t.x-src.x)||1:0;
   const bash=src?.key==='khienmay',lightHit=(bash||src?.key==='nguoinhai')&&!o.ult&&!src.actAnim;
   const hit4=!o.ult&&!!src&&!src.kheBasic;   // Bùi Khê có va chạm riêng
   t.flashA=(window.BQBladeFX?.on&&src?.key==='songkiem'&&o.ult)?(o.heavy?.22:.08):lightHit?.32:bash&&o.ult?.58:o.heavy?1:.7;if(hit4)t.flashA*=o.bb?.18:.42;t.hurtT=t.spr?.3:.16;if(o.kb&&!t.noKnock&&(o.heavy||o.ult))t.x=cl(t.x+dir*o.kb,ARENA.left+120,ARENA.right-120);if(o.heavy||o.ult)t.hurtBig=.3;   // đòn thường không đẩy lùi tức thì (chân trượt)t.rec=1;t.recD=dir||-t.face;
   {
- const fromHit=amt/t.max*100*CHG_HIT;
+ const fromHit=rageDamage/t.max*100*CHG_HIT;
  const drum=t.tactic5&&t.key==='trongtran'&&!t.ghost;
  const received=drum?fromHit*.9:fromHit;
 
