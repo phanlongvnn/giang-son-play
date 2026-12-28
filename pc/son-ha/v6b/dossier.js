@@ -92,6 +92,6 @@ function skillStrip(p,named=false){
  const rage=/\s*\((\d+) nộ\)/i.exec(desc.split(':')[0])
  const title=desc.split(':')[0].replace(rage?.[0]||'','')
  const label=title.split('·')[0].trim()
- return '<span class="skillTile" tabindex="0" data-tip="'+attr(desc)+'" aria-label="'+attr(desc)+'"><i class="skillIcon">'+skillImage(p,i)+(rage?'<em class="rageCost">'+rage[1]+' nộ</em>':'')+'</i><span>'+attr(label)+'</span>'+(named&&title.includes('·')?'<b>'+attr(title.slice(title.indexOf('·')+1).trim())+'</b>':'')+'</span>'
+ return '<span class="skillTile" tabindex="0" data-tip="'+attr(desc)+'" aria-label="'+attr(desc)+'"><i class="skillIcon">'+skillImage(p,i)+'</i><span>'+attr(label)+'</span>'+(named&&title.includes('·')?'<b>'+attr(title.slice(title.indexOf('·')+1).trim())+'</b>':'')+(rage?'<em class="rageCost">'+rage[1]+' nộ</em>':'')+'</span>'
  }).join('')+'</div>'
 }

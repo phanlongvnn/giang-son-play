@@ -53,6 +53,7 @@ function conditionHint(p){
  const change=x=>signed(Math.round(100*(x-1)))+'%'
  const text=[
   'Phong độ · '+fitness(p)+'% · Chỉ số '+signed(f.form||0)+'%',
+  ...(fitness(p)<70?['Cách hồi nhanh: Cho dự bị nghỉ 1 tuần hoặc nâng Y Quán.']:[]),
   'Thanh 0% tương ứng giảm '+v.formLimit+'% chỉ số.',
   'Mỗi ván −'+fmt(v.playCost)+'%, thua thêm −'+fmt(v.defeatCost)+'% trước Tâm lý và Y Quán.',
   'Nghỉ trọn tuần · Hồi '+fmt(Q.formRecovery(f))+' điểm % chỉ số, tối đa về mức gốc',

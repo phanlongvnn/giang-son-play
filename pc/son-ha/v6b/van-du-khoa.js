@@ -37,7 +37,8 @@ window.GSKheShow=(()=>{
   root.querySelectorAll('.kv-skill').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)})
   const s=skills[n],e=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
   root.querySelector('.kv-skill-desc').innerHTML=branches(s.slot).map(c=>'<p><b>'+e(c.name)+'</b> '+e(c.headline)+'. '+e(c.summary)+'</p>').join('')
-  const src='khe-'+s.slot.toLowerCase()+'.mp4'
+  const slug=s.slot.toLowerCase(),src='khe-'+slug+'.mp4',poster='khe-'+slug+'-poster.webp'
+  if(video.getAttribute('poster')!==poster)video.poster=poster
   if(video.getAttribute('src')!==src)video.src=src
   replay()
  }
@@ -56,7 +57,7 @@ window.GSKheShow=(()=>{
  }
  function html(){
   return `<div class="kv-stage">
-   <button type="button" class="kv-replay" aria-label="Xem lại chiêu"><video playsinline disablepictureinpicture></video></button>
+   <button type="button" class="kv-replay" aria-label="Xem lại chiêu"><video playsinline disablepictureinpicture preload="metadata" poster="khe-passive-poster.webp"></video></button>
    <button type="button" class="kv-audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9h4v6H2ZM9 9l4-4v14l-4-4Z" fill="currentColor"/><path class="wave" d="M16 9q3 3 0 6m3-10q7 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
   </div>
   <div class="kv-skills" role="group" aria-label="Chiêu thức">${skills.map((s,i)=>`<button type="button" class="kv-skill" onclick="GSKheShow.play(${i})"><img src="${s.icon}" alt="">${s.kind}</button>`).join('')}</div>

@@ -426,7 +426,7 @@ body {font-variant-numeric:tabular-nums}
  #game nav button{font-size:var(--c3);letter-spacing:0;padding-block:.68em}
  #game>footer .red{min-width:0;font-size:var(--c3)}
  #game>footer button:not(.red){padding:.42em .6em}
- #game .tournament .dateKey{display:none}
+ #game .tournament .dateKey{font-size:var(--c2)}
  #game{--left-panel:1.35fr}
  #game.manor .land{grid-template-rows:minmax(0,1fr) auto;align-content:center}
  #game.manor .land .quests{flex-direction:column;gap:.14em;padding:.45em}
@@ -476,9 +476,9 @@ body {font-variant-numeric:tabular-nums}
  :root .qs-book footer select{font-size:var(--c1);padding:.35em}
  :root .qs-book .qs-layout aside{padding:.6em}
 }
-/* Nộ cần nằm trên chân biểu tượng tuyệt chiêu */
+/* Nộ cần hiển thị thành thẻ gọn dưới tên chiêu, không che biểu tượng */
 #game .skillIcon,dialog .skillIcon{position:relative;display:block;line-height:0;font-style:normal}
-#game .skillTile .rageCost,dialog .skillTile .rageCost{position:absolute;left:1px;right:1px;bottom:1px;padding:.22em 0;border-radius:0 0 .3em .3em;background:color-mix(in srgb,var(--muc) 85%,transparent);color:var(--vang);font:700 var(--c1)/1 var(--sans);text-align:center;white-space:nowrap}
+#game .skillTile .rageCost,dialog .skillTile .rageCost{position:static;display:inline-block;margin-top:.12em;padding:.14em .5em;border-radius:2em;background:color-mix(in srgb,var(--muc) 88%,transparent);border:1px solid color-mix(in srgb,var(--vang) 55%,transparent);color:var(--vang);font:700 var(--c1)/1.1 var(--sans);text-align:center;white-space:nowrap}
 #game .talentTag{cursor:help}
 /* Quân sư báo cứu trợ khi bạc âm */
 :root #game.manor .qs-home .rescueDot{position:absolute;display:block!important;top:-.2em;right:-.2em;width:1.1em;height:1.1em;padding:0;border:2px solid var(--nga);border-radius:50%;background:var(--xau);box-shadow:0 0 0 3px color-mix(in srgb,var(--xau) 33%,transparent)}
@@ -519,7 +519,9 @@ body {font-variant-numeric:tabular-nums}
 #popup.commandRoom .behaviorBar button{padding-inline:.42em}
 
 /* Chỉ số dùng chung. Tên nằm ở alt và chú thích khi trỏ hoặc dùng phím. */
-.coreStats>div{display:flex;align-items:center;justify-content:center;gap:.32em}
+.coreStats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08em}
+.coreStats .statHead{display:inline-flex;align-items:center;gap:.24em;line-height:1.1}
+.coreStats .statName{font:600 var(--c1)/1 var(--sans);color:var(--muc-2);white-space:nowrap}
 :is(.coreStats,.tradeStats) img[src="gs-heart.webp"]{filter:hue-rotate(189deg) saturate(1.65) brightness(1.4)}
 :is(.coreStats,.tradeStats) img[src="gs-attack.webp"]{filter:hue-rotate(224deg) saturate(2) brightness(1.8)}
 :is(.coreStats,.tradeStats) img[src="gs-armor.webp"]{filter:hue-rotate(45deg) brightness(1.5)}
@@ -541,8 +543,9 @@ body {font-variant-numeric:tabular-nums}
 #game.market .marketBio .marketTalent{background:none;align-items:start;flex-direction:column;gap:.2em;padding:.4em 0;font-size:.91em;border-block:1px solid var(--dong)}
 .marketBio .marketTalent>svg,.marketBio .rule svg{display:none}
 .marketBio .marketTalent>b{display:flex;gap:.3em;align-items:center;margin:0}
-.marketBio .coreStats{grid-template-columns:1fr 1fr;gap:.32em}
-#game.market .marketBio .coreStats>div{justify-content:start;padding:.4em .18em;background:none;border:none}
+.marketBio .coreStats{grid-template-columns:1fr 1fr;gap:.24em .42em}
+#game.market .marketBio .coreStats>div{flex-direction:column;align-items:flex-start;justify-content:center;gap:.08em;padding:.22em .28em;background:color-mix(in srgb,var(--giay) 42%,transparent);border:0;border-bottom:1px solid color-mix(in srgb,var(--dong) 35%,transparent)}
+#game.market .marketBio .coreStats .statName{font-size:var(--c1)}
 .marketBio .coreStats img,.tradePerson .tradeStats img.miniArt,.tradeStats .mark-purse{width:1.32em;height:1.32em;flex:none}
 .tradeRole .mark,.neededRole .mark{color:var(--dong-dam);fill:currentColor;stroke:none}
 #game.market .marketBio .coreStats strong{font-size:1.04em}

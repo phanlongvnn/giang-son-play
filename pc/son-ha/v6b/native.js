@@ -41,7 +41,7 @@ function metricAttr(n=0,title=''){
 function metrics(p,known=true){
  const d=p.sheet||dossiers[p.key]
  const people=p.source?statGroup(p.source):[],current=p.source&&!p.practiceStats?Q.resolved(p.source,people):null
- return '<div class="coreStats">'+[['heart','Máu',p.hp,'hp'],['attack','Công',p.atk,'attack'],['armor','Giáp',p.armor,'armor'],['speed','Tốc đánh',d.attackRate,'attackRate']].map(([k,title,v,key])=>'<div '+(s.season&&stock().includes(p)?marketStatAttr(p,key):current?liveAttr(p.source,key,people,known):known?metricAttr(d.baseDelta[key],title):'tabindex="0" data-tip="'+title+'"')+'><img class="miniArt" src="gs-'+k+'.webp" alt="'+title+'"><strong>'+fmt(current?.[key]??v)+'</strong></div>').join('')+'</div>'
+ return '<div class="coreStats">'+[['heart','Máu','Máu',p.hp,'hp'],['attack','Công','Công',p.atk,'attack'],['armor','Giáp','Giáp',p.armor,'armor'],['speed','Tốc đánh','Tốc',d.attackRate,'attackRate']].map(([k,title,shortLabel,v,key])=>'<div '+(s.season&&stock().includes(p)?marketStatAttr(p,key):current?liveAttr(p.source,key,people,known):known?metricAttr(d.baseDelta[key],title):'tabindex="0" data-tip="'+title+'"')+'><span class="statHead"><img class="miniArt" src="gs-'+k+'.webp" alt="'+title+'"><span class="statName">'+shortLabel+'</span></span><strong>'+fmt(current?.[key]??v)+'</strong></div>').join('')+'</div>'
 }
 function asFighter(p){
  const f=copy(p.source||samples[p.key])
@@ -191,10 +191,11 @@ function mobileRecruitTraits(p){
  return '<div class="marketTraits">'+row('Thể trạng',scoutedTrait(p.source,'physique'))+row('Tâm lý',scoutedTrait(p.source,'mental'))+'</div>'
 }
 function recruitRows(list,p){
- const header='<div class="recruitHead"><b>Đấu sĩ</b><b tabindex="0" data-tip="Lực cá nhân ước tính, chưa cộng Aura đội. Biểu tượng song kiếm chỉ lực chiến.">Lực</b><b tabindex="0" data-tip="Thể trạng cao giúp giảm nguy cơ chấn thương.">Thể trạng</b><b tabindex="0" data-tip="Tâm lý ảnh hưởng mức mất và hồi phong độ.">Tâm lý</b><b>Lương/tuần</b><b>Phí ký</b></div>'
+ const locked=s.season&&s.scout<2
+ const header='<div class="recruitHead"><b>Đấu sĩ</b><b tabindex="0" data-tip="Lực cá nhân ước tính, chưa cộng Aura đội. Biểu tượng song kiếm chỉ lực chiến.">Lực</b><b tabindex="0" data-tip="'+(locked?'Nâng Thám Báo lên cấp 2 để soi Thể trạng.':'Thể trạng cao giúp giảm nguy cơ chấn thương.')+'">Thể trạng'+(locked?' <i class="scoutLock" aria-hidden="true"></i>':'')+'</b><b tabindex="0" data-tip="'+(locked?'Nâng Thám Báo lên cấp 2 để soi Tâm lý.':'Tâm lý ảnh hưởng mức mất và hồi phong độ.')+'">Tâm lý'+(locked?' <i class="scoutLock" aria-hidden="true"></i>':'')+'</b><b>Lương/tuần</b><b>Phí ký</b></div>'
  return header+list.map(q=>{
   const score=key=>{
-   if(s.season&&s.scout<2)return '<em class="tier" data-tip="Nâng Thám Báo lên cấp 2 để xem.">?</em>'
+   if(locked)return '<em class="tier tierLocked" data-tip="Nâng Thám Báo lên cấp 2 để xem.">–</em>'
    const n=s.season?Q.traitTier(q.source,key):q.sheet?.[key]||3
    return '<em class="tier tier'+n+'">' +traitText(key,n)+'</em>'
   }

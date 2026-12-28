@@ -1,7 +1,9 @@
-.manor .village.live-yard{isolation:isolate;background:var(--nen-2)}
+.manor .village.live-yard{isolation:isolate}
 .village:not(.live-yard)>:is(.yard-scene,.yard-unit,.yard-hour),
 .village.live-yard>.villager{display:none!important}
-.village.live-yard>.yard-scene{position:absolute;left:0;top:-9.2593%;width:100%;height:118.5185%;display:block;pointer-events:none;z-index:-1}
+.village.live-yard>.yard-scene{position:absolute;left:0;top:-9.2593%;width:100%;height:118.5185%;display:block;pointer-events:none;z-index:-1;opacity:0;transition:opacity .32s ease-out}
+.village.live-yard.yard-ready>.yard-scene{opacity:1}
+@media(prefers-reduced-motion:reduce){.village.live-yard>.yard-scene{transition:none}}
 .manor .live-yard button.yard-hour{
  position:absolute;left:50%;top:2.6%;transform:translateX(-50%);display:grid;place-items:center;
  width:clamp(30px,4.5cqw,54px);min-width:0;height:auto;min-height:0;aspect-ratio:1;

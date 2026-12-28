@@ -775,7 +775,7 @@ function members(){
     btn.type='button'
     btn.dataset.unit=key
     btn.dataset.id=p.id
-    btn.dataset.tip=p.name+' · '+p.type+' · '+p.power+' lực · Phong độ '+fitness(p)+'%'
+    btn.dataset.tip=p.name+' · '+p.type+' · '+p.power+' lực · Phong độ '+fitness(p)+'%'+(fitness(p)<40?' · Nghỉ 1 tuần hoặc nâng Y Quán để hồi':'')
     btn.setAttribute('aria-label',p.name+' · '+p.type)
     btn.onclick=()=>showUnit(p.id)
     if(fitness(p)<40){
@@ -833,6 +833,8 @@ function animate(now){
 function showScene(show){
   if(!stage)return
   stage.classList.toggle('live-yard',show)
+  if(show)requestAnimationFrame(()=>{if(stage?.classList.contains('live-yard'))stage.classList.add('yard-ready')})
+  else stage.classList.remove('yard-ready')
   for(const unit of stage.querySelectorAll('.villager')){
     unit.hidden=show
     const art=unit.querySelector('.actor')
@@ -891,6 +893,7 @@ function update(){
     stage=next
     visible=true
     if(stage){
+      if(localTime()===3)stage.style.backgroundImage='url('+new URL('preview-night.webp',assets).href+')'
       members()
       visibility.observe(stage)
       if(!loading)start().catch(error=>{showScene(false);console.warn('Phủ dùng tranh tĩnh',error.message)})

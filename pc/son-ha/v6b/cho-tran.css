@@ -91,8 +91,8 @@ body #combat:not([hidden]){
 }
 body #combat:not([hidden])::before{
  content:"";grid-area:1/1;pointer-events:none;
- background:url(tung-lau.webp) left center,url(tung-lau.webp) right center;
- background-size:var(--wings) 100%;background-repeat:no-repeat
+ background:linear-gradient(90deg,color-mix(in srgb,var(--nen) 62%,transparent),transparent 18%,transparent 82%,color-mix(in srgb,var(--nen) 62%,transparent)),url(tung-lau.webp) left center,url(tung-lau.webp) right center;
+ background-size:100% 100%,var(--wings) 100%,var(--wings) 100%;background-repeat:no-repeat
 }
 body #combat>iframe{
  grid-area:1/1;place-self:center;box-sizing:content-box;

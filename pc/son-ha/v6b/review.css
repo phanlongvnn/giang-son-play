@@ -1,14 +1,16 @@
 
 .market .marketList{gap:.34em;padding:0 .24em .24em}
 .market .marketList .recruit,.market .recruitHead{
- display:grid;grid-template-columns:minmax(0,1fr) 8% 13% 11% 15% 10%;
- align-items:center;text-align:center;column-gap:.38em;padding:.38em .65em;
+ display:grid;grid-template-columns:minmax(0,1fr) 10% 14% 13% 13% 12%;
+ align-items:center;justify-items:center;text-align:center;column-gap:.34em;padding:.38em .65em;
  font-variant-numeric:tabular-nums;flex:none;border:1px solid var(--dong)
 }
 .market .recruitHead{background:var(--nga-2);color:var(--muc);position:sticky;top:0;z-index:2}
-.recruitHead b{font-size:var(--c2)}
-.recruitHead b:first-child,.recruit .who{text-align:left}
-.recruitHead b:last-child{text-align:right}
+.recruitHead b{font-size:var(--c2);white-space:nowrap}
+.recruitHead b:first-child,.recruit .who{justify-self:start;text-align:left}
+.recruitHead b:last-child,.recruit strong.marketPrice{justify-self:end;text-align:right}
+.recruitHead .scoutLock{display:inline-block;width:.88em;height:.88em;vertical-align:-.12em;margin-left:.15em;background:url(gs-lock.webp) center/contain no-repeat;opacity:.85}
+.recruit .tierLocked{opacity:.48;font-weight:500}
 .recruit .who{display:flex;gap:.58em;align-items:center;min-width:0}
 .recruit .who small{display:block;font-size:var(--c2);font-weight:400}
 .recruit .who .face{flex:none}
@@ -51,14 +53,15 @@
 
 .portraits button.bare{border-radius:0;display:grid;justify-items:center}
 .portraits button.bare em{position:static;line-height:1.1;width:100%}
-.dateKey{display:flex;gap:.35em;align-items:center;margin-left:auto;white-space:nowrap}
-.dateKey i{height:.8em;width:.8em;background:var(--vang);border:1px solid var(--dong-dam)}
+.weekLegend{display:flex;justify-content:flex-end;margin:-.24em 0 -.12em}
+.dateKey{display:flex;gap:.45em;align-items:center;margin-left:auto;white-space:nowrap;font-size:var(--c2);color:var(--muc-2)}
+.dateKey i{height:.78em;width:.78em;background:var(--vang);border:1px solid var(--dong-dam);border-radius:1px}
 .dateKey i:nth-child(2){background:var(--ngoc)}
 .dateKey i:last-child{background:var(--son)}
 .tierBanner3{background:var(--pham-2)}
 .tierBanner2{background:var(--son-dam);border:3px double var(--vang)}
 .tierBanner1{background:var(--son-dam);border:3px double var(--vang)}
-@media(max-width:1100px){.dateKey{display:none}}
+@media(max-width:900px){.dateKey{display:none}}
 
 .squad .detail .skillStrip .skillTile img{width:clamp(44px,8.4vh,96px);height:auto;flex:none}
 

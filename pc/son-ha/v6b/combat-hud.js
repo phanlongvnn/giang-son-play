@@ -18,7 +18,8 @@
 
  const marks=new WeakMap()
  function mount(k){
-  const ink=new PIXI.Graphics(),rim=new PIXI.Graphics()
+  const halo=new PIXI.Graphics(),ink=new PIXI.Graphics(),rim=new PIXI.Graphics()
+  k.c.addChildAt(halo,k.c.getChildIndex(k.base))
   k.c.addChildAt(rim,k.c.getChildIndex(k.base))
   k.c.addChildAt(ink,k.c.getChildIndex(k.base))
   k.base.visible=false
@@ -33,20 +34,37 @@
     cap.children[2].style.fill=0xffedcb
    }
   }
-  const m={ink,rim,keys}
+  const m={halo,ink,rim,keys,lift:0}
   marks.set(k,m)
   return m
  }
  HOOK.on('hud',()=>{
   if(!HUD.cards?.length)return
+  const now=performance.now()
   for(const k of HUD.cards){
    if(!k.base)continue
-   const mark=marks.get(k)||mount(k),{ink,rim,keys}=mark,u=k.u,dead=u.st==='dead',manual=k.me&&!G.auto
+   const mark=marks.get(k)||mount(k),{halo,ink,rim,keys}=mark,u=k.u,dead=u.st==='dead',manual=k.me&&!G.auto
    const cost=u.d.cost||100,full=!dead&&u.rage>=cost,R=k.R
    if(keys)keys.visible=manual&&!dead
    if(k.glow)k.glow.visible=false
    k.c.alpha=dead?.48:1
-   if(!manual)k.c.scale.set(k.me?.94:.9)
+   const readyManual=manual&&full
+   const targetLift=readyManual?-8:0
+   mark.lift+=(targetLift-mark.lift)*.22
+   if(Math.abs(targetLift-mark.lift)<.15)mark.lift=targetLift
+   k.c.y=k.y+mark.lift
+   if(readyManual){
+    const pulse=.55+.45*Math.sin(now*.0085)
+    k.c.scale.set(1.03+.025*pulse)
+    halo.visible=true
+    halo.clear()
+     .circle(0,0,R+13+3*pulse).stroke({color:0xffd866,width:5,alpha:.22+.24*pulse})
+     .circle(0,0,R+9).stroke({color:0xfff1b8,width:2.4,alpha:.62+.35*pulse})
+   }else{
+    halo.visible=false
+    if(!manual)k.c.scale.set(k.me?.94:.9)
+    else k.c.scale.set(1)
+   }
 
    // Invalidate only when the visible fill moves, even during gradual regeneration.
    const w=k.bw-6,y=R+8,hp=Math.round(w*cl(u.hp/u.max))

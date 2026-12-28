@@ -81,7 +81,7 @@
 #popup .planList .scoutSeal{flex-shrink:0}
 
 /* Cơ sở trong phủ */
-.estateScene{display:block;aspect-ratio:16/9;width:100%;background-size:201% 201%;box-shadow:inset 0 0 0 1px var(--dong-dam),inset 0 0 .6em color-mix(in srgb,var(--son-dam) 44%,transparent)}
+.estateScene{display:block;aspect-ratio:16/9;width:100%;background-color:var(--giay-3);background-size:201% 201%;box-shadow:inset 0 0 0 1px var(--dong-dam),inset 0 0 .6em color-mix(in srgb,var(--son-dam) 44%,transparent)}
 .estate1{background-image:url(phu-estate-1.webp)}
 .estate2{background-image:url(phu-estate-2.webp)}
 .workshop button:has(.estateScene){display:grid;grid-template-columns:46% 1fr;grid-template-rows:1fr 1fr;padding:.35em .55em;gap:.25em .75em;container-type:size;overflow:hidden}

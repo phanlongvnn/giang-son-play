@@ -33,6 +33,7 @@ function toast(t){
  toastTimer=setTimeout(()=>el.hidden=true,2600)
 }
 function hideHint(){clearTimeout(tipTimer);$('#hint').hidden=true;tipSource=null}
+document.addEventListener('pointerdown',hideHint,true)
 function hint(e){
  const a=e.target.closest('[data-tip]')
  if(tipSource===a)return

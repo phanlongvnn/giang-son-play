@@ -35,7 +35,7 @@ function toggleLeaguePane(button){
 }
 function seasonStrip(){
  const weeks=Array.from({length:20},(_,i)=>weekHint(fixtureData(i+1))).join('')
- return '<div class="weekStrip"><strong class="openDates">'+stamp('scroll')+' Lịch mùa</strong>'+weeks+'</div>'
+ return '<div class="weekStrip"><strong class="openDates">'+stamp('scroll')+' Lịch mùa</strong>'+weeks+'</div><div class="weekLegend"><small class="dateKey"><i></i>Lôi Đài / Chợ Gò <i></i>Cúp Quốc gia <i></i>Tuần này</small></div>'
 }
 // Read fixture order, not insertion order. Cup and arena results have their own records.
 function lastFive(id){
@@ -64,7 +64,7 @@ function domesticTable(){
   const cols=[j+1,crest(i)+'<b>'+attr(clubs[i])+'</b>',lastFive(r.id),r.played,r.won,r.drawn,r.lost,r.gamesWon+'–'+r.gamesLost,signed(r.gamesWon-r.gamesLost),r.points]
   return b(cols.map((x,k)=>k===2?x:'<span>'+x+'</span>').join(''),'clubInfo('+i+')','tableLine'+(self?' myClub':i===s.opp?' nextClub':''),r.name+' · Xem chi tiết')
  }).join('')
- return '<div class="pair">'+h(names[game.tier])+note('Hạng '+(rows.findIndex(r=>r.id==='player')+1)+' / '+rows.length+' · '+leagueWeeks.length+' vòng'+(gap?' · Kém đầu bảng '+gap+' điểm':first?' · Dẫn đầu':' · Bằng điểm đầu bảng'))+'</div><div class="leagueTable grow"><div class="tableLine columnNames">'+head+'</div>'+content+'</div><div class="line">'+act(stamp('chart')+' Cá nhân','leaders()')+act(stamp('medal')+' Vinh danh','seasonAwards()')+act(stamp('scales')+' Luật hạng','rankRules()')+'<small class="dateKey"><i></i>Lôi Đài <i></i>Cúp <i></i>Tuần này</small></div>'
+ return '<div class="pair">'+h(names[game.tier])+note('Hạng '+(rows.findIndex(r=>r.id==='player')+1)+' / '+rows.length+' · '+leagueWeeks.length+' vòng'+(gap?' · Kém đầu bảng '+gap+' điểm':first?' · Dẫn đầu':' · Bằng điểm đầu bảng'))+'</div><div class="leagueTable grow"><div class="tableLine columnNames">'+head+'</div>'+content+'</div><div class="line">'+act(stamp('chart')+' Cá nhân','leaders()')+act(stamp('medal')+' Vinh danh','seasonAwards()')+act(stamp('scales')+' Luật hạng','rankRules()')+'</div>'
 }
 function cupTree(){
  const cup=game.competition.cup,ids=Q.standings(game).map(r=>r.id)

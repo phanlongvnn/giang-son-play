@@ -1,6 +1,6 @@
 #game.manor button.mainQuest{
- position:absolute;transform:none;z-index:4;right:2.2%;top:calc(var(--above, 0%) + 3.4%);width:34%;max-height:25%;display:flex;align-items:center;gap:.7em;text-align:left;
- padding:.6em .95em;font-size:var(--c3);color:var(--nen-2);white-space:normal;
+ position:absolute;transform:none;z-index:4;right:2.2%;top:calc(var(--above, 0%) + 3.4%);width:34%;height:auto;max-height:none;display:flex;align-items:center;gap:.7em;text-align:left;
+ padding:.52em .88em;font-size:var(--c3);color:var(--nen-2);white-space:normal;
  background:var(--sheet);border:1px solid var(--dong);border-radius:0;box-shadow:inset 0 0 0 3px var(--giay-2),0 0 0 1px var(--dong-dam),0 3px 9px color-mix(in srgb,var(--nen) 40%,transparent)
 }
 #game.manor .mainQuest>span{flex:1;min-width:0;display:grid;gap:.12em}
