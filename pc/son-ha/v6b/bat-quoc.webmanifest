@@ -1,0 +1,17 @@
+{
+  "id": "../../../",
+  "name": "Bát Quốc · Mùa giải Long Vân",
+  "short_name": "Bát Quốc",
+  "lang": "vi",
+  "start_url": "./season.html?opening=1",
+  "scope": "../../../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c2624",
+  "theme_color": "#0c2624",
+  "icons": [
+    {"src":"bat-quoc-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"bat-quoc-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"bat-quoc-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

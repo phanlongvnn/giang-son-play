@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bát Quốc · Mùa giải Long Vân · V6B</title>
+<link rel="manifest" href="bat-quoc.webmanifest">
+<meta name="theme-color" content="#0c2624" media="(pointer:coarse)">
 <link rel="icon" href="../drum.svg">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="cho-tran.css">
@@ -59,6 +61,8 @@ html.phone #combat .combatHelp{display:none}
  window.visualViewport?.addEventListener('resize',refresh)
  for(const name of ['fullscreenchange','webkitfullscreenchange'])
   document.addEventListener(name,refresh)
+ // Android launches the installed game in fullscreen without a gesture.
+ if(matchMedia("(display-mode: fullscreen)").matches)return
  function expand(event){
   if(attempted||!event.isTrusted||document.fullscreenElement||document.webkitFullscreenElement)return
   const request=root.requestFullscreen||root.webkitRequestFullscreen
