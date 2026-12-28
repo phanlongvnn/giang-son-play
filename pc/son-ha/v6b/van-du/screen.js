@@ -225,7 +225,7 @@ addEventListener('keydown',e=>{
  }
  if(/^[1-6]$/.test(e.key))api.go(routes[+e.key-1]);
  if(e.key==='Escape')api.go('phu');
- if(e.key.toLowerCase()==='b')parent.GSAdvisor.book(document);
+ if(e.key.toLowerCase()==='b')parent.GSAdvisor.book(parent.document);
  if(e.key.toLowerCase()==='m')api.settings()
 });
 // Căn theo giao diện cha cả khi chiều cao thanh công cụ đổi sau khi tải font.
