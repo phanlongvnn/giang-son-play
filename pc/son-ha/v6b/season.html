@@ -26,17 +26,39 @@ html.phone #combat .combatHelp{display:none}
  if(!navigator.maxTouchPoints||!matchMedia('(pointer:coarse) and (hover:none)').matches||
     !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))return
  root.classList.add('phone')
- // Observe the fixed container, not its children, so the frame never sizes itself.
+ // Browser bars can settle a few frames after a tab becomes visible.
+ let attempted=false,raf,timer
+ function fit(){
+  const box=document.getElementById('combat')
+  if(!box||box.hidden||document.hidden)return
+  const {width,height}=box.getBoundingClientRect()
+  if(!width||!height)return
+  box.style.setProperty('--arena-w',width+'px')
+  box.style.setProperty('--arena-h',height+'px')
+ }
+ function refresh(){
+  cancelAnimationFrame(raf)
+  raf=requestAnimationFrame(fit)
+  clearTimeout(timer)
+  timer=setTimeout(fit,350)
+ }
  document.addEventListener('DOMContentLoaded',()=>{
   const box=document.getElementById('combat')
-  if(!box)return
-  new ResizeObserver(([{contentRect:{width,height}}])=>{
-   if(!width||!height)return
-   box.style.setProperty('--arena-w',width+'px')
-   box.style.setProperty('--arena-h',height+'px')
-  }).observe(box)
+  if(box)new ResizeObserver(fit).observe(box)
  })
- let attempted=false
+ // Returning from another tab can end fullscreen. Only retry on a new gesture.
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)attempted=false
+  else refresh()
+ })
+ window.addEventListener('pageshow',event=>{
+  if(event.persisted)attempted=false
+  refresh()
+ })
+ window.addEventListener('resize',refresh)
+ window.visualViewport?.addEventListener('resize',refresh)
+ for(const name of ['fullscreenchange','webkitfullscreenchange'])
+  document.addEventListener(name,refresh)
  function expand(event){
   if(attempted||!event.isTrusted||document.fullscreenElement||document.webkitFullscreenElement)return
   const request=root.requestFullscreen||root.webkitRequestFullscreen
@@ -49,11 +71,11 @@ html.phone #combat .combatHelp{display:none}
    }).catch(()=>{}) // Embedded browsers may allow neither operation.
   }catch{}
  }
- // The opening menu lives in a same-origin iframe. Its taps do not bubble out.
+ // Menu and arena taps do not bubble out of their same-origin frames.
  document.addEventListener('click',expand,true)
  document.addEventListener('load',event=>{
   const frame=event.target
-  if(frame.id==='campaign-opening')frame.contentDocument?.addEventListener('click',expand,true)
+  if(frame instanceof HTMLIFrameElement)frame.contentDocument?.addEventListener('click',expand,true)
  },true)
 })()
 </script>
