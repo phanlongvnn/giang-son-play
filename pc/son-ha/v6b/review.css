@@ -288,7 +288,8 @@ html.phone #game.market .marketList .marketLevel{font-size:13px}
 html.phone #game.market .marketList{gap:.16em}
 html.phone #game.market .marketList .recruit .marketPrice{justify-content:center}
 html.phone #game.market .marketList .recruit .who .face{width:2.55em;height:2.55em}
-html.phone #game.market .marketTraits{
- display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2em .6em;padding:.5em 0;
- border-top:1px solid var(--dong);color:var(--ngoc);font:700 14px/1.35 var(--sans)
-}
+html.phone #game.market .marketBio{gap:.25em}
+html.phone #game.market .marketBio>*{flex-shrink:0}
+html.phone #game.market .marketTraits{color:var(--ngoc)}
+html.phone #game.market .marketTraits .rule{padding-block:.34em}
+html.phone #game.market .marketTraits .rule strong{color:var(--ngoc)}
