@@ -8,6 +8,55 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="cho-tran.css">
 <script defer src='gs-visit.js?gs=2'></script>
+<style>
+/* On phones the browser bars can occupy part of 100vh. Size both
+   the arena and its decorative border from the same visible box. */
+html.phone body #combat:not([hidden]){
+ inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ --foot:clamp(36px,5.15dvh,75px);
+ --space:calc(var(--arena-h,100dvh) - var(--foot) - 2 * var(--rim));
+ --field:min(var(--arena-w,100vw) - 2 * var(--rim),var(--space) * 16 / 9);
+ --wings:max(var(--arena-w,100vw) - var(--field) - 2 * var(--rim),.32 * (var(--arena-h,100dvh) - var(--foot)));
+}
+html.phone #combat .combatHelp{display:none}
+</style>
+<script>
+;(()=>{
+ const root=document.documentElement
+ if(!navigator.maxTouchPoints||!matchMedia('(pointer:coarse) and (hover:none)').matches||
+    !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))return
+ root.classList.add('phone')
+ // Observe the fixed container, not its children, so the frame never sizes itself.
+ document.addEventListener('DOMContentLoaded',()=>{
+  const box=document.getElementById('combat')
+  if(!box)return
+  new ResizeObserver(([{contentRect:{width,height}}])=>{
+   if(!width||!height)return
+   box.style.setProperty('--arena-w',width+'px')
+   box.style.setProperty('--arena-h',height+'px')
+  }).observe(box)
+ })
+ let attempted=false
+ function expand(event){
+  if(attempted||!event.isTrusted||document.fullscreenElement||document.webkitFullscreenElement)return
+  const request=root.requestFullscreen||root.webkitRequestFullscreen
+  if(!request)return
+  attempted=true
+  try{
+   Promise.resolve(request.call(root,{navigationUI:'hide'})).then(()=>{
+    if(document.fullscreenElement||document.webkitFullscreenElement)
+     return screen.orientation?.lock?.('landscape')
+   }).catch(()=>{}) // Embedded browsers may allow neither operation.
+  }catch{}
+ }
+ // The opening menu lives in a same-origin iframe. Its taps do not bubble out.
+ document.addEventListener('click',expand,true)
+ document.addEventListener('load',event=>{
+  const frame=event.target
+  if(frame.id==='campaign-opening')frame.contentDocument?.addEventListener('click',expand,true)
+ },true)
+})()
+</script>
 </head>
 <body>
 <main id="game"></main><div class="v6Boot" role="status"><img src="../../../intro/assets/crest-final-red-v5.png" alt=""><h2>GIANG SƠN</h2><p>Đang tải tài nguyên…</p><i></i></div>
