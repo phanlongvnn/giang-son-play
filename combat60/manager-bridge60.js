@@ -8,9 +8,37 @@
  function damageFactor(src,t){let v=1;const e=src?.managerEdict,def=input?.edictDefinition||{};if(e==='danh-nhanh-thang-gon')v*=G.clock<def.switchSeconds?1+def.earlyDamageRate:1-def.lateDamagePenalty;if(e==='dut-diem-ke-yeu')v*=t.hp/t.max<def.targetHpThreshold?1+def.lowHpDamageRate:1-def.highHpDamagePenalty;if(t?.managerEdict==='giu-tran-chac-quan')v*=1-def.damageReduction;return v}
  // Thiên phú 120. State belongs to one combat unit and resets with each payload.
  const tile=200, live=u=>u?.tp&&u.st!=='dead'&&u.hp>0
- const bonus=(u,k,a,b,c)=>[0,a,b,c][u?.managerFx?.['tp'+k]||0]||0
+ function bonus(u,k,a,b,c){
+  switch(u?.managerFx?.['tp'+k]){case 1:return a;case 2:return b;case 3:return c;default:return 0}
+ }
  const friends=(u,range=Infinity)=>G.units.filter(v=>v!==u&&live(v)&&v.side===u.side&&dist(u,v)<=range*tile)
- const foes=(u,range=Infinity)=>G.units.filter(v=>live(v)&&v.side!==u.side&&dist(u,v)<=range*tile)
+ // Keep G.units order for ties. Only select an ally when the transfer is due.
+ function transferRage(u,share){
+  let target=null
+  for(const v of G.units)if(v!==u&&live(v)&&v.side===u.side&&(!target||v.rage<target.rage))target=v
+  if(!target)return
+  const n=share?Math.min(u.rage,100-target.rage,bonus(u,99,6,10,16)):bonus(u,60,6,10,16)
+  ragePlus(target,n)
+  if(share)ragePlus(u,-n)
+ }
+ function nearbyEnemies(u,limit){
+  let count=0
+  for(const v of G.units)if(v.side!==u.side&&live(v)&&dist(u,v)<=tile&&++count===limit)break
+  return count
+ }
+ function teamSpeed(u){
+  let count=0,global=0,near=0
+  for(const v of G.units){
+   if(v===u||v.side!==u.side||!live(v))continue
+   count++
+   if(v.managerFx.tp100)global=Math.max(global,bonus(v,100,.05,.09,.14))
+   if(v.managerFx.tp62&&dist(u,v)<=tile*2)near=Math.max(near,bonus(v,62,.06,.1,.15))
+  }
+  return count>=2?Math.max(global,near):global
+ }
+ let dangerPending=false
+ const dangerQueue=[]
+ const byHealth=(a,b)=>a.hp/a.max-b.hp/b.max
  const ragePlus=(u,n)=>{u.rage=Math.min(100,Math.max(0,u.rage+n))}
  const clearCC=u=>{u.stun=0;if(u.sx){delete u.sx.stun;delete u.sx.silence}}
  function talentHeal(src,u,n,label){
@@ -24,6 +52,7 @@
   u.tp.shields.push({hp:u.max*rate,end:G.clock+seconds})
  }
  function setupTalents(){
+  dangerPending=false;dangerQueue.length=0
   for(const {u} of initial){
    u.tp={hits:0,casts:0,chain:0,fallen:0,still:0,x:u.x,y:u.y,shields:[],regen:20,supply:8,share:6,ready:0,basePower:u.d.skillBonus}
    u.d.range+=(u.managerFx.rng||0)*tile
@@ -57,20 +86,20 @@
  function talentStep(u,dt){
   if(!live(u))return
   const m=u.tp,f=u.managerFx,t=G.clock
-  m.shields=m.shields.filter(s=>s.hp>0&&s.end>t)
+  if(m.shields.length){
+   let keep=0
+   for(const shield of m.shields)if(shield.hp>0&&shield.end>t)m.shields[keep++]=shield
+   m.shields.length=keep
+  }
   if(Math.hypot(u.x-m.x,u.y-m.y)>1){m.still=0;m.x=u.x;m.y=u.y}else m.still+=dt
   if(f.tp37&&t>=m.regen+1&&m.regen<28){m.regen++;talentHeal(u,u,u.max*bonus(u,37,.01,.016,.024),'Bền Chí')}
   if(f.tp88&&t>5)ragePlus(u,dt*bonus(u,88,1,1.6,2.4))
-  for(const [id,k,interval] of [[60,'supply',8],[99,'share',6]])if(f['tp'+id]&&t>=m[k]){
-   m[k]+=interval
-   const v=friends(u).sort((a,b)=>a.rage-b.rage)[0]
-   if(v){const n=id===60?bonus(u,60,6,10,16):Math.min(u.rage,100-v.rage,bonus(u,99,6,10,16));ragePlus(v,n);if(id===99)ragePlus(u,-n)}
-  }
-  if(f.tp50&&!m.charged&&foes(u,1).length){m.charged=true;shieldFor(u,bonus(u,50,.08,.14,.2),5)}
-  const allies=friends(u)
+  if(f.tp60&&t>=m.supply){m.supply+=8;transferRage(u,false)}
+  if(f.tp99&&t>=m.share){m.share+=6;transferRage(u,true)}
+  if(f.tp50&&!m.charged&&nearbyEnemies(u,1)){m.charged=true;shieldFor(u,bonus(u,50,.08,.14,.2),5)}
   let as=1+(u.hp<u.max*.35?bonus(u,33,.15,.25,.4):0)+m.chain*bonus(u,52,.03,.05,.08)
   as+=t<8?-bonus(u,86,.1,.16,.24):bonus(u,86,.09,.15,.22)
-  as+=Math.max(0,...allies.map(v=>Math.max(bonus(v,100,.05,.09,.14),allies.length>=2&&dist(u,v)<=tile*2?bonus(v,62,.06,.1,.15):0)))
+  as+=teamSpeed(u)
   if(m.chillEnd>t)as-=m.chill
   if(f.tp110)as+=Math.min(5,Math.floor(t/5))*.05
   u.d.cd/=Math.max(.2,as);u.d.as*=Math.max(.2,as)
@@ -87,10 +116,16 @@
    x*=1-bonus(v,91,.07,.12,.18)
    if(v.managerShield>0||v.shield>0||v.tp.shields.some(s=>s.hp>0))x*=1-bonus(v,43,.12,.2,.3)
   }
-  x*=1-Math.max(0,...friends(v,1).map(a=>bonus(a,92,.06,.1,.15)))
+  let protection=0
+  for(const a of G.units)if(a!==v&&a.side===v.side&&a.managerFx?.tp92&&live(a)&&dist(v,a)<=tile)protection=Math.max(protection,bonus(a,92,.06,.1,.15))
+  x*=1-protection
   if(!u?.tp)return x
   const f=u.managerFx,m=u.tp
-  if(f.tp31&&!friends(u,2).length)x*=1+bonus(u,31,.08,.14,.22)
+  if(f.tp31){
+   let alone=true
+   for(const a of G.units)if(a!==u&&a.side===u.side&&live(a)&&dist(u,a)<=2*tile){alone=false;break}
+   if(alone)x*=1+bonus(u,31,.08,.14,.22)
+  }
   if(v.max>=u.max*1.25)x*=1+bonus(u,34,.12,.2,.32)
   if(h<.4)x*=1+bonus(u,48,.06,.1,.16)
   if(u.hp>u.max*.7)x*=1+bonus(u,87,.12,.2,.3)
@@ -134,16 +169,21 @@
   if(u.managerFx.tp112&&!u.tp.saved&&u.hp<u.max*.4){
    u.tp.saved=true;for(const a of [u,...friends(u)]){clearCC(a);shieldFor(a,.18,6)}
   }
-  if(before>=u.max*.3&&u.hp<u.max*.3)u.tp.danger=true
+  if(before>=u.max*.3&&u.hp<u.max*.3){u.tp.danger=true;dangerPending=true}
  }
  function rescue(){
-  const targets=G.units.filter(u=>u.tp?.danger).sort((a,b)=>a.hp/a.max-b.hp/b.max)
-  for(const u of targets){
+  if(!dangerPending)return
+  dangerPending=false
+  for(const u of G.units)if(u.tp?.danger)dangerQueue.push(u)
+  if(dangerQueue.length>1)dangerQueue.sort(byHealth)
+  for(const u of dangerQueue){
    u.tp.danger=false
    if(!live(u)||u.hp>=u.max*.3)continue
-   const a=friends(u).find(v=>v.managerFx.tp59&&!v.tp.rescued)
-   if(a){a.tp.rescued=true;talentHeal(a,u,u.max*bonus(a,59,.1,.17,.25),'Cứu Nguy')}
+   for(const a of G.units)if(a!==u&&a.side===u.side&&live(a)&&a.managerFx.tp59&&!a.tp.rescued){
+    a.tp.rescued=true;talentHeal(a,u,u.max*bonus(a,59,.1,.17,.25),'Cứu Nguy');break
+   }
   }
+  dangerQueue.length=0
  }
  const oldAbsorb=BQArcher.absorb;BQArcher.absorb=function(t,a){a=oldAbsorb(t,a);
  if(input&&t.tp){
@@ -195,7 +235,7 @@
  const armor=t.d.armorPoints
  if(t.tp){
   t.tp.pierce=o.ult?0:bonus(src,53,.3,.55,.9)
-  t.d.armorPoints=Math.max(0,armor+Math.min(3,foes(t,1).length)*bonus(t,45,2,4,6)-bonus(t,93,3,6,9)-(t.tp.breakEnd>G.clock?t.tp.breakArmor:0)-(o.ult?0:bonus(src,96,5,10,16)))
+  t.d.armorPoints=Math.max(0,armor+(tx.tp45?nearbyEnemies(t,3)*bonus(t,45,2,4,6):0)-bonus(t,93,3,6,9)-(t.tp.breakEnd>G.clock?t.tp.breakArmor:0)-(o.ult?0:bonus(src,96,5,10,16)))
  }
  try{oldHurt(src,t,amount,o)}finally{critHit=false;if(t.tp){t.d.armorPoints=armor;t.tp.pierce=0}}
  afterDamage(t,before);const actual=Math.max(0,before-Math.max(0,t.hp));contribution(src,t,actual);obsHit(src,t,actual);if(src){src.managerDamage=(src.managerDamage||0)+actual;if(fx.ls&&src.st!=='dead')talentHeal(src,src,actual*fx.ls,fx.ls&&src.managerFx.tp77?"Khát Huyết":"Hút máu");if(!o.ult&&fx.burn&&t.st!=='dead')addSt(t,'burn',2.5,{dps:fx.burn,src})}if(!o.ult)afterBasic(src,t,actual);if(tx.thorn&&src&&src.st!=='dead'&&!o.managerReflected){const reflected=actual*tx.thorn;const pre=src.hp;oldHurt(t,src,reflected,{managerReflected:true,noParry:true});afterDamage(src,pre)}};

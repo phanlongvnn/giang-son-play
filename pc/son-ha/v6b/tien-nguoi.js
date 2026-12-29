@@ -1,19 +1,35 @@
 'use strict'
 // Cảnh chia tay chỉ đọc đội mùa tới. Thư và quyết định được lưu cùng giao dịch sang mùa.
 window.GSTienNguoi=(()=>{
- async function sheet(key,mode){
+ async function frameData(url){
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const r=await fetch(attempt?retryArtURL(url)||url:url)
+    if(!r.ok)throw Error(String(r.status))
+    return await r.json()
+   }catch(e){if(attempt)throw e}
+  }
+ }
+ async function loadSheet(key,mode){
   if(!Q.D.units[key]||!/^[a-z]+$/.test(key))return null
   const url='../../../combat60/img/sprite/'+key+'_'+mode
   const img=new Image()
   img.src=url+'.webp'
   try{
-   const [data]=await Promise.all([fetch(url+'.json').then(r=>r.json()),img.decode()])
+   const [data]=await Promise.all([frameData(url+'.json'),decodeGameArt(img)])
    const frames=Object.values(data.frames)
    if(!frames.length||!data.meta?.pivot||!data.meta.fps)return null
    return {img,frames,...data.meta}
   }catch{return null}
  }
+ // A farewell owns its decoded images. Duplicate actors share the same promise.
  function prepare(f){
+  const sheets=new Map()
+  function sheet(key,mode){
+   const id=key+'_'+mode
+   if(!sheets.has(id))sheets.set(id,loadSheet(key,mode))
+   return sheets.get(id)
+  }
   const plan=game.summary.legacies.find(x=>x.teacherId===f.id)?.plan
   const team=Q.projection(game).roster
   const heir=team.find(g=>g.id===plan?.recipientId)

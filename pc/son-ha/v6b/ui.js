@@ -7,6 +7,43 @@ const crest=(id,c='seal')=>id===0?BQCrest.svg(s.crest,c,'Huy hiệu '+(s.season?
 const faceKey=p=>{const f=p.source||p;if(f.heroId==='vd-'+p.key&&/^[a-z]+$/.test(p.key))return f.heroId;const n=f.face|0;return p.key+(n>1&&n<=BQGame60.FACE_COUNT?'_'+n:'')}
 const portraitURL=(p,size)=>'portraits/'+size+'/'+(p.source?.heroId==='bui-khe'||p.heroId==='bui-khe'?'bui-khe':faceKey(p))+'.webp'
 const art=p=>portraitURL(p,128)
+// Network-only retry. Leave blob and embedded assets to their own loader.
+function retryArtURL(src){
+ const u=new URL(src,document.baseURI)
+ if(!/^https?:$/.test(u.protocol)||u.origin!==location.origin||u.searchParams.has('gsRetry'))return ''
+ u.searchParams.set('gsRetry','1')
+ return u.href
+}
+document.addEventListener('error',e=>{
+ const img=e.target
+ if(!(img instanceof HTMLImageElement)||!img.isConnected||!img.src.includes('/portraits/'))return
+ const next=retryArtURL(img.src)
+ if(next)img.src=next
+ else if(img.src.includes('/portraits/512/'))img.src=img.src.replace('/portraits/512/','/portraits/128/')
+},true)
+async function decodeGameArt(img){
+ try{await img.decode()}catch(err){
+  const next=retryArtURL(img.src)
+  if(!next)throw err
+  img.src=next
+  await img.decode()
+ }
+}
+// Show the preview as soon as either layer is ready. Never delay an action for the full image.
+function retirementArt(img,key){
+ const base='phan-xu/'+key
+ const full=new Image()
+ full.decoding='async'
+ full.src=base+'.webp'
+ const large=decodeGameArt(full).then(()=>{
+  if(img.isConnected)img.replaceWith(Object.assign(full,{className:'px-nen',alt:''}))
+ })
+ return new Promise(resolve=>{
+  const end=()=>{clearTimeout(timer);resolve()}
+  const timer=setTimeout(end,900)
+  Promise.any([decodeGameArt(img),large]).then(end,end)
+ })
+}
 const smallPortraits=new Set(['face','thumb','scoutFace','dcPortrait'])
 const portrait=(p,c='face')=>`<img class="${c}" alt="" draggable="false" src="${smallPortraits.has(c)?art(p):portraitURL(p,512)}">`
 const cssSprite=p=>`aspect-ratio:${(idle[p.key]||marketIdle[p.key])[0]}/200;background-image:url(../concept-v5/${p.key}.webp)`

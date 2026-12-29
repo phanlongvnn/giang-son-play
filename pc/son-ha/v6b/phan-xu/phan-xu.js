@@ -49,11 +49,12 @@ window.GSPhuChu=(()=>{
  async function mo(nen,than,ten){
   const h=hop=document.createElement('dialog')
   h.tabIndex=-1;h.className='px-hop';h.setAttribute('aria-label',ten)
-  const bg=nen==='tu-biet'?'phan-xu/tu-biet.webp':'van-du/a/'+nen+'.webp'
+  const bg=nen==='tu-biet'?'phan-xu/tu-biet-small.webp':'van-du/a/'+nen+'.webp'
   h.innerHTML='<img class="px-nen" src="'+bg+'" alt="">'+than
   h.oncancel=e=>e.preventDefault()
   document.body.append(h)
-  await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))
+  await Promise.all([...h.querySelectorAll('img')].map(i=>
+   nen==='tu-biet'&&i.classList.contains('px-nen')?retirementArt(i,nen):i.decode().catch(()=>{})))
   if(h!==hop)return false
   don(h);seek(0);h.showModal() // hộp trước chỉ đóng khi hộp này đã sẵn ảnh
   return true

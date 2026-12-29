@@ -63,7 +63,13 @@
   const image=new Image()
   image.src=new URL('portraits/512/'+id+'.webp',base).href
   // Giải mã ngoài luồng rồi đưa lên GPU ngay. Để tới lúc cắt mặt mới làm thì khựng 10–18 ms mỗi tuyệt chiêu.
-  image.decode().then(()=>{
+  image.decode().catch(()=>{
+   const url=new URL(image.src)
+   if(!/^https?:$/.test(url.protocol))throw Error('portrait')
+   url.searchParams.set('gsRetry','1')
+   image.src=url.href
+   return image.decode()
+  }).then(()=>{
    const texture=P.Texture.from(image)
    texture.source.autoGarbageCollect=false
    faces.set(id,texture)

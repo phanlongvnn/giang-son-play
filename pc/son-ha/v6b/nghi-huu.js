@@ -3,6 +3,7 @@
 window.GSRetirement=(()=>{
  let dialog,source,seen='',busy=false
  const job=f=>Q.D.units[f.key]?.displayName||'Đấu sĩ'
+ const thumb=f=>'<img loading="lazy" decoding="async" src="'+art(f)+'" alt="">'
  const face=f=>'<img src="'+portraitURL(f,512)+'" alt="">'
  const action=(id,label,main=false,disabled=false)=>'<button type="button" data-act="'+id+'"'+(main?' class="px-xong"':'')+(disabled?' disabled':'')+'>'+label+'</button>'
  const foot=(...buttons)=>'<footer>'+buttons.join('')+'</footer>'
@@ -19,7 +20,14 @@ window.GSRetirement=(()=>{
    document.body.append(dialog)
   }
   dialog.setAttribute('aria-label',title)
-  dialog.innerHTML='<img class="px-nen" src="phan-xu/cao-lui.webp" alt=""><section class="px-giay nh-sheet">'+body+'<div role="alert"></div></section>'
+  let panel=dialog.querySelector('.nh-sheet')
+  if(!panel){
+   dialog.innerHTML='<img class="px-nen" src="phan-xu/cao-lui-small.webp" alt=""><section class="px-giay nh-sheet"></section>'
+   panel=dialog.querySelector('.nh-sheet')
+   retirementArt(dialog.firstElementChild,'cao-lui')
+  }
+  panel.innerHTML=body+'<div role="alert"></div>'
+  panel.scrollTop=0
   dialog.oncancel=e=>{e.preventDefault();if(!busy)back()}
   dialog.onclick=e=>{
    const b=e.target.closest('button[data-act]')
@@ -125,7 +133,7 @@ window.GSRetirement=(()=>{
   const heirs=people.slice(offset,offset+pageSize).map((x,k)=>{
    const j=k+offset
    actions['h'+j]=()=>legacy(i,x.id,slot,'h'+j)
-   return '<button data-act="h'+j+'" aria-pressed="'+(x.id===f.id)+'">'+face(x)+'<span>'+attr(x.name)+'<small>'+job(x)+' · Cấp '+Q.level(x)+'</small></span></button>'
+   return '<button data-act="h'+j+'" aria-pressed="'+(x.id===f.id)+'">'+thumb(x)+'<span>'+attr(x.name)+'<small>'+job(x)+' · Cấp '+Q.level(x)+'</small></span></button>'
   }).join('')
   const current=f&&'<div class="nh-pair">'+row(teacher,'Người trao')+'<section><b>⟶</b>'+(xp?'+'+fmt(xp)+' XP · Cấp '+Q.level(f)+' → '+Q.level({...f,xp:f.xp+xp}):Q.legacyXp(game,l)?'Đã đạt cấp 60':'Chỉ truyền thẻ · '+Q.serviceYears(game,teacher)+'/'+Q.marketRules.serviceSeasons+' mùa')+'</section>'+row(f,'Người nhận')+'</div>'
   actions.confirm=()=>{
@@ -149,7 +157,7 @@ window.GSRetirement=(()=>{
   const handlers={back:close,clear:()=>save(null),save:()=>save(heir.id)}
   const tiles=people.map((x,j)=>{
    handlers['pick'+j]=()=>nominate(id,x.id)
-   return '<button data-act="pick'+j+'" aria-pressed="'+(x===heir)+'">'+face(x)+'<span>'+attr(x.name)+'<small>'+job(x)+' · Cấp '+Q.level(x)+'</small></span></button>'
+   return '<button data-act="pick'+j+'" aria-pressed="'+(x===heir)+'">'+thumb(x)+'<span>'+attr(x.name)+'<small>'+job(x)+' · Cấp '+Q.level(x)+'</small></span></button>'
   }).join('')
   const pair=heir?'<div class="nh-pair"><div>'+face(f)+'<b>'+attr(f.name)+'</b></div><section><b>⟶</b>Cuối mùa '+game.season+'</section><div>'+face(heir)+'<b>'+attr(heir.name)+'</b></div></div>':'<p>Chưa có người kế tục phù hợp trong phủ.</p>'
   show('Chọn người kế tục','<h2>Chọn người kế tục</h2>'+pair+'<div class="nh-grid">'+tiles+'</div>'+
@@ -164,7 +172,7 @@ window.GSRetirement=(()=>{
    const handlers={back:close}
    const rows=game.retired.map((x,i)=>{
     handlers['view'+i]=()=>album(i)
-    return '<button data-act="view'+i+'">'+face(x)+'<span>'+attr(x.name)+'<small>'+job(x)+' · Mùa '+(x.retiredSeason||'—')+'</small></span></button>'
+    return '<button data-act="view'+i+'">'+thumb(x)+'<span>'+attr(x.name)+'<small>'+job(x)+' · Mùa '+(x.retiredSeason||'—')+'</small></span></button>'
    }).reverse().join('')
    show('Sổ danh dự','<h2>Sổ danh dự</h2><div class="nh-grid">'+rows+'</div>'+(!rows?'<p>Chưa có đấu sĩ rời phủ.</p>':'')+foot(action('back','Đóng')),handlers,close,focus)
    if(focus)dialog.querySelector('[data-act="'+focus+'"]')?.scrollIntoView({block:'nearest'})
