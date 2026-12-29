@@ -84,8 +84,10 @@ function stopSample(){
 }
 modal.addEventListener('close',stopSample)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSample()})
-// Nhạc Phủ. Im khi vào trận, khi trang ẩn và khi màn khác đang phát tiếng riêng.
-const manorMusic=new Audio('../../assets/audio/phu-blood-tears-from-100.mp3')
+// Nhạc Phủ. Chỉ tải khi vào Phủ thật (không kéo 2,8 MB ở màn mở đầu); im khi vào trận, khi trang ẩn và khi màn khác phát tiếng riêng.
+const manorMusicSrc='../../assets/audio/phu-blood-tears-from-100.mp3'
+const manorMusic=new Audio()
+manorMusic.preload='none'
 manorMusic.loop=true
 let manorWait=false
 function syncManor(){
@@ -95,7 +97,8 @@ function syncManor(){
  manorMusic.volume=Math.min(.7,overall()*levels.music/100*.5/.6)
  if(quiet||!manorMusic.volume)return manorMusic.pause()
  if(!manorMusic.paused||manorWait||!navigator.userActivation?.hasBeenActive)return
- if(manorMusic.error)manorMusic.load()
+ if(!manorMusic.getAttribute('src'))manorMusic.src=manorMusicSrc
+ else if(manorMusic.error)manorMusic.load()
  manorWait=true
  // Bị cắt ngang hoặc chưa phát được thì nhịp sau thử lại.
  manorMusic.play().catch(()=>{}).finally(()=>{manorWait=false})

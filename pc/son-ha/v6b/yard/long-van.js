@@ -712,12 +712,17 @@ for(let F of fxQueue)F()
 garden();motes();frontLayer();
 }
 
+let stageW=0
+const stageResize=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+ for(const e of entries)if(e.target===stage&&e.contentRect.width>=32){stageW=e.contentRect.width;syncCanvasSize()}
+}):null
 function syncCanvasSize(){
 if(!cv||!gl||!stage)return
-const rect=stage.getBoundingClientRect()
-if(rect.width<32)return
+const w=stageW||stage.getBoundingClientRect().width
+if(w<32)return
+stageW=w
 const dpr=min(window.devicePixelRatio||1,1.5)
-const tw=max(960,min(1920,Math.round(rect.width*dpr)))
+const tw=max(960,min(1920,Math.round(w*dpr)))
 const th=Math.round(tw*CAO/1920)
 if(cv.width!==tw||cv.height!==th){cv.width=tw;cv.height=th;gl.viewport(0,0,tw,th)}
 }
@@ -890,12 +895,15 @@ function update(){
   const next=host.classList.contains('manor')?host.querySelector('.village'):null
   if(stage!==next){
     visibility.disconnect()
+    stageResize?.disconnect()
     stage=next
+    stageW=0
     visible=true
     if(stage){
       if(localTime()===3)stage.style.backgroundImage='url('+new URL('preview-night.webp',assets).href+')'
       members()
       visibility.observe(stage)
+      stageResize?.observe(stage)
       if(!loading)start().catch(error=>{showScene(false);console.warn('Phủ dùng tranh tĩnh',error.message)})
       else attach()
     }else buttons.clear()

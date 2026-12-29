@@ -288,10 +288,12 @@ const LD=window.LD=window.LD||{n:0,t:0,buoc:''};const ldTick=()=>{LD.cb&&LD.cb()
 try{performance.setResourceTimingBufferSize(5000)}catch(e){}
 // Khóa tính từ đoạn img/... nên bản nguồn (/img/...) và bản xuất (/combat60/img/...) dùng chung. Bảng tính sẵn img/sprite/do-mep.json
 // (docs/cong-cu/lam_do_mep_sprite.cjs dựng) nạp trước khi đo, nên cả lần vào trận đầu tiên cũng không phải đọc pixel; thiếu file thì tính như cũ.
-const SCANC=(()=>{try{return JSON.parse(localStorage.getItem('bq_scan_v2')||'{}')}catch(e){return{}}})();let scanT=0;
-const SCAN_SEED=fetch('img/sprite/do-mep.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{for(const k in j.sheets||{})if(!SCANC[k])SCANC[k]=j.sheets[k]});
+const SCANC=(()=>{try{return JSON.parse(localStorage.getItem('bq_scan_v2')||'{}')}catch(e){return{}}})();const SCAND=Object.create(null);let scanT=0;
+const scanDimKey=k=>{const p=k.split('|');return p.length>=2?p[0].replace(/\.png$/i,'.webp')+'|'+p[1]:''};
+const SCAN_SEED=fetch('img/sprite/do-mep.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{for(const k in j.sheets||{}){if(!SCANC[k])SCANC[k]=j.sheets[k];const dk=scanDimKey(k);if(dk&&!SCAND[dk])SCAND[dk]=j.sheets[k]}});
 function scanKey(res){const url=res&&(res.__bqOriginalUrl||res.currentSrc);if(!url)return null;const e=performance.getEntriesByName(url)[0],b=res.__bqOriginalBytes||(e&&e.encodedBodySize),i=url.lastIndexOf('/img/');return b&&i>=0?url.slice(i+1).split('?')[0]+'|'+res.naturalWidth+'x'+res.naturalHeight+'|'+b:null}
-function scanCached(A,i,calc){const t=A.tex[i],f=t.frame,ck=scanKey(t.source.resource),id=f.x+','+f.y+','+f.width+','+f.height,c=ck&&SCANC[ck]&&SCANC[ck][id];
+function scanFallbackKey(res){const url=res&&(res.__bqOriginalUrl||res.currentSrc);if(!url)return null;const i=url.lastIndexOf('/img/');return i>=0&&res.naturalWidth?url.slice(i+1).split('?')[0].replace(/\.png$/i,'.webp')+'|'+res.naturalWidth+'x'+res.naturalHeight:null}
+function scanCached(A,i,calc){const t=A.tex[i],f=t.frame,res=t.source.resource,ck=scanKey(res),id=f.x+','+f.y+','+f.width+','+f.height,fk=!ck||!SCANC[ck]?scanFallbackKey(res):null,c=(ck&&SCANC[ck]&&SCANC[ck][id])||(fk&&SCAND[fk]&&SCAND[fk][id]);
   if(c)return{top:c[0],bot:c[1],fl:c[2],fr:c[3],cx:c[4],w:f.width,h:f.height};const r=calc(A,i);
   if(ck){(SCANC[ck]||(SCANC[ck]={}))[id]=[r.top,r.bot,r.fl,r.fr,r.cx];clearTimeout(scanT);scanT=setTimeout(()=>{try{localStorage.setItem('bq_scan_v2',JSON.stringify(SCANC))}catch(e){}},1500)}return r}
 window.BQThieuTex={dem:0,ten:Object.create(null)};const thieuTex=n=>{const T=window.BQThieuTex;if(T.ten[n])return;T.ten[n]=1;T.dem++;console.warn('[VFX] thiếu texture',n)};   // báo thiếu texture (lô 10 VFX, spec mục 9): một lần mỗi tên; dem = số tên thiếu (bộ kiểm đọc)
@@ -299,7 +301,8 @@ window.BQThieuTex={dem:0,ten:Object.create(null)};const thieuTex=n=>{const T=win
 // Khóa 'loại|đường dẫn ảnh gốc'. ?tinhsan=0 (công cụ dựng dùng) hoặc thiếu ảnh thì tính như cũ.
 const TSAN=new URLSearchParams(location.search).get('tinhsan')==='0'?{}:(window.BQ_TINH_SAN?.files||{});
 function tsPath(res){const u=res&&(res.__bqOriginalUrl||res.currentSrc||res.src);if(!u)return null;const i=u.lastIndexOf('/img/');return i<0?null:decodeURIComponent(u.slice(i+1).split('?')[0])}
-const tsImg=(kind,path)=>TSAN[kind+'|'+path]?loadImg(TSAN[kind+'|'+path]).catch(()=>null):Promise.resolve(null);
+const tsKey=(kind,path)=>TSAN[kind+'|'+path]||TSAN[kind+'|'+path.replace(/\.webp$/i,'.png')];
+const tsImg=(kind,path)=>{const f=tsKey(kind,path);return f?loadImg(f).catch(()=>null):Promise.resolve(null)};
 const loadImg=s=>new Promise((ok,no)=>{const i=new Image();LD.t++;ldTick();i.onload=()=>{LD.n++;ldTick();ok(i)};i.onerror=e=>{LD.n++;ldTick();thieuTex(s);no(e)};if(window.BQResourceCache)BQResourceCache.image(imgPath(s),i).catch(()=>{i.src=imgPath(s)});else i.src=imgPath(s)});
 async function loadSpr(k){const o={};const got=await Promise.all(ANIMS.map(async a=>{try{const r=await fetch(imgPath('img/spr/'+k+'_'+a+'.json'));if(!r.ok)return null;const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+k+'_'+a+'.png')).source,ks=Object.keys(j.frames).sort((p,q)=>p-q);
     o[a]={tex:ks.map(i=>{const f=j.frames[i];return new PIXI.Texture({source:src,frame:new PIXI.Rectangle(f.x,f.y,f.w,f.h)})}),n:ks.length,trim:j.frames[ks[0]].trim||{h:j.frames[ks[0]].h*.8},pivot:(j.meta&&j.meta.pivot)||{x:.5,y:.92},dur:(j.meta&&j.meta.duration_s)||2,fps:(j.meta&&j.meta.fps)||ks.length/((j.meta&&j.meta.duration_s)||2),cell:j.frames[ks[0]].h};   // cỡ ô tính theo chiều cao: ô được nới ngang (đòn đâm Giáo Dài) không được làm người nhỏ đi
@@ -1135,7 +1138,7 @@ function cutWhite(img,giay){const s=giay?Math.max(1,Math.floor(512/img.width)):1
 // chân dung đã tách nền giấy cho cảnh cắt mặt (cutIn dùng f.khongNen): tách một lần rồi giữ trên texture; gọi sẵn lúc nạp quân để lần tung tuyệt chiêu đầu không khựng.
 // Lỗi (vd canvas bẩn khi mở file://) thì dùng ảnh nguyên, không thử lại. Ảnh đã là canvas (đã tách) thì giữ nguyên.
 // Lúc nạp quân: có ảnh tách sẵn thì nạp ngầm, chưa kịp mà cutIn cần thì catNenGiay tự tách như cũ.
-function catNenGiaySan(f){if(!f||f.khongNen||f.tsGiay||f.source?.resource instanceof HTMLCanvasElement)return;const p=tsPath(f.source?.resource);if(p&&TSAN['giay|'+p]){f.tsGiay=tsImg('giay',p).then(i=>{if(!f.khongNen)i?f.khongNen=PIXI.Texture.from(i):catNenGiay(f)});return}catNenGiay(f)}
+function catNenGiaySan(f){if(!f||f.khongNen||f.tsGiay||f.source?.resource instanceof HTMLCanvasElement)return;const p=tsPath(f.source?.resource);if(p&&tsKey('giay',p)){f.tsGiay=tsImg('giay',p).then(i=>{if(!f.khongNen)i?f.khongNen=PIXI.Texture.from(i):catNenGiay(f)});return}catNenGiay(f)}
 function catNenGiay(f){if(!f)return f;if(f.source?.resource instanceof HTMLCanvasElement)return f;if(!f.khongNen)try{f.khongNen=PIXI.Texture.from(cutWhite(f.source.resource,1))}catch(e){f.khongNen=f}return f.khongNen}
 {(function(){
   // lưỡi sáng: mép ngoài sắc, mép trong tan dần, đầu nhọn, đuôi mờ
@@ -2201,7 +2204,7 @@ function bgTick(rdt){}
 {const ob=build;build=function(){shocks.length=0;cuts.length=0;ob();   // một bọc build: xoá sóng chấn và cảnh cắt mặt còn dở rồi dựng trận của tran.js
   HUD.drum.visible=false;for(const c of HUD.c.children)if(c.text&&c.text.startsWith('Space'))c.text='Bấm vào địch: đánh dấu   ·   P: tạm dừng   ·   2: tốc độ   ·   R: đánh lại   ·   S: đổi sprite / rối khớp';
   decorate();
-  SCR=mkFilter(FRAG_SCREEN,{uShock:{value:new Float32Array([.5,.5,0,0]),type:'vec4<f32>'},uShock1:{value:new Float32Array([.5,.5,0,0]),type:'vec4<f32>'},uShock2:{value:new Float32Array([.5,.5,0,0]),type:'vec4<f32>'},uAspect:{value:W/H,type:'f32'},uVig:{value:0,type:'f32'},uSat:{value:1,type:'f32'}});world.filters=[SCR];
+  SCR=mkFilter(FRAG_SCREEN,{uShock:{value:new Float32Array([.5,.5,0,0]),type:'vec4<f32>'},uShock1:{value:new Float32Array([.5,.5,0,0]),type:'vec4<f32>'},uShock2:{value:new Float32Array([.5,.5,0,0]),type:'vec4<f32>'},uAspect:{value:W/H,type:'f32'},uVig:{value:0,type:'f32'},uSat:{value:1,type:'f32'}});SCR.enabled=false;world.filters=null;
   for(const u of G.units){u.sx={};u.hp=u.max=u.hpShow=u.d.hp*HPX;u.rage=BQStats.data.initialRage;u.shF=0;
     u.flt=mkFilter(FRAG_UNIT,{uTint:{value:new Float32Array([1,1,1]),type:'vec3<f32>'},uTintAmt:{value:0,type:'f32'},uDesat:{value:0,type:'f32'}},u.bt);u.c.filters=[u.flt];
     u.stg=new PIXI.Graphics();L.under.addChild(u.stg);u.ov=new PIXI.Graphics();L.fx.addChild(u.ov);
@@ -2487,7 +2490,7 @@ unitDraw=function(u,rdt){od(u,rdt);veTrangThai(u,rdt);veGiat(u,rdt);veVien(u,rdt
     U.uAspect=app.screen.width/app.screen.height;
     const targetSat=G.cine?.92:1;
     U.uSat=Math.abs(U.uSat-targetSat)<.0015?targetSat:lerp(U.uSat,targetSat,.1);
-    SCR.enabled=!VFXOPT.nhe&&(vn>0||U.uVig>.001||Math.abs(U.uSat-1)>.001)}
+    SCR.enabled=!VFXOPT.nhe&&(vn>0||U.uVig>.001||Math.abs(U.uSat-1)>.001);const wantF=SCR.enabled?[SCR]:null;if((world.filters&&world.filters[0])!==(wantF&&wantF[0]))world.filters=wantF}
   last=G.flash;if(VFXOPT.lowFlash&&HUD.flash){HUD.flash.alpha*=.3;HUD.flash.blendMode='normal'}else if(HUD.flash)HUD.flash.blendMode='add'}}
 
 /* ---------- công cụ đo chân: với mỗi khung, tìm đáy hình, tâm vùng chân chạm đất, chiều cao thân ---------- */

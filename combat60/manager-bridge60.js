@@ -139,7 +139,7 @@ function syncSheetSize(){
  halfSheets.on=on;
  for(const s of unitSheets())if(s._gpuData?.[app.renderer.uid])s.unload();
 }
-function prepareBattleTextures(keys){
+function prepareBattleTextures(keys,openingOnly=false){
  const renderer=app.renderer;
  if(!renderer.gl||renderer.gl.isContextLost())return;
  syncSheetSize();
@@ -148,10 +148,12 @@ function prepareBattleTextures(keys){
  // Only atlas pages used in the opening exchanges. Share pages across duplicate fighters.
  const units=keys?keys.map(key=>({key,S:SPR[key]})):[...new Map(G.units.map(u=>[u.key,u])).values()];
  const special={khienmay:'km',songkiem:'dual',giaodai:'spear',nongbinh:'farm'};
+ const limit=openingOnly?256*1024*1024:1536*1024*1024;
  const batch=gather((upload,walk)=>{
  // The portraits, move sheets and archer's opening shot appear together at kickoff.
  for(const k of HUD.cards||[])upload(k.p?.texture);
  for(const tex of window.BQHinhSom?.anh||[])upload(tex);
+ for(const u of units)upload(u.S?.idle?.tex?.[0]);
  for(const u of units)upload(u.S?.settle?.tex?.[0]);
  for(const u of units)upload(u.S?.move?.tex?.[0]);
  for(const u of units)if(u.key==='cungthu')upload(u.S?.attack?.tex?.[0]);
@@ -166,14 +168,16 @@ function prepareBattleTextures(keys){
   }
   upload(pose?.[0]||oar?.frames?.[0]||clip?.tex?.[0]||clip?.frames?.[0]||u.S?.[i?'active':'attack']?.tex?.[0]);
  }
- for(const u of units){
-  if(u.key==='cungthu')upload(u.S?.ult?.tex?.[0]);
-  if(u.key==='phuthuyen')for(const action of Object.values(window.BQMotion.oars||{}))upload(action.frames?.[0]);
+ if(!openingOnly){
+  for(const u of units){
+   if(u.key==='cungthu')upload(u.S?.ult?.tex?.[0]);
+   if(u.key==='phuthuyen')for(const action of Object.values(window.BQMotion.oars||{}))upload(action.frames?.[0]);
+  }
+  restTextures(units.map(u=>u.key),walk);
  }
- restTextures(units.map(u=>u.key),walk);
- },1536*1024*1024);
+ },limit);
  // Chỉ thu hồi khi đã chốt đội ván thật. Lướt đội hình và Quân sư không làm mất ảnh đang dùng.
- if(!keys)releaseBenchedSheets(new Set(units.map(u=>u.key)),batch.seen);
+ if(!keys&&!openingOnly)releaseBenchedSheets(new Set(units.map(u=>u.key)),batch.seen);
  return batch;
 }
 function releaseBenchedSheets(active,keep){
@@ -255,6 +259,23 @@ function prepareBadges(preview){
   return ready;
  }));
 }
+function compileShadersOnce(){
+ if(rendererPrepared||!app.renderer.gl||app.renderer.gl.isContextLost())return;
+ const renderer=app.renderer,w=app.screen.width,h=app.screen.height;
+ let som;
+ try{
+  renderer.resize(640,360);
+  root.scale.set(640/W);
+  som=effectSamples();
+  app.stage.addChild(som);
+  app.render();
+  rendererPrepared=true;
+ }finally{
+  som?.destroy({children:true});
+  fit();
+  renderer.resize(w||1,h||1);
+ }
+}
 async function prepareArena(keys,preview,boot=true){
  if(input&&!G.over)return;
  const ground=window.BQSanThi,key=ground?.cua(preview);
@@ -263,31 +284,17 @@ async function prepareArena(keys,preview,boot=true){
   const old=ground.key;
   try{ground.dat(key);ground.mau()}finally{ground.dat(old)}
  });
- await Promise.all([field,preview&&window.BQKhe?.load(preview),warmTeam(keys,boot),prepareBadges(preview)]);
- // Biên dịch shader và tạo bộ đệm bằng một lần vẽ cảnh có sẵn, không chạy tick.
- if(!rendererPrepared&&!input&&!app.ticker.started&&app.renderer.gl&&!app.renderer.gl.isContextLost()&&(boot||performance.now()-lastInput>600)){
-  const renderer=app.renderer;
-  const w=app.screen.width,h=app.screen.height;
-  let som;
-  try{
-   renderer.resize(640,360);
-   root.scale.set(640/W);
-   som=effectSamples();
-   app.stage.addChild(som);
-   app.render();
-   rendererPrepared=true;
-  }finally{
-   som?.destroy({children:true});
-   fit();
-   renderer.resize(w||1,h||1);
-  }
+ // Chỉ tải trước tệp ảnh (network/decode) nhẹ trong nền; KHÔNG ép texImage2D lên GPU khi người chơi đang ở Phủ/Đội hình/Chợ.
+ await Promise.all([field,preview&&window.BQKhe?.load(preview),window.BQArt?.ensure(keys),prepareBadges(preview)]);
+ if(!rendererPrepared&&!input&&!app.ticker.started&&boot&&!!parent.document.querySelector('.v6Boot')){
+  compileShadersOnce();
  }
 }
 let pinned=new Set(),warmGen=0,warmKeys='',lastInput=0;
 // Cửa sổ Phủ tồn tại lâu hơn iframe. Gỡ cả bốn listener khi rời ván/dựng lại.
 try{
  const home=parent,events=['pointerdown','wheel','keydown','pointermove'];
- const inputAt=e=>{if(e.type!=='pointermove'||e.buttons)lastInput=performance.now()};
+ const inputAt=()=>{lastInput=performance.now()};
  const listen=()=>{for(const t of events)home.addEventListener(t,inputAt,{capture:true,passive:true})};
  listen();
  addEventListener('pagehide',()=>{for(const t of events)home.removeEventListener(t,inputAt,true)});
@@ -295,28 +302,24 @@ try{
 }catch{}
 const canWarm=()=>navigator.deviceMemory>=(VFXOPT.nhe?4:8);
 async function warmTeam(keys,boot){
- // Nạp dồn khi màn tải còn che. Màn tải gỡ rồi thì chuyển sang nhịp nhường người chơi.
- const quick=()=>boot&&!!parent.document.querySelector('.v6Boot');
- if(keys.join()===warmKeys)return;   // đang nạp đúng đội này (màn Phủ gửi lại mỗi lần vẽ)
+ // Chỉ nạp tệp dữ liệu đội hình trong nền (không upload GPU trong lúc người chơi đang quản lý Phủ/Đội hình/Chợ để giữ 60 FPS).
+ if(keys.join()===warmKeys)return;
  const renderer=app.renderer,gen=++warmGen,busy=()=>gen!==warmGen||!!input&&!G.over||renderer.gl.isContextLost();
  warmKeys=keys.join();
  try{
-  if(!renderer.gl||renderer.gl.isContextLost()||!canWarm())return;
+  if(!renderer.gl||renderer.gl.isContextLost())return;
   await window.BQArt?.ensure(keys);
   if(busy())return;
-  const {list,seen}=prepareBattleTextures(keys);
-  // Chỉ trả cờ cho tấm đã ghim ở đây. Bật cờ cho texture vốn không được dọn thì Pixi xóa bản GPU mà đích vẽ vẫn gắn bản cũ.
-  for(const s of pinned)if(!seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
-  for(const s of seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
-  let slice=performance.now();
-  for(const tex of list){
-   if(!quick()||performance.now()-slice>16){
-    await new Promise(r=>setTimeout(r,quick()?0:100));
-    slice=performance.now();
+  // Nếu màn tải .v6Boot vẫn còn che thì mới nạp trước các tấm khai cuộc lên GPU.
+  if(boot&&!!parent.document.querySelector('.v6Boot')&&canWarm()){
+   const {list,seen}=prepareBattleTextures(keys,true);
+   for(const s of pinned)if(!seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
+   for(const s of seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+   for(const tex of list){
+    if(busy()||!parent.document.querySelector('.v6Boot'))return;
+    if(!tex.source.destroyed&&!tex.source._gpuData?.[renderer.uid])renderer.texture.bind(tex,0);
+    await new Promise(r=>setTimeout(r,0));
    }
-   while(!quick()&&!busy()&&performance.now()-lastInput<600)await new Promise(r=>setTimeout(r,150));
-   if(busy())return;
-   if(!tex.source.destroyed)renderer.texture.bind(tex,0);
   }
  }finally{if(gen===warmGen)warmKeys=''}
 }
@@ -423,12 +426,13 @@ function holdForField(){
  }
  return check.hold;
 }
-// Giữ màn chờ của V6B tới khi tải xong ảnh GPU và đã vẽ sân.
+// Giữ màn chờ của V6B tới khi tải xong ảnh khai cuộc lên GPU và đã vẽ sân.
 let preparingToken=null;
-async function prepareIntro(list,token){
+async function prepareIntro(openList,token){
  preparingToken=token;
  try{
-  await warmTextures(list,token);
+  if(!rendererPrepared)compileShadersOnce();
+  await warmTextures(openList,token);
   // Chờ Pixi vẽ cả sân và HUD trước khi trang mùa giải gỡ màn chờ.
   await new Promise(requestAnimationFrame);
   await new Promise(requestAnimationFrame);
@@ -448,10 +452,9 @@ async function warmTextures(list,token){
   const ink=document.createElement('canvas').getContext('2d');
   for(const clip of [archer.attack,archer.ult]){const image=clip?.tex?.[0]?.source?.resource;if(image)ink.drawImage(image,0,0,1,1)}
  }
- // Nạp đủ cùng bộ ảnh. Gộp các lần bind nhỏ thay vì chờ một khung cho từng tấm.
  let slice=performance.now(),bytes=0;
  for(const tex of list){
-  if(startedToken!==token||skipping||renderer.gl.isContextLost())break;
+  if(startedToken!==token||G.over||skipping||renderer.gl.isContextLost())break;
   const source=tex.source;
   if(!source||source.destroyed||source._gpuData?.[renderer.uid])continue;
   renderer.texture.bind(tex,0);
@@ -470,11 +473,14 @@ async function warmTextures(list,token){
  }
  compactMenu();loading=false;
  phase=1;
- let warm;
+ let warmOpen;
  if(!skip&&QS.get('perf')!=='base'&&QS.get('warm')!=='0'){
-  try{warm=prepareBattleTextures()?.list}catch(e){console.warn('Atlas warmup skipped',e)}
+  try{
+   const fullBatch=prepareBattleTextures(null,false);
+   warmOpen=fullBatch?.list||[];
+  }catch(e){console.warn('Atlas warmup skipped',e)}
  }
- for(const dialog of document.querySelectorAll('dialog'))if(dialog.open)dialog.close();initial=[];obs=QS.get('obs')==='0'?null:{joint:[null,null],heal:[null,null]};/* ?obs=0 chỉ để đối chứng: kết quả phải giống hệt khi tắt quan sát */for(const u of G.units){const f=payload.teams.flat().find(f=>f.fighterId===u.fighterId&&f.side===u.side);if(!f)continue;if(f.heroId==='vd-'+u.key)u.vdPortrait=f.heroId;if(f.face&&u.bt?.bo16){u.bt.face=f.face;for(const k of HUD.cards||[])if(k.u===u)k.btf=null}/* cùng khuôn mặt với Phủ; HUD đã gán ảnh lúc dựng sân nên phải gán lại. Chỉ là hình */const branchTitle=(u.thU||u.tuyetHoc)&&u.d.ult;BQStats.apply(u,{unitTypeId:f.unitTypeId,roleId:BQStats.data.units[f.unitTypeId].roleId,level:f.level,growthRanks:f.growthRanks,resolvedStats:f.resolvedStats,version:BQStats.data.version});if(branchTitle)u.d.ult=branchTitle;u.managerFx=f.fx||{};u.managerEdict=u.side===0?payload.edict:null;u.managerDamage=0;u.managerKills=0;u.managerFell=false;u.managerHits=new Set();u.managerAssists=0;u.managerTaken=0;u.managerHealing=0;u.managerShield=u.max*(f.fx?.shieldP||0)+(f.fx?.shield||0);u.managerCharge=f.fx?.charge||0;u.rage=Math.min(100,(BQStats.data.initialRage||0)+(f.fx?.mana||0)*100);u.cd=0;u.managerBase={cd:u.d.cd,as:u.d.as,spd:u.d.spd};u.managerObs={id:f.fighterId,near:['tank','melee'].includes(BQStats.data.units[f.unitTypeId].roleId),fell:null,hit:null,hurt:null,n:0,by:new Map()};initial.push({u,id:f.fighterId,side:u.side,max:u.max})}window.BQKhe?.install(initial,payload);beginWild(payload);G.paused=false;G.auto=true;G.intro=skip?0:INTRO;G.speed=1;endSeq=null;daBoQua=false;introTruoc=G.intro;ketMan.className='';khaiEl.className='';G.skip=0;simulationState=payload.seed||1;startedToken=payload.token;nenBat(false);if(skip){skipping=true;nenBat(true)}send({type:'BQ60_STARTED',gameId:payload.id,token:payload.token,stats:initial.map(({u,id,max})=>({id,max,d:{attack:u.d.attack,skillBonus:u.d.skillBonus,armor:u.d.armorPoints,attackRate:1/u.d.cd,moveSpeed:u.d.spd,rageRate:u.d.toc}}))});if(!skip&&app.ticker.started)prepareIntro(warm||[],payload.token)}
+ for(const dialog of document.querySelectorAll('dialog'))if(dialog.open)dialog.close();initial=[];obs=QS.get('obs')==='0'?null:{joint:[null,null],heal:[null,null]};/* ?obs=0 chỉ để đối chứng: kết quả phải giống hệt khi tắt quan sát */for(const u of G.units){const f=payload.teams.flat().find(f=>f.fighterId===u.fighterId&&f.side===u.side);if(!f)continue;if(f.heroId==='vd-'+u.key)u.vdPortrait=f.heroId;if(f.face&&u.bt?.bo16){u.bt.face=f.face;for(const k of HUD.cards||[])if(k.u===u)k.btf=null}/* cùng khuôn mặt với Phủ; HUD đã gán ảnh lúc dựng sân nên phải gán lại. Chỉ là hình */const branchTitle=(u.thU||u.tuyetHoc)&&u.d.ult;BQStats.apply(u,{unitTypeId:f.unitTypeId,roleId:BQStats.data.units[f.unitTypeId].roleId,level:f.level,growthRanks:f.growthRanks,resolvedStats:f.resolvedStats,version:BQStats.data.version});if(branchTitle)u.d.ult=branchTitle;u.managerFx=f.fx||{};u.managerEdict=u.side===0?payload.edict:null;u.managerDamage=0;u.managerKills=0;u.managerFell=false;u.managerHits=new Set();u.managerAssists=0;u.managerTaken=0;u.managerHealing=0;u.managerShield=u.max*(f.fx?.shieldP||0)+(f.fx?.shield||0);u.managerCharge=f.fx?.charge||0;u.rage=Math.min(100,(BQStats.data.initialRage||0)+(f.fx?.mana||0)*100);u.cd=0;u.managerBase={cd:u.d.cd,as:u.d.as,spd:u.d.spd};u.managerObs={id:f.fighterId,near:['tank','melee'].includes(BQStats.data.units[f.unitTypeId].roleId),fell:null,hit:null,hurt:null,n:0,by:new Map()};initial.push({u,id:f.fighterId,side:u.side,max:u.max})}window.BQKhe?.install(initial,payload);beginWild(payload);G.paused=false;G.auto=true;G.intro=skip?0:INTRO;G.speed=1;endSeq=null;daBoQua=false;introTruoc=G.intro;ketMan.className='';khaiEl.className='';G.skip=0;simulationState=payload.seed||1;startedToken=payload.token;nenBat(false);if(skip){skipping=true;nenBat(true)}send({type:'BQ60_STARTED',gameId:payload.id,token:payload.token,stats:initial.map(({u,id,max})=>({id,max,d:{attack:u.d.attack,skillBonus:u.d.skillBonus,armor:u.d.armorPoints,attackRate:1/u.d.cd,moveSpeed:u.d.spd,rageRate:u.d.toc}}))});if(!skip&&app.ticker.started)prepareIntro(warmOpen||[],payload.token)}
  function chupKetQua(){const winner=G.over==='win'?0:G.over==='lose'?1:null,mvp=winner===null?null:initial.filter(x=>x.side===winner).sort((a,b)=>(b.u.managerDamage||0)-(a.u.managerDamage||0)||a.id.localeCompare(b.id))[0]?.id;return {gameId:input.id,token:input.token,outcome:G.over,...(encounter?.key==='xaccao'?{foxHits:encounter.hits.slice()}:{}),elapsed:G.clock,mvpFighterId:mvp,units:initial.map(({u,id,side,max})=>({fighterId:id,side,hp:u.st==='dead'||u.ghost?0:Math.max(0,u.hp),maxHp:u.max,maxHpAtStart:max,fell:u.st==='dead'||!!u.ghost/* vong binh Cô Đồng là người đã ngã */,damage:u.managerDamage||0,kills:u.managerKills,assists:u.managerAssists,taken:u.managerTaken,healing:u.managerHealing})),obs:obsOut()}}
  // Kết trận (16/12): hạ địch cuối → 0,65 s chậm lại + chớp sáng, bảng Thắng/Thua (showEnd của engine, bỏ dòng "Bấm để xem kết quả"),
  // (16/12 sau góp ý: chỉ giữ chữ Thắng/Thua + dòng phụ, thẻ Công đầu chuyển sang màn tổng kết) đủ 2 s thì màn mực phủ dần rồi mới gửi BQ60_RESULT. Số liệu chụp ngay lúc G.over nên các nhịp sau không đổi kết quả. Bấm/Enter khi bảng hiện: sang tổng kết ngay.

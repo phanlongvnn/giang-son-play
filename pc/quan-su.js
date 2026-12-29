@@ -1,6 +1,7 @@
 // Read-only advice. The host supplies the current save and owns all gameplay actions.
 (()=>{
 'use strict';
+const rigSrc=new URL('quan-su-rig.js',document.currentScript?.src||location.href).href;
 // Host: BQ60App (giao diện chính) hoặc GSAdvisorHost (V6B), cùng cấp state và guideTopics.
 const Q=BQGame60, app=()=>window.BQ60App||window.GSAdvisorHost, state=()=>app()?.state;
 const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -224,19 +225,36 @@ function battle(s,host){
 window.GSAdvisor={book,home,practice,result,battle,explain,portrait,get mode(){return mode},get motion(){return motion},get enabled(){return mode==='all'}};
 
 
-let renderer,inflight,frame;
+let renderer,inflight,frame,rigWatch;
+function loadRigScript(){
+ if(typeof window.GSAdvisorRig==='function')return Promise.resolve(window.GSAdvisorRig);
+ return new Promise((ok,no)=>{
+  const s=document.createElement('script');s.src=rigSrc;s.async=true;
+  s.onload=()=>typeof window.GSAdvisorRig==='function'?ok(window.GSAdvisorRig):no(Error('GSAdvisorRig missing'));
+  s.onerror=no;document.head.append(s);
+ });
+}
+function ensureRigWatch(){
+ if(rigWatch)return;
+ const cb=document.getElementById('combat');
+ if(!cb)return;
+ rigWatch=new MutationObserver(()=>{if(cb.hidden&&portraits.size)startRig()});
+ rigWatch.observe(cb,{attributes:true,attributeFilter:['hidden']});
+}
 function startRig(){
+ ensureRigWatch();
  if(renderer){if(!frame)frame=requestAnimationFrame(tick);return}
- inflight??=GSAdvisorRig().then(fn=>{renderer=fn;startRig()}).catch(()=>console.warn('Không tải được chân dung Quân sư'))
+ inflight??=loadRigScript().then(fn=>fn()).then(fn=>{renderer=fn;startRig()}).catch(()=>{inflight=null;console.warn('Không tải được chân dung Quân sư')})
 }
 function tick(now){
  frame=0;let active=false;
+ if(document.hidden||document.querySelector('#combat:not([hidden]),#combat-layer:not([hidden])')){return}
  for(const [canvas,item] of portraits){
   const win=canvas.ownerDocument.defaultView,fe=win?.frameElement;
   if(!canvas.isConnected||!win||(fe&&!fe.isConnected)||win.document!==canvas.ownerDocument){portraits.delete(canvas);continue}
   if(!canvas.getClientRects().length||(fe&&(!fe.getClientRects().length||fe.id.startsWith('approved-cached-'))))continue;
   if(!canvas.closest('dialog')&&canvas.ownerDocument.querySelector('dialog[open]')){active||=motion;continue}
-  if(fe?.id!=='approved-result'&&(document.querySelector('#combat-layer:not([hidden])')||app()?.busy?.())){active||=motion;continue}
+  if(fe?.id!=='approved-result'&&app()?.busy?.()){active||=motion;continue}
   if(item.last!=null&&(!motion||now-item.last<48)){active||=motion;continue}
   const t=(now-item.start)/1000;
   renderer(canvas,item.pose,motion,t%6);item.last=now;active||=motion
