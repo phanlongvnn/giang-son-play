@@ -86,7 +86,10 @@
 @media(max-width:700px){.portal .portal-hero{height:clamp(660px,calc(100svh - 66px),810px)}}
 
 .hero-actions{align-items:center;flex-wrap:wrap}
-.hero-actions .report-bug{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;color:#a11219;text-decoration:underline;text-underline-offset:4px;font:700 .94rem/1.4 Noto,Georgia,serif;background:#fff8e9eb;border-radius:3px}
-.hero-actions .report-bug:hover,.hero-actions .report-bug:focus-visible{background:#94171c;color:white}
-@media(max-width:940px){.hero-actions .report-bug{font-size:.82rem;padding:0 7px}}
-@media(max-width:390px){.hero-actions .report-bug{font-size:.75rem;padding:0 4px}}
+
+.hero-actions .report-bug{border-image-source:url('assets/report-seal.svg');color:#fff2d0;gap:7px;text-shadow:0 1px #651518}
+.report-bug svg{width:19px;height:19px;color:#ffe0a0}
+@media(max-width:960px){.hero-actions .portal-btn{padding-inline:8px}.hero-actions .report-bug{gap:4px}}
+@media(max-width:470px){.hero-actions{gap:4px}.hero-actions .portal-btn{padding-inline:4px;font-size:.74rem}.report-bug svg{width:15px;height:15px}}
+@media(max-width:359px){.hero-actions .portal-btn{padding-inline:1px;font-size:.71rem}.report-bug svg{display:none}}
+@media(max-width:359px){#hero-title{font-size:12.8vw;white-space:nowrap}}

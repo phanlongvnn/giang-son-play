@@ -15,6 +15,15 @@ input,select,textarea{font:inherit;color:#192d24;width:100%;border:1px solid #b4
 small,p{font-weight:400;color:#505b4f}p{font-size:14px}button{font:700 16px Noto,serif;color:#fff9de;background:#982619;border:1px solid #751e14;outline:1px solid #efbf7c;outline-offset:-5px;padding:13px 26px;cursor:pointer}button:disabled{opacity:.65}
 #error{color:#961b11;font-weight:600}strong{display:block;margin:10px 0 24px;font-size:20px;letter-spacing:1px}
 @media(max-width:480px){h1{font-size:26px}header a:first-child{font-size:15px}button{width:100%}}
+
+.upload{display:flex;gap:12px;align-items:center;margin:14px 0;border:1px dashed #a59772;padding:10px;background:#f6f1e4}
+.upload label{position:relative;margin:0;color:#164c3f;cursor:pointer;display:flex;gap:8px;align-items:center;flex-shrink:0;padding:7px}
+.upload label:focus-within{outline:2px solid #99651e}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+.upload img{max-width:110px;max-height:74px;object-fit:contain}
+.upload button{background:none;outline:none;color:#9e2218;font-size:14px;padding:4px;border:0;width:auto;text-decoration:underline}
+.upload small{font-size:13px}.upload{flex-wrap:wrap}
+@media(max-width:480px){.upload{gap:4px}.upload img{max-width:80px}}
 </style></head>
 <body><header><a href="../"><img src="../assets/crest-green.webp" alt="" width="35" height="38">GIANG SƠN</a><a href="../play/">Vào game</a></header>
 <main>
@@ -24,13 +33,51 @@ small,p{font-weight:400;color:#505b4f}p{font-size:14px}button{font:700 16px Noto
 <label for="title">Tên lỗi</label><input id="title" name="title" required minlength="4" maxlength="120" placeholder="Ví dụ: Không đổi được vị trí đấu sĩ">
 <label for="details">Cách gặp lại lỗi</label><textarea id="details" name="details" required minlength="10" maxlength="2000" placeholder="Bạn đã làm gì? Điều gì xảy ra và bạn mong đợi điều gì?"></textarea>
 <label for="device">Thiết bị và trình duyệt <small>(không bắt buộc)</small></label><input id="device" name="device" maxlength="120" placeholder="Ví dụ: Windows 11, Chrome">
-<p>Chỉ người quản lý Giang Sơn xem được báo cáo. Đừng gửi mật khẩu hoặc thông tin cá nhân.</p>
+
+<div class="upload">
+<label><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-5 4 4 4-6 6 7"/></svg><span id="pick">Đính ảnh</span><input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-label="Đính ảnh"></label>
+<small id="hint" aria-live="polite">JPG, PNG, WebP · Tối đa 10 MB</small>
+<img id="preview" alt="Ảnh đã chọn" hidden><button id="remove" type="button" hidden>Bỏ ảnh</button>
+</div>
+<p>Chỉ người quản lý Giang Sơn xem được báo cáo. Hãy che thông tin cá nhân trong ảnh trước khi gửi.</p>
 <p role="alert" id="error"></p><button type="submit">Gửi báo lỗi</button></form>
 <section id="done" hidden tabindex="-1"><h1>Đã nhận báo lỗi</h1>Cảm ơn bạn! Hãy lưu mã này để đối chiếu.<strong id="code"></strong><a href="./">Báo lỗi khác</a></section>
 </main>
 <script>
-const form=document.querySelector('form'),btn=form.querySelector('button'),errorBox=document.querySelector('#error')
-let id
+const form=document.querySelector('form'),btn=form.querySelector('[type=submit]'),errorBox=document.querySelector('#error')
+
+let id,image=''
+const photo=document.querySelector('#photo'),preview=document.querySelector('#preview'),remove=document.querySelector('#remove'),hint=document.querySelector('#hint'),pick=document.querySelector('#pick')
+function clearImage(){
+ id=null;image='';photo.value='';preview.removeAttribute('src');preview.hidden=remove.hidden=true
+ hint.textContent='JPG, PNG, WebP · Tối đa 10 MB';pick.textContent='Đính ảnh';errorBox.textContent=''
+}
+remove.onclick=clearImage
+photo.onchange=async()=>{
+ const file=photo.files[0]
+ if(!file)return
+ clearImage()
+ let bitmap
+ try{
+ photo.disabled=btn.disabled=true;hint.textContent='Đang xử lý ảnh…'
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error()
+ bitmap=await createImageBitmap(file)
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false})
+ for(const limit of [1920,1600,1280,960]){
+ const scale=Math.min(1,limit/Math.max(bitmap.width,bitmap.height))
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale))
+ ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
+ const data=canvas.toDataURL('image/jpeg',.86)
+ if(data.startsWith('data:image/jpeg;base64,')&&data.length<=760000){
+ image=data.split(',')[1];preview.src=data;preview.hidden=remove.hidden=false
+ hint.textContent='';pick.textContent='Đổi ảnh';return
+ }
+ }
+ throw Error()
+ }catch{clearImage();errorBox.textContent='Không đọc được ảnh. Chọn JPG, PNG hoặc WebP tối đa 10 MB.'}
+ finally{bitmap?.close();photo.disabled=btn.disabled=false}
+}
+
 form.oninput=()=>{id=null}
 form.onsubmit=async e=>{
  e.preventDefault()
@@ -42,10 +89,10 @@ form.onsubmit=async e=>{
  errorBox.textContent=''
  for(const field of form.elements)field.disabled=true;btn.textContent='Đang gửi…'
  try{
- const r=await fetch('https://giangson.pages.dev/api/gs-bug',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,id:token}),credentials:'omit',signal:AbortSignal.timeout(20000)})
+ const r=await fetch('https://giangson.pages.dev/api/gs-bug',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,id:token,image}),credentials:'omit',signal:AbortSignal.timeout(20000)})
  if(r.status===429){errorBox.textContent='Có nhiều báo cáo cùng lúc. Bạn thử lại sau một phút nhé.';return}
  if(!r.ok||(await r.json()).id!==token)throw Error()
- form.hidden=true
+ clearImage();form.hidden=true
  document.querySelector('#code').textContent=token
  const done=document.querySelector('#done');done.hidden=false;done.focus()
  }catch{errorBox.textContent='Chưa xác nhận được báo cáo. Kiểm tra kết nối rồi gửi lại.'}
