@@ -2310,11 +2310,11 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   beforeInheritance.delete(f.id);
  }
  l.receipt={recipientId:f.id,xp:received};const retired=s.retired.find(g=>String(g.id)===String(l.teacherId));if(retired)retired.inheritedTo=clone(l.receipt)}s.lastTransition={id:t.id,wage:p.wageAfter,retired:t.retireIds,newIds:t.candidates.filter(c=>c.accepted).map(c=>c.f.id),legacies:clone(t.legacies)};s.lastSeasonStandings=standings(s);s.season++;if(s.vd.scarfSeason<=s.season){s.vd.treasures.khando=null;delete s.vd.scarfSeason};s.tier=t.nextTier;s.progress.bestTier=Math.min(s.progress.bestTier,s.tier);s.aiMarket={season:s.season,clubs:{},offers:[]};s.teaching={};s.week=1;s.phase='season';s.summary=null;s.league={points:0,wins:0,draws:0,losses:0};s.cupEliminated=false;for(const f of s.roster){f.seasonApps=0;f.form=0}initEdicts(s);autoLine(s);competition(s);for(const c of s.competition?.clubs||[])if(c.id!=='player')for(const f of c.roster||[])f.form=0;refreshMarket(s);generateOffers(s);assert(totalWage(s)===p.wageAfter,'Lương thực nhận khác dự toán')}const BQLevel=level;
- function cardsOk(f){assert(f?.face===undefined||Number.isInteger(f.face)&&f.face>=1&&f.face<=16,'Số khuôn mặt không hợp lệ');assert(f.form==null||Number.isFinite(f.form)&&Math.abs(f.form)<=extra.formLimit,'Phong độ không hợp lệ');assert(TRAIT_KEYS.every(k=>f[k]==null||Number.isInteger(f[k])&&f[k]>=1&&f[k]<=5),'Thể trạng/Tâm lý không hợp lệ');if(f?.baseDelta)assert(Object.entries(f.baseDelta).every(([k,v])=>Object.hasOwn(labels,k)&&Number.isInteger(v)&&Math.abs(v)<=policy.baseSpreadPercent),'Chỉ số gốc không hợp lệ');if(f?.careerKills!==undefined)assert(Number.isSafeInteger(f.careerKills)&&f.careerKills>=0,'Số mạng hạ không hợp lệ');if(!f||typeof f!=='object'||f.statCards===undefined)return;assert(Array.isArray(f.statCards),'Thẻ chỉ số không hợp lệ');for(const c of f.statCards)assert(c&&typeof c==='object'&&!Array.isArray(c)&&typeof c.stat==='string'&&Number.isFinite(c.value)&&(c.flat===undefined||typeof c.flat==='boolean'),'Thẻ chỉ số save hỏng')}
+ function cardsOk(f){assert(f?.face===undefined||Number.isInteger(f.face)&&f.face>=1&&f.face<=FACE_COUNT,'Số khuôn mặt không hợp lệ');assert(f.form==null||Number.isFinite(f.form)&&Math.abs(f.form)<=extra.formLimit,'Phong độ không hợp lệ');assert(TRAIT_KEYS.every(k=>f[k]==null||Number.isInteger(f[k])&&f[k]>=1&&f[k]<=5),'Thể trạng/Tâm lý không hợp lệ');if(f?.baseDelta)assert(Object.entries(f.baseDelta).every(([k,v])=>Object.hasOwn(labels,k)&&Number.isInteger(v)&&Math.abs(v)<=policy.baseSpreadPercent),'Chỉ số gốc không hợp lệ');if(f?.careerKills!==undefined)assert(Number.isSafeInteger(f.careerKills)&&f.careerKills>=0,'Số mạng hạ không hợp lệ');if(!f||typeof f!=='object'||f.statCards===undefined)return;assert(Array.isArray(f.statCards),'Thẻ chỉ số không hợp lệ');for(const c of f.statCards)assert(c&&typeof c==='object'&&!Array.isArray(c)&&typeof c.stat==='string'&&Number.isFinite(c.value)&&(c.flat===undefined||typeof c.flat==='boolean'),'Thẻ chỉ số save hỏng')}
  // Bản lưu nhập từ tệp có thể do người khác gửi: đổi ký tự mã HTML sang ký tự nhìn giống, để tên không chạy thành mã.
  const CHU_LANH={'<':'‹','>':'›','"':'”',"'":'’','`':'‘','&':'＆'};
  function importSave(v){const lanh=t=>t.replace(/[<>"'`&]/g,c=>CHU_LANH[c]),di=x=>typeof x==='string'?lanh(x):Array.isArray(x)?x.map(di):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[lanh(k),di(y)])):x;return validate(di(v))}
- // Khuôn mặt: mỗi người một số 1..16 (bộ ảnh bo-16), ghi một lần rồi giữ suốt sự nghiệp. Chỉ là hình, không tốn lượt bốc seed.
+ // Khuôn mặt: mỗi người một số 1..34, ghi một lần rồi giữ suốt sự nghiệp. Chỉ là hình, không tốn lượt bốc seed.
  // tre: mặt trẻ, cho người dưới 25. gia: có râu hoặc tóc bạc, cho người từ 35. bac: tóc bạc hoặc râu dài, không dùng cho người dưới 35.
  const MAT_NAM={tre:[1,2,3,4,8,11,13,15],gia:[5,6,9,10,12,14,16],bac:[10,12,14,16]},MAT_NU={tre:[1,2,3,4,8,9,10,13,16],gia:[7,12,15],bac:[12]},MAT={
   codong:MAT_NU,thanco:MAT_NU,
@@ -2324,9 +2324,20 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   giaodai:{...MAT_NAM,tre:[1,2,3,4,8,11,15],gia:[5,6,7,9,10,12,14,16]},
   hoaho:{...MAT_NAM,tre:[1,2,3,4,8,11,15],gia:[5,6,7,9,10,12,14,16]},
   khienmay:{...MAT_NAM,gia:[5,6,7,9,10,12,14,16]}
- },faceGroups=key=>MAT[key]||MAT_NAM;
+ };
+ // Hai trang mới, mỗi trang 3 hàng theo tuổi. Giữ cách phân nhóm của 16 ảnh đầu.
+ const FACE_COUNT=34,matTheoTuoi=new Map();
+ function faceGroups(key){
+  if(!matTheoTuoi.has(key)){
+   const old=MAT[key]||MAT_NAM;
+   const tre=[...old.tre,17,18,19,26,27,28],gia=[...old.gia,23,24,25,32,33,34];
+   const trung=Array.from({length:16},(_,i)=>i+1).filter(n=>!old.bac.includes(n));
+   matTheoTuoi.set(key,{tre,trung:[...trung,20,21,22,29,30,31],gia,bac:[...old.bac,23,24,25,32,33,34]});
+  }
+  return matTheoTuoi.get(key);
+ }
  function chonMat(f,doi,all){
-  const N=faceGroups(f.key),nhom=f.age<25?N.tre:f.age>=35?N.gia:Array.from({length:16},(_,i)=>i+1).filter(n=>!N.bac.includes(n));
+  const N=faceGroups(f.key),nhom=f.age<25?N.tre:f.age>=35?N.gia:N.trung;
   const dem=(list,n)=>list.reduce((v,g)=>v+(g!==f&&g.key===f.key&&g.face===n),0),dau=[...f.key+f.id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%nhom.length;
   // Ít trùng nhất trong đội, rồi ít trùng nhất trong cả giải, rồi tới thứ tự theo mã người.
   return nhom.map((_,i)=>nhom[(dau+i)%nhom.length]).map((n,i)=>[dem(doi,n),dem(all,n),i,n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2])[0][3];
@@ -2579,6 +2590,6 @@ function nextCard(f){
  if(!entry)return null;
  return {level:+entry[0],kind:entry[1],xp:Math.ceil(xpAt(+entry[0])-f.xp)};
 }
-return{aiOrders,CH_RULE,chAvailable,chRange,chOrder,chFoe,TEN_DAU_SI,faceGroups,importSave,RESCUE,VD,PX,canRescue,talentFx,secondTalent,marketRules,marketFactors,serviceYears,canTeach,legacyXp,dealQuote,dealBlock,counterQuote,aiGross,clubFund,aiWorth,aiFacilities,traitTier,formRecovery:f=>Math.round(extra.restRecovery*TRAITS.mental.formGain[traitTier(f,'mental')-1]*10)/10,facilityEffects,canForfeit,baseCompare,personalBase,starRate,individualTable,scoutAlerts,potential,nextCard,unitCards,cardText,branchOf,D,MVP,KEY,BACKUP_BEFORE_UPDATE,VERSION,aiLine,aiReferenceLevel,aiPower,styleOf,careerOf,roles,clone,level,xpAt,role,supported,personal,resolved,effects,heritageFx,cardName,auras,auraFor,lineup,teamSize,capacity,wage,totalWage,value,quote,newGame,command,event,projection,validate,migrate,load,persist,replaceSave,aiOfferPrice,cupDecision,edictText,standings,lineCells,allowedBehaviors,TACTIC_PLANS,planNeed,planOpen,behaviorLevel,behaviorOpen,CRIT_BASE,sellPrice,saleWait,saleWaitText,chestFighter,facilityCap,unlocks,scoutResults,scoutMatch,aiBoard,aiNeeds,sideInfo,sideOpen,sideFoes,seedPairs,preseasonCells,teachOffer:(s,id)=>s.teaching?.[id]||null,ensure,lockedTabs,rookieQuote,onboarding:s=>s.onboarding,starterProof,starterUnlocks,grantStarters,foundClub,leagueRound,coachOpen,coachMark,questStep,questPrompt,questTip,questLine,questGain,foeCells:n=>clone(cellsBySize[n]||[])};
+return{aiOrders,CH_RULE,chAvailable,chRange,chOrder,chFoe,TEN_DAU_SI,faceGroups,FACE_COUNT,importSave,RESCUE,VD,PX,canRescue,talentFx,secondTalent,marketRules,marketFactors,serviceYears,canTeach,legacyXp,dealQuote,dealBlock,counterQuote,aiGross,clubFund,aiWorth,aiFacilities,traitTier,formRecovery:f=>Math.round(extra.restRecovery*TRAITS.mental.formGain[traitTier(f,'mental')-1]*10)/10,facilityEffects,canForfeit,baseCompare,personalBase,starRate,individualTable,scoutAlerts,potential,nextCard,unitCards,cardText,branchOf,D,MVP,KEY,BACKUP_BEFORE_UPDATE,VERSION,aiLine,aiReferenceLevel,aiPower,styleOf,careerOf,roles,clone,level,xpAt,role,supported,personal,resolved,effects,heritageFx,cardName,auras,auraFor,lineup,teamSize,capacity,wage,totalWage,value,quote,newGame,command,event,projection,validate,migrate,load,persist,replaceSave,aiOfferPrice,cupDecision,edictText,standings,lineCells,allowedBehaviors,TACTIC_PLANS,planNeed,planOpen,behaviorLevel,behaviorOpen,CRIT_BASE,sellPrice,saleWait,saleWaitText,chestFighter,facilityCap,unlocks,scoutResults,scoutMatch,aiBoard,aiNeeds,sideInfo,sideOpen,sideFoes,seedPairs,preseasonCells,teachOffer:(s,id)=>s.teaching?.[id]||null,ensure,lockedTabs,rookieQuote,onboarding:s=>s.onboarding,starterProof,starterUnlocks,grantStarters,foundClub,leagueRound,coachOpen,coachMark,questStep,questPrompt,questTip,questLine,questGain,foeCells:n=>clone(cellsBySize[n]||[])};
 })();
 if(typeof module!=='undefined')module.exports=globalThis.BQGame60;

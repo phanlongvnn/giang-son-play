@@ -3,8 +3,8 @@ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
 const root=$('#game'),modal=$('#popup')
 const icon=k=>`<img class="icon" src="../i-${k}.svg" alt="">`
 const crest=(id,c='seal')=>id===0?BQCrest.svg(s.crest,c,'Huy hiệu '+(s.season?attr(game.name):'Long Vân')):`<img class="${c}" alt="" src="../../../pc/approved-home/${GSHomeTeamLogos['Phủ '+clubs[id]]||(clubs[id]==='Đông Sơn'&&GSHomeTeamLogos['Phủ Đông Quan'])||Object.values(GSHomeTeamLogos)[id-1]}">`
-// Mặt theo người (face 1..16 do game60 gán). Mặt 1 và ảnh chung của loại quân là <mã>.webp, các mặt khác <mã>_<số>.webp.
-const faceKey=p=>{const f=p.source||p;if(f.heroId==='vd-'+p.key&&/^[a-z]+$/.test(p.key))return f.heroId;const n=f.face|0;return p.key+(n>1&&n<17?'_'+n:'')}
+// Mặt theo người (face 1..34 do game60 gán). Mặt 1 và ảnh chung của loại quân là <mã>.webp, các mặt khác <mã>_<số>.webp.
+const faceKey=p=>{const f=p.source||p;if(f.heroId==='vd-'+p.key&&/^[a-z]+$/.test(p.key))return f.heroId;const n=f.face|0;return p.key+(n>1&&n<=BQGame60.FACE_COUNT?'_'+n:'')}
 const portraitURL=(p,size)=>'portraits/'+size+'/'+(p.source?.heroId==='bui-khe'||p.heroId==='bui-khe'?'bui-khe':faceKey(p))+'.webp'
 const art=p=>portraitURL(p,128)
 const smallPortraits=new Set(['face','thumb','scoutFace','dcPortrait'])
