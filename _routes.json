@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/gs-summary"],
+  "include": ["/api/gs-summary", "/api/gs-play", "/api/gs-progress"],
   "exclude": []
 }
