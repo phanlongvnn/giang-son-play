@@ -42,12 +42,25 @@
  function compactMenu(){for(const label of HUD.topbar?.children||[])if(label.text&&PHU.includes(label.text)&&label.width>240)label.scale.set(240/label.width);for(const b of UI.btns.filter(b=>b.grp==='menu'&&b.t?.text!=='TIẾP TỤC')){for(const k of ['g','t','s0','s1'])if(b[k])b[k].destroy();UI.btns=UI.btns.filter(x=>x!==b)}if(HUD.menu?.children[1])HUD.menu.children[1].height=400;const skip=UI.btns.find(b=>b.grp==='hud'&&b.t?.text==='»');if(skip)skip.fn=()=>{if(!G.over){G.paused=false;G.intro=0;skipping=true}}/* »: tính ngay tới kết quả (xem tick bên dưới), kể cả lúc vào sân */;}
  // Trang quản lý mở combat với ?can=<loại quân> (BQArt trong tran.js): trận mặc định lúc nạp chỉ dùng các loại đã nạp,
  // và mỗi ván nạp nốt loại còn thiếu trước khi dựng. Iframe được giữ qua các ván; token mới thì dựng lại trận từ đầu.
+ // 1v1 và 3v3 dùng ảnh sân đá của vo-dai.js. Ở manager=1 ảnh này chỉ nạp khi cần.
+ let stoneReady=null;
+ function loadStoneCourt(match){
+  if(!match||match.boss||(match.mode!=='1v1'&&match.mode!=='3v3'))return null;
+  if(stoneReady)return stoneReady;
+  if(sanDa.complete&&sanDa.naturalWidth)return null;
+  if(!sanDa.src||sanDa.complete)sanDa.src='san-thi/san-da.webp';
+  stoneReady=sanDa.decode().catch(error=>{
+   // Mất ảnh thì vẫn cho đấu trên nền dự phòng. Lần nạp sau có thể thử lại.
+   console.warn('Không tải được sân đá',error);
+  }).finally(()=>{stoneReady=null});
+  return stoneReady;
+ }
  let startToken=null;
  // Bỏ tạm dừng ngay khi nhận ván, không phải lúc dựng xong: lệnh dừng tới trong lúc nạp hình phải còn hiệu lực.
  function start(payload,skip){paused=false;const keys=payload.teams.flat().map(f=>f.unitTypeId);startToken=payload.token;
   // 15/12/2026: sân thi theo hạng giải, nạp ảnh sân trước khi dựng (lỗi ảnh thì giữ nền mặc định).
   const same=input?.token===payload.token,san=same?null:window.BQSanThi?.cua(payload);if(!same)window.BQSanThi?.dat(san);
-  const sanCho=san&&!BQSanThi.anh()?BQSanThi.nap(san):null,artOk=same||!window.BQArt||BQArt.has(keys);
+  const sanCho=san&&!BQSanThi.anh()?BQSanThi.nap(san):loadStoneCourt(payload),artOk=same||!window.BQArt||BQArt.has(keys);
   const python=payload.boss==='chantinh'?loadPython():payload.boss?loadWild(payload):null;const kheCho=window.BQKhe?.load(payload);if(!python&&artOk&&!sanCho&&!kheCho)return startNow(payload,skip);   // đủ hình thì dựng ngay như trước (đồng bộ)
   return Promise.all([python,kheCho,sanCho,artOk?null:BQArt.ensure(keys)]).then(()=>{if(startToken===payload.token)startNow(payload,skip)}).catch(error=>send({type:'BQ60_ERROR',message:error.message}))}
  if(window.BQArt?.need){try{const ks=[...BQArt.need].filter(k=>BQStats.data.units[k]),size=BQ_MODE_DATA['5v5'].teamSize,g=BQStats.formationGrid;
@@ -279,11 +292,11 @@ function compileShadersOnce(){
 async function prepareArena(keys,preview,boot=true){
  if(input&&!G.over)return;
  const ground=window.BQSanThi,key=ground?.cua(preview);
- const field=key&&ground.nap(key).then(image=>{
+ const field=key?ground.nap(key).then(image=>{
   if(!image||input&&!G.over)return;
   const old=ground.key;
   try{ground.dat(key);ground.mau()}finally{ground.dat(old)}
- });
+ }):loadStoneCourt(preview);
  // Chỉ tải trước tệp ảnh (network/decode) nhẹ trong nền; KHÔNG ép texImage2D lên GPU khi người chơi đang ở Phủ/Đội hình/Chợ.
  await Promise.all([field,preview&&window.BQKhe?.load(preview),window.BQArt?.ensure(keys),prepareBadges(preview)]);
  if(!rendererPrepared&&!input&&!app.ticker.started&&boot&&!!parent.document.querySelector('.v6Boot')){
