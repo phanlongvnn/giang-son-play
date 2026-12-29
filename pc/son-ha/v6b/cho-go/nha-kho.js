@@ -30,7 +30,7 @@ window.GSKho=(()=>{
   if(dirty())return 'Áp dụng hoặc hủy nháp đội hình trước.'
   try{
    const truoc=game,sau=GSApprovedHome.record(truoc,reduce(truoc,a),a,Q)
-   saveGame(sau);rememberRecovery(truoc,sau);project();doi=true
+   saveGame(sau,settings,false,true);rememberRecovery(truoc,sau);project();doi=true
    return ''
   }catch(e){return e.message}
  }

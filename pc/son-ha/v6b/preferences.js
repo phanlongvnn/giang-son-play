@@ -137,10 +137,11 @@ function gameOptions(){
  const mute=b(levels.muted?'Bật âm thanh':'Tắt âm thanh','changeMix("muted",!levels.muted)','', '', 'id="muteAll" aria-pressed="'+levels.muted+'"')
  const extra=game?'<div class="pair">'+tag('Hiển thị')+act('Hoạt ảnh Phủ · '+(s.motion?'Bật':'Tắt'),'toggleMotion(this)')+'</div>':''
  const keys='<div class="pair">'+tag('Phím tắt')+act('Đổi phím tắt','stopSample();GSPhim.mo()')+'</div>'
+ const online=GSCloud.available&&!GSCloud.active&&!previewHud?act('Chơi online','stopSample();GSCloud.open()'):''
  const thoat=window.GSKhung?act('Thoát game','stopSample();askQuit()'):''
  const gift=game&&!plan?act('Giftcode','giftDialog()'):''
- const save=game&&!plan?green(stamp('seal')+' Bản lưu','stopSample();saves()'):''
- pop('Cài đặt','<div class="pair">'+tag('Âm thanh')+mute+'</div>'+sliders+'<div class="pair">'+b('Nghe thử nhạc','tryMusic()','','','id="tryMusic"')+act('Mặc định âm thanh','Object.assign(levels,defaultMix);changeMix("muted",false)')+'</div><small id="mixNote" role="status">Thay đổi có hiệu lực ngay trên máy này.</small>'+khungRow()+extra+keys,thoat+gift+save+primary('Xong','dismiss()'),'preferences')
+ const save=GSCloud.active?green('Tài khoản','stopSample();GSCloud.manage()'):game&&!plan?green(stamp('seal')+' Bản lưu','stopSample();saves()'):''
+ pop('Cài đặt','<div class="pair">'+tag('Âm thanh')+mute+'</div>'+sliders+'<div class="pair">'+b('Nghe thử nhạc','tryMusic()','','','id="tryMusic"')+act('Mặc định âm thanh','Object.assign(levels,defaultMix);changeMix("muted",false)')+'</div><small id="mixNote" role="status">Thay đổi có hiệu lực ngay trên máy này.</small>'+khungRow()+extra+keys,thoat+online+gift+save+primary('Xong','dismiss()'),'preferences')
 }
 // GSKhung chỉ có trong bản PC (preload của exe). Cửa sổ ở đó bị khóa, cỡ chỉ đổi được tại đây.
 function khungRow(){

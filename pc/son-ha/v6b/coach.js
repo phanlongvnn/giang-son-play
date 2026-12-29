@@ -66,9 +66,9 @@ function drillAfter(r){
 }
 // ---- Quyền bộ khởi đầu: hồ sơ cục bộ, ngoài save từng phủ ----
 const sessionStarters=new Set()
-const openStarters=()=>Q.starterUnlocks(localStorage,[...sessionStarters])
+const openStarters=()=>Q.starterUnlocks(GSCloud.active?{getItem:()=>null}:localStorage,[...sessionStarters])
 function grantStarters(quiet=false){
- if(previewHud||!game)return
+ if(GSCloud.active||previewHud||!game)return
  let add=[]
  try{add=Q.grantStarters(localStorage,game)}
  catch{

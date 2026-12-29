@@ -81,15 +81,16 @@ function project(){
   receipt:z?.receipt?{...z.receipt,mvp:z.results.map(r=>indexOfF(r.mvpFighterId)),gains:Object.fromEntries(z.receipt.xp.map(t=>[indexOfF(t.id),t.value]))}:null}
 }
 function restore(v){
- if(!previewHud)savedRaw=localStorage.getItem(slot)
+ if(!previewHud&&!GSCloud.active)savedRaw=localStorage.getItem(slot)
  game=Q.validate(Q.ensure(v.game));run=v.run;rev=v.rev;settings=v.settings
  grantStarters(true) // công nhận mốc có bằng chứng trong save hợp lệ vừa nạp
  project();clearEdit()
 }
-function saveGame(next,prefs=settings,newRun=false){
+function saveGame(next,prefs=settings,newRun=false,journal=false){
  const id=newRun?crypto.randomUUID():run
  Q.validate(next)
- if(previewHud)previewSave={game:next,settings:prefs,run:id,rev:next.revision}
+ if(GSCloud.active)GSCloud.save(next,newRun,journal)
+ else if(previewHud)previewSave={game:next,settings:prefs,run:id,rev:next.revision}
  else{
   if(localStorage.getItem(slot)!==savedRaw)throw Error('Bản lưu đã đổi ở tab khác. Tải lại để tiếp tục.')
   if(newRun)next=Q.replaceSave(localStorage,savedRaw,next,'bq_save_60_before_founding')
@@ -105,7 +106,7 @@ function saveGame(next,prefs=settings,newRun=false){
  game=next;settings=prefs;run=id;rev=next.revision
 }
 function reduce(g,a){
- return Q.command(g,{...a,expectedRevision:g.revision,id:a.type==='result'?'result:'+a.result.gameId:'campaign:'+g.revision})
+ return GSCloud.trace(g,Q.command(g,{...a,expectedRevision:g.revision,id:a.type==='result'?'result:'+a.result.gameId:'campaign:'+g.revision}),a)
 }
 function dispatch(actions,to=view,msg='',allowDraft=false){
  if(dirty()&&!allowDraft){toastInBook('Áp dụng hoặc hủy nháp đội hình trước.');return false}
@@ -118,7 +119,7 @@ function dispatch(actions,to=view,msg='',allowDraft=false){
   }
   const previous=game
   next=GSApprovedHome.record(game,next,[].concat(actions)[0],Q)
-  saveGame(next)
+  saveGame(next,settings,false,true)
   // Count only committed results. Exclude practice, demo and duplicate commands.
   if(!previewHud && next.revision>previous.revision && !['preseason','chest'].includes(previous.onboarding?.stage)){
    for(const a of [].concat(actions)){
@@ -169,7 +170,7 @@ window.GSVanDu={
   if(action.expectedRevision!==game.revision||!document.getElementById('vd-screen'))return false
   try{
    const before=game,next=GSApprovedHome.record(before,reduce(before,action),action,Q)
-   saveGame(next);rememberRecovery(before,next);project();
+   saveGame(next,settings,false,true);rememberRecovery(before,next);project();
    const coins=root.querySelector(".coins b");if(coins)coins.textContent=money(silver())
    return true
   }catch(e){this.error=e.message;return false}
@@ -243,7 +244,7 @@ function marketToast(answers,news){
  if(answers.length+news.length<3)return [...answers,...news].join(' · ')||'Đã sang tuần '+s.week
  return 'Thám Báo · '+[answers.length&&answers.length+' trả lời mua bán',news.length&&news.length+' tin chợ'].filter(Boolean).join(', ')
 }
-function saves(){if(previewHud)return pop('Trận thử V6B',note('Tiến độ chỉ giữ đến khi tải lại trang. Bản lưu mùa giải của bạn được giữ riêng.'),act('Chơi lại','location.reload()')+primary('Về mùa giải',"location.href='/'"));pop('Bản lưu mùa giải',row('Phủ '+attr(game.name),'Mùa '+s.season+' · Tuần '+s.week)+row('Lần lưu',rev)+note('Tự lưu trên máy sau mỗi giao dịch và từng ván.')+act('Xuất bản lưu','exportCampaign()')+act('Nhập bản lưu','chooseCampaign()')+act('Lập phủ mới','restartMenu()'),act('Quay lại cài đặt','gameOptions()'),'',gameOptions)}
+function saves(){if(GSCloud.active)return GSCloud.manage();if(previewHud)return pop('Trận thử V6B',note('Tiến độ chỉ giữ đến khi tải lại trang. Bản lưu mùa giải của bạn được giữ riêng.'),act('Chơi lại','location.reload()')+primary('Về mùa giải',"location.href='/'"));pop('Bản lưu mùa giải',row('Phủ '+attr(game.name),'Mùa '+s.season+' · Tuần '+s.week)+row('Lần lưu',rev)+note('Tự lưu trên máy sau mỗi giao dịch và từng ván.')+act('Xuất bản lưu','exportCampaign()')+act('Nhập bản lưu','chooseCampaign()')+act('Lập phủ mới','restartMenu()'),act('Quay lại cài đặt','gameOptions()'),'',gameOptions)}
 function review(){gameOptions()}
 function recruit(id){
  const p=stock().find(p=>p.id===id)
@@ -462,6 +463,7 @@ function downloadSave(text){
 let importPending=null
 // Bản lưu không đọc được: giữ nguyên dữ liệu gốc và cho người chơi ba lối ra.
 function saveTrouble(e){
+ if(GSCloud.active)return GSCloud.start()
  game=undefined;rev=0
  try{savedRaw=localStorage.getItem(slot)}catch{}
  root.className='saveTrouble'
@@ -473,6 +475,7 @@ function exportRaw(){
 }
 function foundOver(){ask('Lập phủ mới?',note('Bản lưu cũ được sao lưu trên máy này. Nên tải bản lưu gốc trước.'),'Lập phủ mới','restartMenu()')}
 function chooseCampaign(){
+ if(GSCloud.active)return
  const expected=savedRaw
  const input=document.createElement('input')
  input.type='file';input.accept='.json,application/json'
@@ -489,6 +492,7 @@ function chooseCampaign(){
  input.click()
 }
 function acceptCampaign(){
+ if(GSCloud.active)return
  if(!importPending||waiting)return
  const {expected,next}=importPending
  importPending=null

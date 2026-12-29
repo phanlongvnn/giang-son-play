@@ -383,6 +383,14 @@ $('recover').onclick=()=>enterGame(false);
 $('skip').onclick=()=>{if(canSkip)finish();};
 $('pause').onclick=togglePause;
 $('sound').onclick=()=>{ config.muted=!config.muted; applySound(true); };
+if(!artifact&&['http://127.0.0.1:5492','https://giangson.pages.dev'].includes(location.origin)){
+ const online=document.createElement('button')
+ online.className='text-button'
+ online.id='playOnline'
+ online.textContent='Chơi online'
+ online.onclick=()=>{const dest=new URL('../pc/son-ha/v6b/season.html?online=1',location.href);(hostMenu?parent:window).location.assign(dest.href)}
+ $('begin').after(online)
+}
 $('settings').onclick=()=>$('settings-dialog').showModal();
 $('mute-audio').oninput=()=>{config.muted=$('mute-audio').checked;applySound(true);};
 $('music-volume').oninput=()=>{config.musicVolume=Number($('music-volume').value)/100;applySound(true);};

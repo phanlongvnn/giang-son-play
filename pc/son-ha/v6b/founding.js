@@ -2,6 +2,7 @@
 const foundingRules=Q.D.config.proposed.management60Runtime.founding
 let plan,guideSeen='',chestLive=false,chestRun=0,chestKind='found' // 'quest': rương cuối nhiệm vụ chính, 'season': rương cuối mùa
 function restartMenu(){
+ if(GSCloud.active&&game)return GSCloud.manage()
  closeModal()
  plan={name:'Long Vân',crest:BQCrest.APPROVED[0].id,i:Math.max(0,starters.findIndex(x=>x.id===foundingRules.starterAccess.initial)),tutorial:true,seed:crypto.getRandomValues(new Uint32Array(1))[0]||307}
  paintFounding()
@@ -11,7 +12,7 @@ function paintFounding(){
  if(!open.includes(starters[plan.i].id))plan.i=starters.findIndex(x=>x.id===open[0])
  const st=starters[plan.i],preview=Q.newGame(plan.name,plan.seed,{starter:st.id,tutorial:true})
  root.className='foundation'
- root.innerHTML='<div class="top">'+tag('Đại Việt　 /　 Giải Làng')+h('Lập phủ')+'<div class="line">'+(game?act('Tiếp tục phủ','returnToSave()'):'')+act(stamp('gear')+' Cài đặt','gameOptions()')+'</div>'+'</div><article>'+
+ root.innerHTML='<div class="top">'+tag('Đại Việt　 /　 Giải Làng')+h(GSCloud.active?'Lập phủ online':'Lập phủ')+'<div class="line">'+(game?act('Tiếp tục phủ','returnToSave()'):'')+act(stamp('gear')+' Cài đặt','gameOptions()')+'</div>'+'</div><article>'+
  '<section class="foundArt">'+BQCrest.svg(plan.crest,'foundSeal')+'<h1 id="banner"></h1><div class="foundParty">'+preview.roster.map(f=>'<div>'+portrait({key:f.key,face:f.face,extra:!dossiers[f.key]},'foundFace')+'<strong>'+f.name+'</strong><small>'+Q.D.units[f.key].displayName+'</small></div>').join('')+'</div></section>'+
  panel(tag('Danh xưng')+'<div class="line"><input id="clubName" aria-label="Tên phủ" maxlength="22" placeholder="Tên phủ">'+act('Tên ngẫu nhiên','randomClub()')+'</div>'+tag('Huy hiệu')+'<div class="foundMarks">'+BQCrest.APPROVED.map((c,i)=>b(BQCrest.svg(c.id,'seal'),'setFoundMark('+i+')',plan.crest===c.id?'picked':'',c.name,'aria-label="'+attr(c.name)+'" aria-pressed="'+(c.id===plan.crest)+'"')).join('')+'</div>'+tag('Bộ khởi đầu')+'<div class="foundSets">'+starters.map((v,i)=>{
   // Bộ còn khóa: hiện ổ khóa và tên; bấm hoặc đưa tiêu điểm vào mới hiện điều kiện. Không đổi lựa chọn, không đổi xem trước.

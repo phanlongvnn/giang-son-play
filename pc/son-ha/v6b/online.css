@@ -1,0 +1,16 @@
+#game.gsAuth{display:grid;grid-template:1fr / 1fr;place-items:center;padding:12px;background:linear-gradient(90deg,#12271a44,#1a291958),url(../../../pc/approved-home/assets/backgrounds/combat-courtyard.webp) center/cover !important}
+.gsPaper{width:min(94vw,470px);box-sizing:border-box;background:#fff8e8;color:#302617;padding:clamp(12px,3vh,32px) 32px;border:1px solid #9e7946;outline:1px solid #c7a572;outline-offset:-7px;box-shadow:0 12px 48px #18100055}
+.gsPaper>small{letter-spacing:.16em;color:#9b351e;font-weight:700}
+.gsPaper h1{font-size:clamp(21px,3.7vh,34px);margin:.26em 0 .48em}
+.gsPaper label{display:grid;gap:4px;font-weight:600}
+.gsPaper form{display:grid;gap:clamp(6px,1.5vh,14px)}
+.gsPaper input{width:100%;height:clamp(33px,5.5vh,46px);box-sizing:border-box;font:inherit;font-weight:400;background:#fffdf6;color:#231e18;padding:4px 10px;border:1px solid #a88b5b}
+.gsPaper input:focus{outline:2px solid #32644e}
+.gsPaper .gsLinks{display:flex;justify-content:space-between;gap:.25em;margin-top:12px}
+.gsPaper .gsLinks button:not(.red){font-size:.92em;background:none;border:none;padding:.3em;color:#14543b;box-shadow:none}
+.gsPaper p{margin:0;line-height:1.45}
+.gsPaper code{display:block;user-select:all;overflow-wrap:anywhere;letter-spacing:.05em;background:#f1e5c9;padding:14px;margin:14px 0;font:600 19px/1.55 monospace}
+#gsError:not(:empty){margin-top:8px;color:#a32719}
+#gsSync{position:fixed;bottom:10px;right:12px;padding:5px 12px;background:#173e30;color:white;pointer-events:none;z-index:99999}
+.gsStop{padding:2em;max-width:440px}
+@media(max-height:560px){.gsPaper{width:min(700px,95vw);padding:12px 24px}.gsPaper form{grid-template-columns:1fr 1fr;align-items:end}.gsPaper form p{font-size:.9em}.gsPaper form button:last-child:nth-child(odd){grid-column:1/-1}.gsPaper .gsLinks{margin-top:5px}}

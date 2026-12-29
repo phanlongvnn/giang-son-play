@@ -404,6 +404,7 @@ function prepareMenu(enter){
 function initCampaign(){
  document.body.insertAdjacentHTML('beforeend','<section id="combat" hidden><aside role="status"></aside><div><span></span>'+'<small class="combatHelp">Ⅱ Tạm dừng　 ·　 ×2 Tăng tốc　 ·　 » Tới kết quả</small>'+b('Rời ván','confirmSuspend()','pale','Chơi lại từ đầu ván khi trở lại')+'</div></section>')
  try{
+  if(GSCloud.active){bootLoad(()=>GSCloud.start());return}
   if(previewHud){
    // Volatile exhibition, standard roster, purchases, lineup and real match.
    const team=Q.newGame('Long Vân',307,{starter:starters[0].id,tutorial:false})
@@ -452,7 +453,7 @@ function initCampaign(){
   }
  }catch(e){console.error(e);bootDone();saveTrouble(e)}
  window.addEventListener('storage',e=>{
-  if(e.key!==slot||previewHud||document.getElementById('campaign-opening'))return
+  if(GSCloud.active||e.key!==slot||previewHud||document.getElementById('campaign-opening'))return
   if(!e.newValue){location.replace('/');return}
   plan=null;guideSeen='';exitArena(true);restore(readSave());view='home';render();toast('Đã tải tiến độ mới từ tab khác.')
  })
