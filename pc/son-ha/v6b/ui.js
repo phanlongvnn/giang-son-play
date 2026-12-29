@@ -148,7 +148,7 @@ function layout(content,foot,commands,kind='',battle=false){
  const time=b(`<small>${tier||competition()}</small>Mùa ${s.season||1} · Tuần ${s.week}/20`,'calendar()','date',competition()+' · Mở lịch mùa')
  const nav=menus.map(([k,n,g])=>b(icon(g)+n+' '+GSPhim.kbd(k),`go('${k}')`,view===k?'active':'','',view===k?'aria-current="page"':'')).join('')
  root.className=(battle?'battle ':'')+kind
- root.innerHTML=(battle?`<div class="top"><div class="brand"><img class="seal" src="../drum.svg" alt="">${competition()}</div><span class="eyeline">Tuần ${s.week}　·　${s.cup?'Thắng hai ván đi tiếp':'Hai ván tính điểm'}</span>${tool}</div>`:`<div><div class="top">${top+time+right}</div><nav aria-label="Điều hướng">${nav}</nav></div>`)+`<article>${content}</article><footer><div class="line footnote">${battle?'':window.GSKho?.nut()||''}${foot}</div><div class="line commands">${commands}</div></footer>`
+ root.innerHTML=(battle?`<div class="top"><div class="brand"><img class="seal" src="../drum.svg" alt="">${competition()}</div><span class="eyeline">Tuần ${s.week}　·　${s.cup?'Thắng hai ván đi tiếp':'Hai ván tính điểm'}</span>${tool}</div>`:`<div><div class="top">${top+time+right}</div><nav aria-label="Điều hướng">${nav}${GSCloud.available&&!previewHud?GSRank.nav():''}</nav></div>`)+`<article>${content}</article><footer><div class="line footnote">${battle?'':window.GSKho?.nut()||''}${foot}</div><div class="line commands">${commands}</div></footer>`
  if(!battle)signalTasks()
 }
 function clearEdit(){draft=null;reservePage=0;moving=dragged=null;statTab=-1;metric='damage';selected=lineup()[0]??s.roster[0]?.id;shopId=null}

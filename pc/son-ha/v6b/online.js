@@ -24,6 +24,7 @@ const GSCloud=(()=>{
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:utf8('giangson:v1:'+name)},k,256))
  }
  function screen(title,body){
+  if(!active){pop('PvP','<div id="rankLogin"></div>','','rankAuth');$('#rankLogin').innerHTML='<section class="gsPaper"><h1>'+title+'</h1>'+body+'<p id="gsError" role="alert"></p></section>';return}
   root.className='gsAuth'
   root.innerHTML='<section class="gsPaper"><small>GIANG SƠN　·　PHỦ ONLINE</small><h1>'+title+'</h1>'+body+'<p id="gsError" role="alert"></p></section>'
  }
@@ -34,12 +35,12 @@ const GSCloud=(()=>{
    (recover?'<label>Mã khôi phục<input name="recovery" required autocomplete="off" maxlength="48"></label>':'')+
    '<label>'+(login?'Mật khẩu':recover?'Mật khẩu mới':'Mật khẩu')+'<input type="password" name="password" autocomplete="'+(login?'current-password':'new-password')+'" required minlength="12" maxlength="128" placeholder="Tối thiểu 12 ký tự"></label>'+
    (login?'':'<label>Nhập lại mật khẩu<input type="password" name="repeat" required autocomplete="new-password"></label>')+
-   (mode==='register'?'<p>Phủ online bắt đầu từ mùa 1. Bản lưu offline vẫn ở trên máy.</p>':'')+
+   (active&&mode==='register'?'<p>Phủ online bắt đầu từ mùa 1. Bản lưu offline vẫn ở trên máy.</p>':'')+
    '<button type="submit" class="red">'+(login?'Đăng nhập':recover?'Đổi mật khẩu':'Tạo tài khoản')+'</button></form>'+
    '<div class="gsLinks"><button id="gsOther">'+(login?'Đăng ký':'Đăng nhập')+'</button>'+(login?'<button id="gsReset">Quên mật khẩu</button>':'')+'<button id="gsBack">Chơi offline</button></div>')
   const form=$('#gsForm'),err=$('#gsError')
   err.textContent=message
-  $('#gsBack').onclick=offline
+  $('#gsBack').onclick=active?offline:closeModal
   $('#gsOther').onclick=()=>auth(login?'register':'login')
   if(login)$('#gsReset').onclick=()=>auth('recover')
   form.onsubmit=async e=>{
@@ -48,14 +49,14 @@ const GSCloud=(()=>{
    if(!login&&f.password.value!==f.repeat.value){err.textContent='Hai mật khẩu chưa khớp.';return}
    if(form.dataset.busy)return
    form.dataset.busy='1'
-   root.querySelectorAll('button').forEach(x=>x.disabled=true)
+   form.querySelectorAll('button').forEach(x=>x.disabled=true)
    err.textContent='Đang kết nối…'
    try{
     const v=await api({op:mode,name,proof:await proof(name,f.password.value),code:f.recovery?.value})
     if(v.recovery)showKey(v);else enter(v)
    }catch(e){
     delete form.dataset.busy
-    root.querySelectorAll('button').forEach(x=>x.disabled=false)
+    form.querySelectorAll('button').forEach(x=>x.disabled=false)
     err.textContent=e.message
    }
   }
@@ -69,6 +70,7 @@ const GSCloud=(()=>{
   $('#gsGo').onclick=()=>enter(v)
  }
  function enter(v){
+  if(!active)return GSRank.open()
   account=v
   try{
    if(!v.game){rev=0;restartMenu();plan.seed=v.seed;paintFounding();return}
@@ -130,9 +132,10 @@ const GSCloud=(()=>{
   if(!account)return auth()
   pop('Tài khoản online',row('Tài khoản',attr(account.name))+row('Phủ',game?attr(game.name):'Chưa lập phủ')+
    note(pending?'Đang đồng bộ…':account.rev<0?'Sẵn sàng lập phủ':'Đã lưu trên máy chủ · Lần '+account.rev)+
-   note('Kết quả trận chưa được máy chủ mô phỏng lại. Chưa dùng cho xếp hạng.'),
+   note('BXH PvP tính riêng với đội hình chuẩn hóa.'),
    act('Đăng xuất','GSCloud.logout()')+act('Chơi offline','GSCloud.offline()')+primary('Xong','closeModal()'),'',gameOptions)
  }
  if(active)addEventListener('beforeunload',e=>{if(pending||blocked){e.preventDefault();e.returnValue=true}})
- return {active,available,trace,save,start,open,manage,logout,offline:async()=>{await queue;if(!blocked)offline()}}
+ async function rank(payload){await queue;if(blocked)throw Error('Hãy tải lại phủ.');return api(payload)}
+ return {rank,rankLogin:()=>auth(),active,available,trace,save,start,open,manage,logout,offline:async()=>{await queue;if(!blocked)offline()}}
 })()

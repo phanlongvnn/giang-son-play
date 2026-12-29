@@ -5,7 +5,7 @@ window.GSPhim=(()=>{
  const KHOA='gs.main2.keys.v1'
  const VIEC=[
   ['home','Phủ','1'],['squad','Đội hình','2'],['market','Chợ','3'],['league','Giải đấu','4'],
-  ['facility','Cơ sở','5'],['scouts','Thám Báo','6'],['travel','Vân Du','7'],
+  ['facility','Cơ sở','5'],['scouts','Thám Báo','6'],['travel','Vân Du','7'],['pvp','PvP','8'],
   ['go','Xuất trận','Enter'],['quick','Đánh nhanh','n'],['kho','Nhà kho','i'],['book','Bách khoa','b'],['options','Cài đặt','m']
  ]
  const macDinh=Object.fromEntries(VIEC.map(([k,,p])=>[k,p]))
@@ -15,6 +15,7 @@ window.GSPhim=(()=>{
  try{
   const luu=JSON.parse(localStorage.getItem(KHOA)),moi={...macDinh}
   for(const k in moi)if(hopLe(luu?.[k]))moi[k]=chuan(luu[k])
+  if(!luu?.pvp&&Object.values(moi).filter(p=>p==='8').length>1)moi.pvp=[...'1234567890abcdefghijklmnopqrstuvwxyz'].find(p=>!Object.values(moi).includes(p))
   if(new Set(Object.values(moi)).size===VIEC.length)phim=moi
  }catch{}
  const ten=p=>p===' '?'Space':p.length===1?p.toUpperCase():p

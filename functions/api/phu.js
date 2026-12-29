@@ -3,6 +3,7 @@ import '../../game60-data.js'
 import '../../pc/son-ha/v6b/van-du/data.js'
 import '../../game60.js'
 import '../../pc/home-support.js'
+import {rank,schema} from '../../lib-metrics/rank.mjs'
 const Q=globalThis.BQGame60
 const encoder=new TextEncoder()
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('')
@@ -16,7 +17,7 @@ function fail(status,message){throw Object.assign(new Error(message),{status})}
 const stale=()=>fail(409,'Phủ đã thay đổi ở nơi khác. Hãy tải lại bản trên máy chủ.')
 const bad=()=>fail(401,'Tên tài khoản, mật khẩu hoặc mã khôi phục không đúng.')
 const ttl=30*86400
-const tables=[
+const tables=[...schema,
  'CREATE TABLE IF NOT EXISTS gs_accounts (uid TEXT PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT NOT NULL,verifier TEXT NOT NULL,recovery TEXT NOT NULL,epoch INTEGER NOT NULL DEFAULT 1,seed INTEGER NOT NULL,rev INTEGER NOT NULL DEFAULT -1,updated INTEGER,save TEXT,unverified INTEGER NOT NULL DEFAULT 0)',
  'CREATE TABLE IF NOT EXISTS gs_sessions (hash TEXT PRIMARY KEY,uid TEXT NOT NULL,epoch INTEGER NOT NULL,expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS gs_limits (key TEXT PRIMARY KEY,expires INTEGER NOT NULL,n INTEGER NOT NULL)',
@@ -37,7 +38,7 @@ function checkBattle(s,a){
   if(!fighter||typeof u.fell!=='boolean'||u.hp>u.maxHp||u.maxHp>fighter.resolvedStats.hp*20||
    ['hp','maxHp','damage','healing','taken','kills','assists'].some(k=>!Number.isFinite(u[k])||u[k]<0||u[k]>1e8))fail(400,'Số liệu trận đấu không hợp lệ.')
  }
- // These consistency checks do not establish who won. Such saves cannot enter ranked PvP.
+ // These consistency checks do not establish who won. Ranked PvP uses an independent server simulation.
 }
 function advance(u,d){
  if(d.uid!==u.uid||d.rev!==u.rev)stale()
@@ -80,7 +81,7 @@ async function account(request,db,local=false){
   if(len>131072)fail(413,'Yêu cầu không đúng kích thước.')
   const body=await request.text();if(body.length>131072)fail(413,'Lệnh quá dài.')
   let d;try{d=JSON.parse(body)}catch{fail(400,'Sai định dạng.')}
-  if(!d||!['register','recover','login','logout','load','found','play'].includes(d.op))fail(400,'Lệnh không hợp lệ.')
+  if(!d||!['register','recover','login','logout','load','found','play','rank'].includes(d.op))fail(400,'Lệnh không hợp lệ.')
   const q=(text,...params)=>params.length?db.prepare(text).bind(...params):db.prepare(text)
   if(!initialized.has(db)){await db.batch(tables.map(t=>q(t)));initialized.add(db)}
   const now=Date.now(),cookie=local?'gs_local':'__Secure-gs_account'
@@ -123,6 +124,7 @@ async function account(request,db,local=false){
   }
   const u=await get()
   if(!u)fail(401,'Cần đăng nhập.')
+  if(d.op==='rank'){guard(d);return reply(await rank({q,u,d,now,db,random,digest,sid,stale}))}
   if(d.op==='load')return reply(view(u))
   let out
   try{out=advance(u,d)}catch(e){if(e.status)throw e;fail(422,'Máy chủ không chấp nhận thao tác này.')}

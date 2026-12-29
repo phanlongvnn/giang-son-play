@@ -1,0 +1,20 @@
+dialog.rankBox{width:min(94vw,550px);max-height:97vh}
+dialog.rankBox .body{gap:6px}
+.gsRankRow,.gsRankGrid,.gsRankLog{display:grid;align-items:center;gap:5px}
+.gsRankRow{grid-template-columns:50px 1fr 60px 92px;border-bottom:1px solid #78492936;padding:2px 0}
+.gsRankRow strong{color:#8c341f}
+.gsRankGrid,.gsRankLog{grid-template-columns:repeat(3,1fr);text-align:center}
+.gsRankGrid span{border:1px solid #8c633e66;padding:14px 0;background:#ad773414}
+.gsRankLog{grid-template-columns:55px 1fr 1fr;line-height:1.15;font-size:min(16px,2.7vh)}
+.gsRankLog b:nth-child(3n+2){color:#265340}
+.gsRankLog b:nth-child(3n){color:#913728}
+.gsRankRow span,.gsRankLog b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog.rankAuth{width:min(94vw,480px);padding:0}
+dialog.rankAuth .body{padding:0}
+dialog.rankAuth .gsPaper{width:100%}
+@media(max-height:670px){dialog.rankBox .body{padding:6px 14px;gap:3px}dialog.rankBox button{min-height:30px;padding:3px 9px}dialog.rankBox .gsRankLog{gap:2px}}
+
+
+html #game nav:has(.rankNav){grid-template-columns:repeat(8,minmax(0,1fr))}
+#game nav .rankNav .rankIcon{font-size:1.4em;line-height:1;color:#ecc773}
+@media(max-width:1100px){html:not(.dongSon) #game nav:has(.rankNav) button{gap:.24em;letter-spacing:0}}

@@ -109,6 +109,7 @@ document.addEventListener('keydown',e=>{
  }
  if(modal.open||dragged!=null||e.target.matches('select,input,textarea'))return
  const viec=GSPhim.viec(e)
+ if(viec==='pvp'&&$('nav .rankNav')){e.preventDefault();pressShortcut($('nav .rankNav'));return}
  if(viec==='options'){e.preventDefault();tapSound();return review()}
  if(viec==='book'&&window.GSAdvisor&&!['battle','break','result'].includes(s.phase)){e.preventDefault();tapSound();return GSAdvisor.book(document)}
  if(viec==='quick'){const quick=$('footer .quick:enabled');if(quick){e.preventDefault();pressShortcut(quick)}return}
