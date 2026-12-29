@@ -1,0 +1,10 @@
+/* Tên thiên phú trên nền giấy và nền tối V6B. */
+.tp-r1{--tp-paper:#105c35;--tp-dark:#84e5ac}
+.tp-r2{--tp-paper:#104f9d;--tp-dark:#83c7ff}
+.tp-r3{--tp-paper:#67259b;--tp-dark:#daaaff}
+.tp-r4{--tp-paper:#804800;--tp-dark:#ffd268}
+.tp-r5{--tp-paper:#a1241e;--tp-dark:#ff9587}
+body .tp-color{color:var(--tp-paper,inherit)!important;font-weight:700}
+body :is(.dark,.night,[data-theme="dark"],.jade,.darkPanel) .tp-color{color:var(--tp-dark,inherit)!important}
+.tp-r4::before{content:"◆ ";font-size:.8em}
+.tp-r5::before{content:"✦ ";font-size:.9em}

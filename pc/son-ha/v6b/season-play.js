@@ -55,8 +55,34 @@ function pickSide(id){
 }
 function enterSide(){leagueTab=2;dispatch({type:Q.sideOpen(game)?'side-swap':'side-enter',ids:picks.map(fid)},'league')}
 const arenaInput=()=>Q.VD.pending(game)?.battle||game.chieuHien?.pending||game.series?.pending
+// Trước chung kết mới chắc chắn đây là trận cuối. Xét cả dự bị khi đội hình còn sửa được.
+let lastCupNotice=''
+function showLastCupNotice(fast){
+ if(game.week!==20||game.series||arenaInput()||inTraining()||stage()!=='cup')return false
+ const people=s.roster.filter(p=>p.retiring)
+ if(!people.length)return false
+ const key=JSON.stringify([run,game.season,people.map(p=>p.source.id)])
+ if(lastCupNotice===key)return false
+ const bench=people.find(p=>!p.inj&&!p.source.travelId&&!s.team.includes(p.id))
+ const rows=people.map(p=>{
+  const f=p.source,years=f.service?.joined?game.season-f.service.joined+1:0
+  const status=f.travelId?'Đang Vân Du':p.inj?'Dưỡng thương':s.team.includes(p.id)?'Ra sân':'Dự bị'
+  return '<div class="pair rule"><div class="line">'+tinyFace(f)+'<span><b>'+attr(p.name)+'</b>'+(years?note(years+' mùa gắn bó'):'')+'</span></div><b>'+status+'</b></div>'
+ }).join('')
+ pop('Trận cuối trước khi giải nghệ',rows,'<button type="button" class="pale">Xếp đội</button><button type="button" class="red">'+(fast?'Đánh nhanh':'Xuất trận')+'</button>')
+ // Ghi nhớ khi chọn hành động. Đóng bằng Esc vẫn có thể xem lại.
+ const [edit,play]=modal.querySelectorAll('.actions button')
+ edit.onclick=()=>{
+  lastCupNotice=key
+  go('squad')
+  if(bench&&draft)locateFighter(bench.id)
+ }
+ play.onclick=()=>{lastCupNotice=key;startRound(fast)}
+ return true
+}
 function startRound(fast=false){
  if(waiting||dirty())return
+ if(showLastCupNotice(fast))return
  if(!arenaInput()&&!dispatch({type:Q.sideOpen(game)?'side-next':game.series?'next-game':'series'},'home'))return
  closeModal();waiting=true;fastMode=fast
  const input=arenaInput()
@@ -159,7 +185,7 @@ function arenaReady(){
 function makeArena(can){
  arenaFrame=document.createElement('iframe')
  arenaFrame.title='Trận đấu'+(game?' · '+game.name:'')
- arenaFrame.src='../../../combat60/index.html?v=be77ed20&intro=0&manager=1&mix=B&can='+can
+ arenaFrame.src='../../../combat60/index.html?v=c154d398&intro=0&manager=1&mix=B&can='+can
  // Render only in the V6B arena. The shared engine and bridge stay untouched.
  arenaFrame.v6Art=Object.fromEntries(Q.D.catalog.map(({unitTypeId:key})=>{
   const prefix=(dossiers[key]?'':'gs-')+'skill-'+key+'-'
@@ -317,41 +343,31 @@ function seasonEnd(){
  const t=game.summary,next=Q.projection(game),rank=Q.standings(game).findIndex(c=>c.id==='player')+1
  const final=Object.values(game.competition.cup?.results||{}).find(r=>r.teams.join()===game.competition.cup.rounds[2]?.[0]?.join())
  const champion=final&&numClub(final.teams[final.winner])
- const left=panel(tag('Tổng kết mùa '+s.season)+'<div class="laurels">'+crest(0)+h('Phủ '+attr(game.name)+' · Hạng '+rank)+'</div>'+row('Suất mùa tới',['','Quốc tuyển','Giải Trấn','Giải Huyện','Giải Làng'][t.nextTier])+(champion>=0?row(stamp('podium')+' Vô địch Cúp Quốc gia',clubs[champion]):'')+row('Điểm vòng tròn',game.league.points)+(s.season===1&&starterLine('firstVillageSeasonSettled')?note(starterLine('firstVillageSeasonSettled')):'')+row('Thưởng cuối mùa',money(t.award))+row(stamp('purse')+' Ngân khố',money(silver()))+row('Lương tuần',next.wageBefore+' → '+money(next.wageAfter))+row('Đội mùa tới',next.roster.length+' / '+Q.capacity(game)+' người')+h(stamp('seal')+' Di sản')+(t.legacies.map((l,i)=>act((game.roster.find(f=>f.id===l.teacherId)?.name||'Đấu sĩ')+' · '+(l.plan?'Đã trao':l.discarded?'Đã bỏ':'Chọn người nhận'),'legacyMenu('+i+')')).join('')||note('Mùa này chưa có di sản cần trao.'))+(next.pendingLegacy.length?act('Bỏ di sản còn lại','discardLegacy()'):''))
+ const left=panel(tag('Tổng kết mùa '+s.season)+'<div class="laurels">'+crest(0)+h('Phủ '+attr(game.name)+' · Hạng '+rank)+'</div>'+row('Suất mùa tới',['','Quốc tuyển','Giải Trấn','Giải Huyện','Giải Làng'][t.nextTier])+(champion>=0?row(stamp('podium')+' Vô địch Cúp Quốc gia',clubs[champion]):'')+row('Điểm vòng tròn',game.league.points)+(s.season===1&&starterLine('firstVillageSeasonSettled')?note(starterLine('firstVillageSeasonSettled')):'')+row('Thưởng cuối mùa',money(t.award))+row(stamp('purse')+' Ngân khố',money(silver()))+row('Lương tuần',next.wageBefore+' → '+money(next.wageAfter))+row('Đội mùa tới',next.roster.length+' / '+Q.capacity(game)+' người')+h(stamp('seal')+' Di sản')+(t.legacies.map((l,i)=>act((game.roster.find(f=>f.id===l.teacherId)?.name||'Đấu sĩ')+' · '+(l.plan?'Đã chọn':l.discarded?'Đã bỏ':'Vinh danh & di sản'),'legacyMenu('+i+')')).join('')||note('Mùa này chưa có di sản cần trao.'))+(next.pendingLegacy.length?act('Bỏ di sản còn lại','discardLegacy()'):''))
  const right=panel(h('Lứa đấu sĩ mới')+'<div class="stack listArea">'+t.candidates.map(({f,source,decision},i)=>{
   const p=adapt(f,i)
   return '<div class="newcomer">'+tag(source)+portrait(p,'newFace')+'</div>'+row(p.name,p.type+' · '+f.age+' tuổi')+metrics(p)+row(stamp('talent')+' Thiên phú',talentPair(p))+row('Lương tuần',money(Q.wage(game,f)))+'<div class="line">'+b('Từ chối','decide('+i+',false)',decision==='decline'?'picked':'')+b('Nhận người','decide('+i+',true)',decision==='accept'?'picked':'')+'</div>'
  }).join('')+'</div>')
  layout(split(left,right),act('Sổ tuần cuối','ledger(false,true)')+act('Xếp hạng','finalRanks()')+act('Lịch sử','historyBook()'),t.demoEnd?green('Hết bản chơi thử','gameOptions()'):primary(next.pendingCandidates.length?'Còn '+next.pendingCandidates.length+' quyết định':next.pendingLegacy.length?'Còn di sản':'Bắt đầu mùa '+(s.season+1),'beginNext()'),'offseason')
  root.querySelector('nav').innerHTML=act('Bảng xếp hạng','finalRanks()')+act('Thành tích cá nhân','leaders()')+act('Lịch mùa','calendar()')+act('Di sản và nhân sự','seasonEnd()')
+ GSRetirement.openSeason()
 }
 function finalRanks(){pop('Bảng cuối mùa',Q.standings(game).map((r,i)=>row(i+1+' · '+r.name,r.points+' điểm')).join(''))}
 function decide(i,accept){dispatch({type:'candidate',candidateId:game.summary.candidates[i].id,accept},'home')}
-function legacyMenu(i){
- const l=game.summary.legacies[i]
- const p=game.roster.find(f=>f.id===l.teacherId)
- const hold=p?.retirement&&!p.retirement.extended&&game.summary.retireIds.includes(p.id)
- pop('Trao di sản',note(Q.canTeach(game,p)?'Đủ 5 mùa · Truyền tối đa '+fmt(Q.legacyXp(game,l))+' XP':'Chỉ nhận thẻ · Phục vụ '+Q.serviceYears(game,p)+'/5 mùa, chưa đủ điều kiện nhận XP.')+(hold?act(ink('retirement')+' Giữ '+p.name+' · '+money(4*Q.wage(game,p)),'extendCareer('+indexOfF(p.id)+')'):'')+'<select id="heir">'+Q.projection(game).roster.map(f=>'<option value="'+f.id+'">'+f.name+(f.inherited?' · Thay di sản':'')+'</option>').join('')+'</select>'+l.options.map((v,j)=>act(Q.cardName(v),'passLegacy('+i+','+j+')')).join(''),cancel())
-}
-function passLegacy(i,index){
- const recipientId=$('#heir').value,teacherId=game.summary.legacies[i].teacherId
- const heir=Q.projection(game).roster.find(f=>f.id===recipientId)
- if(!heir)return
- ask('Trao cho '+heir.name+'?',row('XP nhận',fmt(Math.max(0,Math.min(Q.xpAt(60)-heir.xp,Q.legacyXp(game,game.summary.legacies[i])))))+note(heir.inherited?'Di sản cũ sẽ bị thay thế.':'Áp dụng khi sang mùa.'),'Trao di sản',"dispatch({type:'legacy',teacherId:'"+teacherId+"',recipientId:'"+recipientId+"',index:"+index+",replaceConfirmed:true},'home')")
-}
+function legacyMenu(i){GSRetirement.honor(i)}
 function discardLegacy(){ask('Bỏ di sản chưa trao?',note('Các thẻ chưa trao sẽ mất đi.'),'Bỏ di sản',"dispatch({type:'discard-legacy',confirmed:true},'home')")}
 function beginNext(){
  const p=Q.projection(game)
  if(p.pendingCandidates.length)return toast('Chọn nhận hoặc từ chối từng đấu sĩ trước.')
  if(p.pendingLegacy.length)return toast('Trao hoặc bỏ các di sản còn lại trước.')
- ask('Sang mùa '+(s.season+1)+'?',row('Đội mùa tới',p.roster.length+' / '+Q.capacity(game))+row('Lương mỗi tuần',money(p.wageAfter))+row('Di sản đã trao',game.summary.legacies.filter(l=>l.plan).length+' / '+game.summary.legacies.length)+note('Sau khi sang mùa, bạn không thể đổi lại quyết định nhân sự.'),'Sang mùa','confirmNextSeason()')
+ ask('Sang mùa '+(s.season+1)+'?',row('Đội mùa tới',p.roster.length+' / '+Q.capacity(game))+row('Lương mỗi tuần',money(p.wageAfter))+row('Di sản đã chọn',game.summary.legacies.filter(l=>l.plan).length+' / '+game.summary.legacies.length)+note('Sau khi sang mùa, bạn không thể đổi lại quyết định nhân sự.'),'Sang mùa','confirmNextSeason()')
 }
 function confirmNextSeason(){
  if(game.phase!=='off')return
  closeModal()
  // Người giải nghệ để lại thư, đọc xong mới sang mùa.
- GSPhuChu.tuBiet(game.summary.retireIds.map(id=>game.roster.find(f=>f.id===id)).filter(Boolean),()=>{
-  if(game.phase==='off'&&dispatch({type:'start-season'},'home'))clearFilters()
+ GSPhuChu.tuBiet(game.summary.retireIds.map(id=>game.roster.find(f=>f.id===id)).filter(Boolean),letters=>{
+  if(game.phase==='off'&&dispatch({type:'start-season',letters},'home'))clearFilters()
  })
 }
 // Giữ nguyên trang mùa giải và iframe sân qua menu để không khởi tạo GPU lần hai.

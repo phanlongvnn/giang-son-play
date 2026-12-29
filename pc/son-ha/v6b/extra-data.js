@@ -11,7 +11,7 @@ function talentInfo(f,id){
   return labels[key]+' '+(amount>0?'+':'')+amount+(flat?'':'%');
  }).filter(Boolean).join(' · ');
  const when=t.ages?(t.ages[0]?'Từ '+t.ages[0]+' tuổi':'Tới '+t.ages[1]+' tuổi')+' · ':'';
- return {...t,description:t.description||when+describe(t.fx)};
+ return {...t,description:t.description||t.desc||(t.fx.travel?['','50% cơ hội về sớm 1 tuần.','Về sớm 1 tuần.','Về sớm 1 tuần, giảm 50% nguy cơ bị thương.'][t.rank]:when+describe(t.fx))};
 }
 function secondaryStats(f){
  const policy=Q.D.config.proposed.management60Runtime.seasonManagement.profileCombat;
@@ -21,9 +21,9 @@ function secondaryStats(f){
  const rows=[
   ['Hồi nộ',st.rageRate.toLocaleString('vi-VN',{maximumFractionDigits:1})+'/s','rageRate'],
   ['Tốc chạy',fmt(st.moveSpeed)+'/s','moveSpeed'],
-  ['Tầm đánh',fmt(policy.attackRange[f.key])],
+  ['Tầm đánh',fmt(policy.attackRange[f.key]+200*sum("rng"))],
   ['Tỉ lệ chí mạng',pct(Math.min(1,(Q.CRIT_BASE||0)+sum('crit')))],
-  ['Sát thương chí mạng',pct(policy.critMultiplier)],
+  ['Sát thương chí mạng',pct(policy.critMultiplier+[0,.25,.45,.7][sum("tp93")])],
   ['Né tránh',pct(Math.min(.6,sum('dodge')))]
  ];
  const tipOf=label=>label==='Tầm đánh'?'Tầm đánh thường':label==='Tỉ lệ chí mạng'?'Nền '+pct(Q.CRIT_BASE||0)+' + thiên phú, thẻ. Không áp dụng cho tuyệt chiêu':'Không áp dụng cho tuyệt chiêu';

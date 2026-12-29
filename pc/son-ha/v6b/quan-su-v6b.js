@@ -128,9 +128,9 @@ function advisorTopics(){
   {group:'Chỉ số & Phát triển',title:'Di sản, Truyền nghề & Giải nghệ',
    lead:'Đấu sĩ gắn bó lâu năm có thể để lại kinh nghiệm và thẻ Di sản cho lớp trẻ trước khi rời phủ.',
    points:[
-    ['Truyền nghề (đủ 5 mùa)','Phục vụ đủ 5 mùa trọn tại phủ mới mở nút Truyền nghề trong Hồ sơ đấu sĩ (mục Sự nghiệp). Người thầy sẽ rời phủ, truyền 1 thẻ Di sản và một phần XP cho người nhận.'],
+    ['Truyền nghề (đủ 2 mùa)','Phục vụ đủ 2 mùa trọn tại phủ mới mở nút Truyền nghề trong Hồ sơ đấu sĩ (mục Sự nghiệp). Người thầy sẽ rời phủ, truyền 1 thẻ Di sản và 50% XP tích lũy (Danh Sư tăng lên 65%, 80% hoặc 100%) cho người nhận.'],
     ['Giải nghệ & Gia hạn','Đến mùa cuối sự nghiệp, bạn có thể Gia hạn 1 lần (tốn 4 tuần lương) hoặc dùng Thuốc Trường Sinh (+10 năm tuổi nghề).'],
-    ['Trao Di sản cuối mùa','Người giải nghệ để lại lựa chọn Di sản ở màn Tổng kết mùa. Đủ 5 mùa được truyền thêm XP; chưa đủ 5 mùa chỉ truyền thẻ Di sản.']
+    ['Trao Di sản cuối mùa','Người giải nghệ để lại lựa chọn Di sản ở màn Tổng kết mùa. Đủ 2 mùa được truyền thêm 50% XP tích lũy; chưa đủ 2 mùa chỉ truyền thẻ Di sản.']
    ]},
   {group:'Cơ sở & Kinh tế',title:'8 Cơ sở trong Phủ',
    lead:'Cả 8 công trình nâng tối đa cấp 5. Nên ưu tiên theo giai đoạn mùa giải thay vì nâng dàn trải.',

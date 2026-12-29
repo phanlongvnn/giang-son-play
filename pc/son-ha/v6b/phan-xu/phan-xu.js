@@ -49,7 +49,8 @@ window.GSPhuChu=(()=>{
  async function mo(nen,than,ten){
   const h=hop=document.createElement('dialog')
   h.tabIndex=-1;h.className='px-hop';h.setAttribute('aria-label',ten)
-  h.innerHTML='<img class="px-nen" src="van-du/a/'+nen+'.webp" alt="">'+than
+  const bg=nen==='tu-biet'?'phan-xu/tu-biet.webp':'van-du/a/'+nen+'.webp'
+  h.innerHTML='<img class="px-nen" src="'+bg+'" alt="">'+than
   h.oncancel=e=>e.preventDefault()
   document.body.append(h)
   await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))
@@ -111,26 +112,43 @@ window.GSPhuChu=(()=>{
  function thu(f){
   const ds=(f.kyNiem||[]).map((x,i)=>({i,c:cauThu(x)})).filter(x=>x.c[1])
   const chon=ds.sort((a,b)=>a.c[0]-b.c[0]||b.i-a.i).filter((x,i,a)=>a.findIndex(y=>y.c[1]===x.c[1])===i).slice(0,2).sort((a,b)=>a.i-b.i)
-  const v=f.service,ket=L.quan[f.key].ket,so=Number(String(f.id).replace(/\D/g,''))||0
-  return [v.joined<=1&&v.week<=1?L.thu.dau[0]:L.thu.dau[1].replace('{m}',Math.max(1,v.joined)),...chon.map(x=>x.c[1]),ket[so%ket.length]]
+  const v=f.service||{},ket=L.quan[f.key]?.ket||['Chúc Phủ chủ cùng mọi người bình an.'],so=Number(String(f.id).replace(/\D/g,''))||0
+  return [f.foundingVeteran?'Từ đời Phủ chủ trước, tôi đã quen tiếng mở cổng mỗi sớm. Đến lượt người cầm quân, tôi lại được đứng trên sân này.':!v.joined||v.joined<=1&&v.week<=1?L.thu.dau[0]:L.thu.dau[1].replace('{m}',Math.max(1,v.joined)),...chon.map(x=>x.c[1]),ket[so%ket.length]]
  }
+ const replies=['Đa tạ ngươi vì những năm qua.','Phủ này mãi là nhà của ngươi.','Thượng lộ bình an.']
  // Lần lượt từng thư của người giải nghệ rồi mới gọi xong().
- async function tuBiet(ds,xong){
-  if(!ds.length){dong_hop();return xong()}
-  const [f,...con]=ds,mua=Q.serviceYears(game,f)
-  if(!await mo('cong','<section class="px-giay px-thu"><h2>Thư từ biệt</h2><p>Kính gửi Phủ chủ,</p>'+thu(f).map(c=>'<p>'+attr(c).replace('\n','<br>')+'</p>').join('')+'<div class="px-ky"><b>'+attr(f.name)+'</b> · '+nghe(f)+(mua?'<br>'+mua+' mùa ở phủ':'')+'</div>'+o()+
-   '<div class="px-nut"><button type="button" class="px-xong" data-nhan>Nhận thư</button>'+(con.length?'<button type="button" data-het>Bỏ qua '+(con.length+1)+' thư</button>':'')+'</div></section>','Thư từ biệt'))return
-  const h=hop
+ function farewell(f){
+  const lines=thu(f),plan=game.summary.legacies.find(l=>l.teacherId===f.id)?.plan
+  const heir=plan&&Q.projection(game).roster.find(g=>g.id===plan.recipientId)
+  if(heir)lines.splice(-1,0,'Tôi đã gửi lại chút sở học cho '+heir.name+'. Mong Phủ chủ cho người ấy một dịp thử sức.')
+  return lines
+ }
+ async function tuBiet(ds,xong,letters=[]){
+  if(!ds.length){dong_hop();return xong(letters)}
+  const [f,...con]=ds,mua=Q.serviceYears(game,f),lines=farewell(f)
+  if(!await mo('tu-biet','<section class="px-giay px-thu nh-letter"><h2>Thư từ biệt</h2><p>Kính gửi Phủ chủ,</p>'+lines.map(c=>'<p>'+attr(c).replace('\n','<br>')+'</p>').join('')+'<div class="px-ky"><b>'+attr(f.name)+'</b> · '+nghe(f)+(mua?'<br>'+mua+' mùa ở phủ':'')+'</div>'+o()+
+   '<div class="px-nut">'+replies.map((t,i)=>'<button type="button" data-nhan="'+i+'">'+t+'</button>').join('')+(con.length?'<button type="button" data-het>Bỏ qua '+(con.length+1)+' thư</button>':'')+'</div></section>','Thư từ biệt'))return
+  const h=hop,ready=calm()?null:GSTienNguoi.prepare(f)
   h.querySelector('[data-nhan]').focus({preventScroll:true})
   h.onclick=async e=>{
    const b=e.target.closest('button')
    if(!b)return
-   if('het' in b.dataset){dong_hop();return xong()}
-   if('tiep' in b.dataset){h.onclick=null;return tuBiet(con,xong)} // bấm dồn lúc thư sau đang nạp chỉ tính một lần
-   h.querySelector('.px-nut').innerHTML=''
+   if('het' in b.dataset){
+    h.onclick=null;dong_hop()
+    return xong(letters.concat(ds.map(t=>({fid:t.id,lines:farewell(t)}))))
+   }
+   if(!('nhan' in b.dataset))return
+   h.onclick=null;h.querySelector('.px-nut').innerHTML='<em>“'+replies[b.dataset.nhan]+'”</em>'
    await dong()
    if(h!==hop)return
-   h.querySelector('.px-nut').innerHTML='<button type="button" class="px-xong" data-tiep>'+(con.length?'Thư tiếp':'Sang mùa')+'</button>'
+   letters.push({fid:f.id,lines,reply:replies[b.dataset.nhan]})
+   h.onclick=async e=>{
+    if(!e.target.closest('[data-tiep]'))return
+    h.onclick=null
+    if(ready&&!calm())await GSTienNguoi.play(h,f,ready)
+    if(h===hop)tuBiet(con,xong,letters)
+   }
+   h.querySelector('.px-nut').innerHTML+='<button type="button" class="px-xong" data-tiep>'+(calm()?(con.length?'Thư tiếp':'Sang mùa'):'Tiễn người')+'</button>'
    h.querySelector('[data-tiep]').focus({preventScroll:true})
   }
  }

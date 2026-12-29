@@ -100,7 +100,7 @@ function fitness(p){
  return Math.max(0,100+Math.round((p.source||samples[p.key]).form||0))}
 function formInfo(p){
  const d=p.sheet||dossiers[p.key]
- pop(p.name,tag('Phong độ '+fitness(p)+'%')+bar(fitness(p))+row('Thể chất',d.physique+'/5')+row('Tinh thần',d.mental+'/5')+row('Nghỉ trọn tuần','+'+Math.round(Q.formRecovery(asFighter(p)))+'%')+row('Thiên phú',d.innateTalent.name)+note(d.innateTalent.description),green('Hồ sơ đấu sĩ','dossier('+p.id+')'))
+ pop(p.name,tag('Phong độ '+fitness(p)+'%')+bar(fitness(p))+row('Thể chất',d.physique+'/5')+row('Tinh thần',d.mental+'/5')+row('Nghỉ trọn tuần','+'+Math.round(Q.formRecovery(asFighter(p)))+'%')+row('Thiên phú',talentTag(d.innateTalent))+note(d.innateTalent.description),green('Hồ sơ đấu sĩ','dossier('+p.id+')'))
 }
 function auraInfo(){
  const a=Q.auraFor(present(draft.team).map(id=>asFighter(me(id))))
@@ -173,8 +173,11 @@ function replaceStock(g){
 }
 
 
+function talentTone(t){
+ return 'tp-color tp-r'+(t?.special||t?.id==='voikhonglui'?5:t?.rank||0)
+}
 function talentTag(t){
- return '<b class="talentTag" tabindex="0" data-tip="'+attr(t.description)+'">'+attr(t.name)+'</b>'
+ return '<b class="talentTag '+talentTone(t)+'" tabindex="0" data-tip="'+attr(t.description)+'">'+attr(t.name)+'</b>'
 }
 function talentPair(p){return '<span>'+talentTag(p.sheet.innateTalent)+' · '+talentTag(p.sheet.secondTalent)+'</span>'}
 function marketTalent(p){
@@ -251,7 +254,7 @@ function candidate(id){
  const p=stock().find(q=>q.id===id),d=p.sheet||dossiers[p.key]
  if(s.season)return applicant(p)
  const g=Object.values(d.growthRanks)
- pop(p.name,'<div class="line">'+portrait(p,'bust')+'<div class="stack grow">'+tag(p.type+' · '+d.age+' tuổi')+h(d.role)+row('Tiềm năng',s.scout<2?'Chưa rõ':s.scout===2?Q.potential(asFighter(p))+'/5':g.map(r=>SquadPotential.badge(r)).join(' '))+row('Thiên phú',s.scout>=3?d.innateTalent.name:'Mở ở Thám Báo cấp 3')+note(s.scout>=3?d.innateTalent.description:'')+row('Phí ký / Lương tuần',p.fee+' / '+money(p.wage))+'</div></div>')
+ pop(p.name,'<div class="line">'+portrait(p,'bust')+'<div class="stack grow">'+tag(p.type+' · '+d.age+' tuổi')+h(d.role)+row('Tiềm năng',s.scout<2?'Chưa rõ':s.scout===2?Q.potential(asFighter(p))+'/5':g.map(r=>SquadPotential.badge(r)).join(' '))+row('Thiên phú',s.scout>=3?talentTag(d.innateTalent):'Mở ở Thám Báo cấp 3')+note(s.scout>=3?d.innateTalent.description:'')+row('Phí ký / Lương tuần',p.fee+' / '+money(p.wage))+'</div></div>')
 }
 function askBuy(id){
  const p=stock().find(q=>q.id===id)

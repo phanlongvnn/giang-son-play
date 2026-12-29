@@ -65,7 +65,7 @@ function conditionHint(p){
  return '<span class="fitness" tabindex="0" data-tip="'+attr(text)+'" aria-label="'+attr(text)+'">'+condition(p)+'</span>'
 }
 function legacyList(){
- pop('Di sản trong phủ','<div class="shortList">'+s.roster.map(p=>b(tinyFace(p.source)+'<b>'+p.name+'</b><span>'+attr(p.legacy||'Chưa nhận')+'</span>','dossier('+p.id+',3)','personLine')).join('')+'</div>',closeButton(),'wide')
+ pop('Di sản trong phủ','<div class="shortList">'+s.roster.map(p=>b(tinyFace(p.source)+'<b>'+p.name+'</b><span>'+attr(p.legacy||'Chưa nhận')+'</span>','dossier('+p.id+',3)','personLine')).join('')+'</div>',act('Sổ danh dự','GSRetirement.album()')+closeButton(),'wide')
 }
 function talentFilter(){
  const a=game.scoutAlert
@@ -89,14 +89,14 @@ function candidateGrowth(p,full=true){
 function applicant(p){
  const f=p.source,d=p.sheet,growth=candidateGrowth(p)
  const ready=game.progress.firstMatch&&silver()>=p.fee&&capacity()>s.roster.length&&(!game.series||game.series.settled)
- pop(p.name,'<div class="line">'+portrait(p,'bust')+'<div class="stack grow">'+tag(p.type+' · '+f.age+' tuổi · Cấp '+p.level)+h(d.role)+row('Thể trạng · Tâm lý',scoutedTrait(f,'physique')+' · '+scoutedTrait(f,'mental'))+row('Tiềm năng',growth)+row(stamp('talent')+' Thiên phú',s.scout>=3?d.innateTalent.name+' · '+d.secondTalent.name:'Thám Báo cấp 3')+(s.scout>=3?note(d.innateTalent.description)+note(d.secondTalent.description):'')+row('Phí ký / tuần',money(p.fee)+' / '+money(p.wage))+'</div></div>'+
+ pop(p.name,'<div class="line">'+portrait(p,'bust')+'<div class="stack grow">'+tag(p.type+' · '+f.age+' tuổi · Cấp '+p.level)+h(d.role)+row('Thể trạng · Tâm lý',scoutedTrait(f,'physique')+' · '+scoutedTrait(f,'mental'))+row('Tiềm năng',growth)+row(stamp('talent')+' Thiên phú',s.scout>=3?talentTag(d.innateTalent)+' · '+talentTag(d.secondTalent):'Thám Báo cấp 3')+(s.scout>=3?note(d.innateTalent.description)+note(d.secondTalent.description):'')+row('Phí ký / tuần',money(p.fee)+' / '+money(p.wage))+'</div></div>'+
  '<div class="kitNotes">'+d.skills.map((line,i)=>'<div>'+skillImage(p,i)+'<span>'+GSSkillTooltip.highlight(line)+'</span></div>').join('')+'</div>',cancel()+primary('Ký · '+money(p.fee),ready?'askBuy('+p.id+')':''),'wide prospect')
 }
 function honorRoll(){
  const former=game.retired.slice().reverse()
- return h('Sổ danh dự')+'<div class="stack listArea">'+(former.map(f=>{
+ return h('Sổ danh dự')+'<div class="stack listArea">'+(former.map((f,i)=>{
   const heir=[...game.roster,...former].find(r=>r.id===f.inheritedTo?.recipientId)
-  return row(tinyFace(f)+f.name,(f.retiredSeason?'Mùa '+f.retiredSeason:'')+(f.leftBy==='teach'?' · Truyền nghề':'')+(heir?' → '+heir.name:''))
+  return b(tinyFace(f)+attr(f.name)+' · Mùa '+f.retiredSeason+(f.leftBy==='teach'?' · Truyền nghề':'')+(heir?' → '+attr(heir.name):''),'GSRetirement.album('+(former.length-1-i)+')','personLine')
  }).join('')||note('Chưa có đấu sĩ rời phủ.'))+'</div>'
 }
 let intelMetric='kills',intelAvg=false

@@ -1,12 +1,158 @@
 'use strict';
 // The same compiled60 combat, embedded in management. Only individual snapshots/temporary effects are applied.
 (()=>{
- let input=null,ready=false,startedToken=null,reported=false,loading=false,paused=false,fast=false,acc=0,simulationState=1,initial=[];const engineTick=dt=>{if(window.BQKhe?.active())BQKhe.step(tickBase,dt);else tickBase(dt);checkWild()},tickBase=tick,engineBuild=build,nativeRandom=Math.random;
+ let input=null,ready=false,startedToken=null,reported=false,loading=false,paused=false,fast=false,acc=0,simulationState=1,initial=[];const engineTick=dt=>{if(window.BQKhe?.active())BQKhe.step(tickBase,dt);else tickBase(dt);if(input)rescue();checkWild()},tickBase=tick,engineBuild=build,nativeRandom=Math.random;
  const random=()=>{let x=simulationState>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;simulationState=x>>>0||1;return simulationState/4294967296},send=m=>parent.postMessage(m,(location.origin==='null'?'*':location.origin));
  const style=document.createElement('style');style.textContent='#bq-edit-formation,#bq-preview-settings,#bq-stat-controls,dialog{display:none!important}';document.head.append(style);
  const runSeeded=fn=>{const old=Math.random;Math.random=random;try{return fn()}finally{Math.random=old}};
  function damageFactor(src,t){let v=1;const e=src?.managerEdict,def=input?.edictDefinition||{};if(e==='danh-nhanh-thang-gon')v*=G.clock<def.switchSeconds?1+def.earlyDamageRate:1-def.lateDamagePenalty;if(e==='dut-diem-ke-yeu')v*=t.hp/t.max<def.targetHpThreshold?1+def.lowHpDamageRate:1-def.highHpDamagePenalty;if(t?.managerEdict==='giu-tran-chac-quan')v*=1-def.damageReduction;return v}
- const oldAbsorb=BQArcher.absorb;BQArcher.absorb=function(t,a){a=oldAbsorb(t,a);const take=Math.min(a,t.managerShield||0);t.managerShield=(t.managerShield||0)-take;return a-take};
+ // Thiên phú 120. State belongs to one combat unit and resets with each payload.
+ const tile=200, live=u=>u?.tp&&u.st!=='dead'&&u.hp>0
+ const bonus=(u,k,a,b,c)=>[0,a,b,c][u?.managerFx?.['tp'+k]||0]||0
+ const friends=(u,range=Infinity)=>G.units.filter(v=>v!==u&&live(v)&&v.side===u.side&&dist(u,v)<=range*tile)
+ const foes=(u,range=Infinity)=>G.units.filter(v=>live(v)&&v.side!==u.side&&dist(u,v)<=range*tile)
+ const ragePlus=(u,n)=>{u.rage=Math.min(100,Math.max(0,u.rage+n))}
+ const clearCC=u=>{u.stun=0;if(u.sx){delete u.sx.stun;delete u.sx.silence}}
+ function talentHeal(src,u,n,label){
+  if(!live(u))return
+  const amount=Math.min(n,u.max-u.hp)
+  if(amount<=0)return
+  u.hp+=amount;src.managerHealing+=amount
+  if(!fast&&!skipping){const c=chest(u);num(c.x,c.y-75,label+' +'+Math.round(amount),{owner:u,col:0x82efab,size:24})}
+ }
+ function shieldFor(u,rate,seconds){
+  u.tp.shields.push({hp:u.max*rate,end:G.clock+seconds})
+ }
+ function setupTalents(){
+  for(const {u} of initial){
+   u.tp={hits:0,casts:0,chain:0,fallen:0,still:0,x:u.x,y:u.y,shields:[],regen:20,supply:8,share:6,ready:0,basePower:u.d.skillBonus}
+   u.d.range+=(u.managerFx.rng||0)*tile
+   if(u.managerFx.tp88)ragePlus(u,-bonus(u,88,10,15,20))
+  }
+  for(const {u} of initial){
+   if([u,...friends(u)].some(v=>v.managerFx.tp111))ragePlus(u,15)
+   if(u.managerFx.tp46){const t=friends(u).sort((a,b)=>a.max-b.max)[0];if(t)t.managerShield+=u.max*bonus(u,46,.06,.1,.15)}
+  }
+ }
+ const rawAdd=addSt
+ addSt=function(u,k,d,data){
+  if(input&&u?.tp&&(k==='stun'||k==='silence'))d*=1-bonus(u,35,.12,.22,.35)
+  return rawAdd(u,k,d,data)
+ }
+ const rawUlt=tryUlt
+ tryUlt=function(u){
+  if(!input||!u.tp)return rawUlt(u)
+  if(G.clock<bonus(u,98,3,5,7))return false
+  const ok=rawUlt(u)
+  if(ok){
+   const m=u.tp,f=u.managerFx;m.casts++
+   if(m.casts<=3)ragePlus(u,bonus(u,55,8,14,20))
+   if(f.tp97)u.hp=Math.max(1,u.hp*(1-bonus(u,97,.04,.07,.1)))
+   if(f.tp111&&m.casts===1)for(const v of friends(u))ragePlus(v,20)
+   if(f.tp61)friends(u).filter(v=>v.stun>0).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,f.tp61).forEach(clearCC)
+   u.d.skillBonus=m.basePower+Math.min(3,m.casts-1)*bonus(u,58,.05,.09,.14)
+  }
+  return ok
+ }
+ function talentStep(u,dt){
+  if(!live(u))return
+  const m=u.tp,f=u.managerFx,t=G.clock
+  m.shields=m.shields.filter(s=>s.hp>0&&s.end>t)
+  if(Math.hypot(u.x-m.x,u.y-m.y)>1){m.still=0;m.x=u.x;m.y=u.y}else m.still+=dt
+  if(f.tp37&&t>=m.regen+1&&m.regen<28){m.regen++;talentHeal(u,u,u.max*bonus(u,37,.01,.016,.024),'Bền Chí')}
+  if(f.tp88&&t>5)ragePlus(u,dt*bonus(u,88,1,1.6,2.4))
+  for(const [id,k,interval] of [[60,'supply',8],[99,'share',6]])if(f['tp'+id]&&t>=m[k]){
+   m[k]+=interval
+   const v=friends(u).sort((a,b)=>a.rage-b.rage)[0]
+   if(v){const n=id===60?bonus(u,60,6,10,16):Math.min(u.rage,100-v.rage,bonus(u,99,6,10,16));ragePlus(v,n);if(id===99)ragePlus(u,-n)}
+  }
+  if(f.tp50&&!m.charged&&foes(u,1).length){m.charged=true;shieldFor(u,bonus(u,50,.08,.14,.2),5)}
+  const allies=friends(u)
+  let as=1+(u.hp<u.max*.35?bonus(u,33,.15,.25,.4):0)+m.chain*bonus(u,52,.03,.05,.08)
+  as+=t<8?-bonus(u,86,.1,.16,.24):bonus(u,86,.09,.15,.22)
+  as+=Math.max(0,...allies.map(v=>Math.max(bonus(v,100,.05,.09,.14),allies.length>=2&&dist(u,v)<=tile*2?bonus(v,62,.06,.1,.15):0)))
+  if(m.chillEnd>t)as-=m.chill
+  if(f.tp110)as+=Math.min(5,Math.floor(t/5))*.05
+  u.d.cd/=Math.max(.2,as);u.d.as*=Math.max(.2,as)
+  u.d.spd*=1-bonus(u,91,.1,.18,.25)-bonus(u,102,.15,.3,.45)-(m.slowEnd>t?m.slow:0)
+  if(u.tgt?.hp<u.tgt?.max*.4)u.d.spd*=1+bonus(u,48,.2,.35,.5)
+  if(m.lock>t)u.cd=Math.max(u.cd,m.lock-t)
+ }
+ function talentFactor(u,v,o){
+  if(!v?.tp)return 1
+  const t=G.clock,h=v.hp/v.max,normal=!o.ult&&!o.dot
+  let x=1+(v.managerFx.tp87&&h<.3?bonus(v,87,.05,.08,.12):0)+bonus(v,92,.05,.09,.14)
+  if(t<6)x*=1-bonus(v,36,.1,.18,.28)
+  if(normal){
+   x*=1-bonus(v,91,.07,.12,.18)
+   if(v.managerShield>0||v.shield>0||v.tp.shields.some(s=>s.hp>0))x*=1-bonus(v,43,.12,.2,.3)
+  }
+  x*=1-Math.max(0,...friends(v,1).map(a=>bonus(a,92,.06,.1,.15)))
+  if(!u?.tp)return x
+  const f=u.managerFx,m=u.tp
+  if(f.tp31&&!friends(u,2).length)x*=1+bonus(u,31,.08,.14,.22)
+  if(v.max>=u.max*1.25)x*=1+bonus(u,34,.12,.2,.32)
+  if(h<.4)x*=1+bonus(u,48,.06,.1,.16)
+  if(u.hp>u.max*.7)x*=1+bonus(u,87,.12,.2,.3)
+  x*=1+(h<.35?bonus(u,94,.18,.3,.45):-bonus(u,94,.06,.1,.15))
+  x*=1+Math.min(m.fallen,3)*bonus(u,32,.04,.07,.1)+(t<8?bonus(u,85,.15,.25,.4):-bonus(u,85,.05,.08,.12))+(m.still>=3?bonus(u,65,.1,.18,.28):0)+(f.tp110?Math.min(5,Math.floor(t/5))*.05:0)
+  if(o.ult){
+   x*=1+bonus(u,97,.18,.3,.45)+(m.casts===1?bonus(u,56,.12,.22,.35)+bonus(u,98,.25,.45,.7):0)
+   if(f.tp57){v.tp.chillEnd=t+3;v.tp.chill=bonus(u,57,.1,.18,.26)}
+  }
+  if(normal){
+   m.hits++;m.chain=m.target===v?Math.min(4,m.chain+1):1;m.target=v
+   if(dist(u,v)>=tile*4)x*=1+bonus(u,51,.1,.18,.28)
+   if(BQStats.data.units[v.key]?.roleId==='tank')x*=1+bonus(u,63,.14,.24,.36)
+   if(f.tp101&&m.hits%3===0){x*=1+bonus(u,101,.6,1.05,1.65);m.lock=t+bonus(u,101,.5,.8,1.1)}
+  }
+  return x
+ }
+ function afterBasic(u,v,amount){
+  if(!u?.tp||!v?.tp)return
+  const f=u.managerFx,m=u.tp,t=G.clock
+  if(live(v)){
+   if(f.tp44){v.tp.slowEnd=t+2;v.tp.slow=bonus(u,44,.15,.25,.35)}
+   if(f.tp47){v.tp.breakEnd=t+4;v.tp.breakArmor=bonus(u,47,3,6,10)}
+   if(f.tp64&&m.hits%4===0)addSt(v,'stun',bonus(u,64,.4,.7,1),{src:u})
+  }
+  if(!(amount>0))return
+  function extra(target,k){
+   if(!live(target))return
+   const before=target.hp;oldDot(target,amount*k,u)
+   const n=Math.max(0,before-Math.max(0,target.hp))
+   contribution(u,target,n);u.managerDamage+=n;afterDamage(target,before)
+  }
+  if(f.tp49&&m.hits%4===0)extra(v,bonus(u,49,.3,.5,.8))
+  if(m.hits%3===0&&(f.tp54||f.tp66)){
+   const others=friends(v,f.tp54?2:1).sort((a,b)=>dist(a,v)-dist(b,v))
+   for(const a of others.slice(0,f.tp54?1:3))extra(a,bonus(u,54,.25,.4,.65)||bonus(u,66,.15,.25,.4))
+  }
+ }
+ function afterDamage(u,before){
+  if(!live(u)||u.tp.immune>G.clock)return
+  if(u.managerFx.tp112&&!u.tp.saved&&u.hp<u.max*.4){
+   u.tp.saved=true;for(const a of [u,...friends(u)]){clearCC(a);shieldFor(a,.18,6)}
+  }
+  if(before>=u.max*.3&&u.hp<u.max*.3)u.tp.danger=true
+ }
+ function rescue(){
+  const targets=G.units.filter(u=>u.tp?.danger).sort((a,b)=>a.hp/a.max-b.hp/b.max)
+  for(const u of targets){
+   u.tp.danger=false
+   if(!live(u)||u.hp>=u.max*.3)continue
+   const a=friends(u).find(v=>v.managerFx.tp59&&!v.tp.rescued)
+   if(a){a.tp.rescued=true;talentHeal(a,u,u.max*bonus(a,59,.1,.17,.25),'Cứu Nguy')}
+  }
+ }
+ const oldAbsorb=BQArcher.absorb;BQArcher.absorb=function(t,a){a=oldAbsorb(t,a);
+ if(input&&t.tp){
+  if(t.tp.immune>G.clock)return 0
+  for(const s of t.tp.shields)if(s.end>G.clock){const n=Math.min(a,s.hp);a-=n;s.hp-=n}
+  const k=t.tp.pierce||0
+  if(k&&t.managerShield>0){const spent=Math.min(a*(1+k),t.managerShield);t.managerShield-=spent;a=Math.max(0,a-spent/(1+k))}
+ }
+ const take=Math.min(a,t.managerShield||0);t.managerShield=(t.managerShield||0)-take;return a-take};
  // Record only a completed death of a fighter in the official snapshot.
  // Quan sát cho Quân Sư (FTUE v3): chỉ ghi thời điểm mô phỏng. Không gọi random, không đổi trạng thái trận; kết quả cũ thiếu obs vẫn hợp lệ.
  let obs=null;const obsT=()=>Math.round(G.clock*100)/100;
@@ -15,7 +161,17 @@
  const originalKill=kill;
  kill=function(t,src,dir){
   const eligible=input&&t&&t.st!=='dead'&&!t.ghost&&!t.summon&&initial.some(x=>x.u===t);
-  const result=originalKill(t,src,dir);if(eligible&&t.st==='dead'&&t.managerObs&&t.managerObs.fell==null)t.managerObs.fell=obsT();
+  if(eligible&&t.managerFx?.tp109&&t.tp&&!t.tp.reborn){
+   t.tp.reborn=true;t.tp.immune=G.clock+1.5;t.hp=1
+   talentHeal(t,t,t.max*.35,'Phượng Hoàng');return
+  }
+  const result=originalKill(t,src,dir);
+  if(eligible&&t.st==='dead'&&!t.managerFell){
+   for(const v of friends(t))v.tp.fallen++
+   if(live(src)&&src.side!==t.side&&src.managerFx.tp38&&G.clock>=src.tp.ready){
+    ragePlus(src,bonus(src,38,8,14,22));src.tp.ready=G.clock+5
+   }
+  }if(eligible&&t.st==='dead'&&t.managerObs&&t.managerObs.fell==null)t.managerObs.fell=obsT();
   if(eligible&&t.st==='dead'&&!t.managerFell&&src&&src.side!==t.side&&initial.some(x=>x.u===src)){
    t.managerFell=true;src.managerKills++;
    for(const a of t.managerHits)if(a!==src&&a.side!==t.side)a.managerAssists++;
@@ -35,9 +191,16 @@
  }
  // Chí mạng: số sát thương to hơn ×1,5 và màu cam đỏ. Không gọi random nên không lệch seed.
  let critHit=false;if(typeof num==='function'){const baseNum=num;num=function(x,y,txt,o={}){const out=baseNum(x,y,txt,o);if(critHit&&typeof txt==='number'){critHit=false;try{const tg=window.NUMC?.t,kids=L.txt.children;for(let i=kids.length-1;i>=0;i--){const k=kids[i];if(k.style&&(tg?k.numberOwner===tg:i===kids.length-1)){if(!k.managerCrit){k.managerCrit=true;k.style.fontSize=Math.round(k.style.fontSize*1.5)}k.style.fill=0xff5a1f;break}}}catch(e){}}return out}}
- const oldHurt=hurt;hurt=function(src,t,a,o={}){if(!input)return oldHurt(src,t,a,o);if(t?.st==='dead')return;const fx=src?.managerFx||{},tx=t?.managerFx||{};if(!o.ult&&tx.dodge&&random()<Math.min(.6,tx.dodge))return;let amount=a*damageFactor(src,t),crit=false;if(src&&!o.ult){if(fx.crit&&random()<fx.crit){amount*=1.6+(fx.critDmg||0);crit=true}if(src.managerCharge){amount*=1+src.managerCharge;src.managerCharge=0}if(fx.lowDmg&&src.hp<src.max*.5)amount*=1+fx.lowDmg;if(fx.rage)amount*=1+fx.rage*(1-src.hp/src.max)}const before=t.hp;critHit=crit;try{oldHurt(src,t,amount,o)}finally{critHit=false}const actual=Math.max(0,before-Math.max(0,t.hp));contribution(src,t,actual);obsHit(src,t,actual);if(src){src.managerDamage=(src.managerDamage||0)+actual;if(fx.ls&&src.st!=='dead')src.hp=Math.min(src.max,src.hp+actual*fx.ls);if(!o.ult&&fx.burn&&t.st!=='dead')addSt(t,'burn',2.5,{dps:fx.burn,src})}if(tx.thorn&&src&&src.st!=='dead'&&!o.managerReflected){const reflected=actual*tx.thorn;oldHurt(t,src,reflected,{managerReflected:true,noParry:true})}};
- const oldDot=dot;dot=function(t,a,src){if(!input)return oldDot(t,a,src);const before=t.hp;oldDot(t,a*damageFactor(src,t),src);contribution(src,t,Math.max(0,before-Math.max(0,t.hp)));if(src)src.managerDamage=(src.managerDamage||0)+Math.max(0,before-Math.max(0,t.hp))};
- const oldUnitTick=unitTick;unitTick=function(u,dt){if(input&&u.managerBase){let speed=1;if(u.managerEdict==='lay-ben-thang-gap')speed=G.clock<input.edictDefinition.switchSeconds?1-input.edictDefinition.earlyAttackPenalty:1+input.edictDefinition.lateAttackRate;u.d.cd=u.managerBase.cd/speed;u.d.as=u.managerBase.as*speed;u.d.spd=u.managerBase.spd*(u.managerEdict==='giu-tran-chac-quan'?1-input.edictDefinition.movePenalty:1)}return oldUnitTick(u,dt)};
+ const oldHurt=hurt;hurt=function(src,t,a,o={}){if(!input)return oldHurt(src,t,a,o);if(t?.st==='dead')return;const fx=src?.managerFx||{},tx=t?.managerFx||{};if(!o.ult&&tx.dodge&&random()<Math.min(.6,tx.dodge))return;let amount=a*damageFactor(src,t)*talentFactor(src,t,o),crit=false;if(src&&!o.ult){if(fx.crit&&random()<fx.crit){amount*=1.6+(fx.critDmg||0)+bonus(src,93,.25,.45,.7);crit=true}if(src.managerCharge){amount*=1+src.managerCharge;src.managerCharge=0}if(fx.lowDmg&&src.hp<src.max*.5)amount*=1+fx.lowDmg;if(fx.rage)amount*=1+fx.rage*(1-src.hp/src.max)}const before=t.hp;critHit=crit;
+ const armor=t.d.armorPoints
+ if(t.tp){
+  t.tp.pierce=o.ult?0:bonus(src,53,.3,.55,.9)
+  t.d.armorPoints=Math.max(0,armor+Math.min(3,foes(t,1).length)*bonus(t,45,2,4,6)-bonus(t,93,3,6,9)-(t.tp.breakEnd>G.clock?t.tp.breakArmor:0)-(o.ult?0:bonus(src,96,5,10,16)))
+ }
+ try{oldHurt(src,t,amount,o)}finally{critHit=false;if(t.tp){t.d.armorPoints=armor;t.tp.pierce=0}}
+ afterDamage(t,before);const actual=Math.max(0,before-Math.max(0,t.hp));contribution(src,t,actual);obsHit(src,t,actual);if(src){src.managerDamage=(src.managerDamage||0)+actual;if(fx.ls&&src.st!=='dead')talentHeal(src,src,actual*fx.ls,fx.ls&&src.managerFx.tp77?"Khát Huyết":"Hút máu");if(!o.ult&&fx.burn&&t.st!=='dead')addSt(t,'burn',2.5,{dps:fx.burn,src})}if(!o.ult)afterBasic(src,t,actual);if(tx.thorn&&src&&src.st!=='dead'&&!o.managerReflected){const reflected=actual*tx.thorn;const pre=src.hp;oldHurt(t,src,reflected,{managerReflected:true,noParry:true});afterDamage(src,pre)}};
+ const oldDot=dot;dot=function(t,a,src){if(!input)return oldDot(t,a,src);const before=t.hp;oldDot(t,a*damageFactor(src,t)*talentFactor(src,t,{dot:true}),src);afterDamage(t,before);contribution(src,t,Math.max(0,before-Math.max(0,t.hp)));if(src)src.managerDamage=(src.managerDamage||0)+Math.max(0,before-Math.max(0,t.hp))};
+ const oldUnitTick=unitTick;unitTick=function(u,dt){if(input&&u.managerBase){let speed=1;if(u.managerEdict==='lay-ben-thang-gap')speed=G.clock<input.edictDefinition.switchSeconds?1-input.edictDefinition.earlyAttackPenalty:1+input.edictDefinition.lateAttackRate;u.d.cd=u.managerBase.cd/speed;u.d.as=u.managerBase.as*speed;u.d.spd=u.managerBase.spd*(u.managerEdict==='giu-tran-chac-quan'?1-input.edictDefinition.movePenalty:1);talentStep(u,dt)}return oldUnitTick(u,dt)};
  build=function(){if(input&&!loading)return;return engineBuild()};
  function compactMenu(){for(const label of HUD.topbar?.children||[])if(label.text&&PHU.includes(label.text)&&label.width>240)label.scale.set(240/label.width);for(const b of UI.btns.filter(b=>b.grp==='menu'&&b.t?.text!=='TIẾP TỤC')){for(const k of ['g','t','s0','s1'])if(b[k])b[k].destroy();UI.btns=UI.btns.filter(x=>x!==b)}if(HUD.menu?.children[1])HUD.menu.children[1].height=400;const skip=UI.btns.find(b=>b.grp==='hud'&&b.t?.text==='»');if(skip)skip.fn=()=>{if(!G.over){G.paused=false;G.intro=0;skipping=true}}/* »: tính ngay tới kết quả (xem tick bên dưới), kể cả lúc vào sân */;}
  // Trang quản lý mở combat với ?can=<loại quân> (BQArt trong tran.js): trận mặc định lúc nạp chỉ dùng các loại đã nạp,
@@ -515,7 +678,7 @@ async function warmTextures(list,token){
    warmOpen=fullBatch?.list||[];
   }catch(e){console.warn('Atlas warmup skipped',e)}
  }
- for(const dialog of document.querySelectorAll('dialog'))if(dialog.open)dialog.close();initial=[];obs=QS.get('obs')==='0'?null:{joint:[null,null],heal:[null,null]};/* ?obs=0 chỉ để đối chứng: kết quả phải giống hệt khi tắt quan sát */for(const u of G.units){const f=payload.teams.flat().find(f=>f.fighterId===u.fighterId&&f.side===u.side);if(!f)continue;if(f.heroId==='vd-'+u.key)u.vdPortrait=f.heroId;if(f.face&&u.bt?.bo16){u.bt.face=f.face;for(const k of HUD.cards||[])if(k.u===u)k.btf=null}/* cùng khuôn mặt với Phủ; HUD đã gán ảnh lúc dựng sân nên phải gán lại. Chỉ là hình */const branchTitle=(u.thU||u.tuyetHoc)&&u.d.ult;BQStats.apply(u,{unitTypeId:f.unitTypeId,roleId:BQStats.data.units[f.unitTypeId].roleId,level:f.level,growthRanks:f.growthRanks,resolvedStats:f.resolvedStats,version:BQStats.data.version});if(branchTitle)u.d.ult=branchTitle;u.managerFx=f.fx||{};u.managerEdict=u.side===0?payload.edict:null;u.managerDamage=0;u.managerKills=0;u.managerFell=false;u.managerHits=new Set();u.managerAssists=0;u.managerTaken=0;u.managerHealing=0;u.managerShield=u.max*(f.fx?.shieldP||0)+(f.fx?.shield||0);u.managerCharge=f.fx?.charge||0;u.rage=Math.min(100,(BQStats.data.initialRage||0)+(f.fx?.mana||0)*100);u.cd=0;u.managerBase={cd:u.d.cd,as:u.d.as,spd:u.d.spd};u.managerObs={id:f.fighterId,near:['tank','melee'].includes(BQStats.data.units[f.unitTypeId].roleId),fell:null,hit:null,hurt:null,n:0,by:new Map()};initial.push({u,id:f.fighterId,side:u.side,max:u.max})}window.BQKhe?.install(initial,payload);beginWild(payload);G.paused=false;G.auto=true;G.intro=skip?0:INTRO;G.speed=1;endSeq=null;daBoQua=false;introTruoc=G.intro;ketMan.className='';khaiEl.className='';G.skip=0;simulationState=payload.seed||1;startedToken=payload.token;nenBat(false);if(skip){skipping=true;nenBat(true)}send({type:'BQ60_STARTED',gameId:payload.id,token:payload.token,stats:initial.map(({u,id,max})=>({id,max,d:{attack:u.d.attack,skillBonus:u.d.skillBonus,armor:u.d.armorPoints,attackRate:1/u.d.cd,moveSpeed:u.d.spd,rageRate:u.d.toc}}))});if(!skip&&app.ticker.started)prepareIntro(warmOpen||[],payload.token)}
+ for(const dialog of document.querySelectorAll('dialog'))if(dialog.open)dialog.close();initial=[];obs=QS.get('obs')==='0'?null:{joint:[null,null],heal:[null,null]};/* ?obs=0 chỉ để đối chứng: kết quả phải giống hệt khi tắt quan sát */for(const u of G.units){const f=payload.teams.flat().find(f=>f.fighterId===u.fighterId&&f.side===u.side);if(!f)continue;if(f.heroId==='vd-'+u.key)u.vdPortrait=f.heroId;if(f.face&&u.bt?.bo16){u.bt.face=f.face;for(const k of HUD.cards||[])if(k.u===u)k.btf=null}/* cùng khuôn mặt với Phủ; HUD đã gán ảnh lúc dựng sân nên phải gán lại. Chỉ là hình */const branchTitle=(u.thU||u.tuyetHoc)&&u.d.ult;BQStats.apply(u,{unitTypeId:f.unitTypeId,roleId:BQStats.data.units[f.unitTypeId].roleId,level:f.level,growthRanks:f.growthRanks,resolvedStats:f.resolvedStats,version:BQStats.data.version});if(branchTitle)u.d.ult=branchTitle;u.managerFx=f.fx||{};u.managerEdict=u.side===0?payload.edict:null;u.managerDamage=0;u.managerKills=0;u.managerFell=false;u.managerHits=new Set();u.managerAssists=0;u.managerTaken=0;u.managerHealing=0;u.managerShield=u.max*(f.fx?.shieldP||0)+(f.fx?.shield||0);u.managerCharge=f.fx?.charge||0;u.rage=Math.min(100,(BQStats.data.initialRage||0)+(f.fx?.mana||0)*100);u.cd=0;u.managerBase={cd:u.d.cd,as:u.d.as,spd:u.d.spd};u.managerObs={id:f.fighterId,near:['tank','melee'].includes(BQStats.data.units[f.unitTypeId].roleId),fell:null,hit:null,hurt:null,n:0,by:new Map()};initial.push({u,id:f.fighterId,side:u.side,max:u.max})}setupTalents();window.BQKhe?.install(initial,payload);beginWild(payload);G.paused=false;G.auto=true;G.intro=skip?0:INTRO;G.speed=1;endSeq=null;daBoQua=false;introTruoc=G.intro;ketMan.className='';khaiEl.className='';G.skip=0;simulationState=payload.seed||1;startedToken=payload.token;nenBat(false);if(skip){skipping=true;nenBat(true)}send({type:'BQ60_STARTED',gameId:payload.id,token:payload.token,stats:initial.map(({u,id,max})=>({id,max,d:{attack:u.d.attack,skillBonus:u.d.skillBonus,armor:u.d.armorPoints,attackRate:1/u.d.cd,moveSpeed:u.d.spd,rageRate:u.d.toc}}))});if(!skip&&app.ticker.started)prepareIntro(warmOpen||[],payload.token)}
  function chupKetQua(){const winner=G.over==='win'?0:G.over==='lose'?1:null,mvp=winner===null?null:initial.filter(x=>x.side===winner).sort((a,b)=>(b.u.managerDamage||0)-(a.u.managerDamage||0)||a.id.localeCompare(b.id))[0]?.id;return {gameId:input.id,token:input.token,outcome:G.over,...(encounter?.key==='xaccao'?{foxHits:encounter.hits.slice()}:{}),elapsed:G.clock,mvpFighterId:mvp,units:initial.map(({u,id,side,max})=>({fighterId:id,side,hp:u.st==='dead'||u.ghost?0:Math.max(0,u.hp),maxHp:u.max,maxHpAtStart:max,fell:u.st==='dead'||!!u.ghost/* vong binh Cô Đồng là người đã ngã */,damage:u.managerDamage||0,kills:u.managerKills,assists:u.managerAssists,taken:u.managerTaken,healing:u.managerHealing})),obs:obsOut()}}
  // Kết trận (16/12): hạ địch cuối → 0,65 s chậm lại + chớp sáng, bảng Thắng/Thua (showEnd của engine, bỏ dòng "Bấm để xem kết quả"),
  // (16/12 sau góp ý: chỉ giữ chữ Thắng/Thua + dòng phụ, thẻ Công đầu chuyển sang màn tổng kết) đủ 2 s thì màn mực phủ dần rồi mới gửi BQ60_RESULT. Số liệu chụp ngay lúc G.over nên các nhịp sau không đổi kết quả. Bấm/Enter khi bảng hiện: sang tổng kết ngay.
