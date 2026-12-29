@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báo lỗi · Giang Sơn</title><link rel="icon" href="../assets/favicon-crest-red-v5.png">
+<style>
+@font-face{font-family:Noto;src:url(../assets/NotoSerif-var.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#153f32;font:16px/1.45 'Segoe UI',sans-serif}
+body{background-color:#eee6ce;background-image:linear-gradient(#faf4e998,#efe7ce5c),url(../assets/hero-v3.webp);background-size:cover;background-position:center;background-attachment:fixed}
+header{background:#102f26;padding:12px 5%;display:flex;align-items:center;justify-content:space-between;color:#faefd6}
+a{color:inherit}header a:first-child{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 18px Noto,serif;letter-spacing:2px}
+main{width:min(590px,94%);margin:clamp(16px,4vh,48px) auto;background:#fffaf0fa;padding:clamp(18px,4vw,38px);border:1px solid #c6af7b;box-shadow:0 16px 48px #142d242b}
+h1{font:700 32px Noto,serif;margin:0 0 18px}label{display:block;font-weight:600;margin:14px 0 5px}
+input,select,textarea{font:inherit;color:#192d24;width:100%;border:1px solid #b4b59e;border-radius:3px;background:#fffef9;padding:10px}textarea{resize:vertical;min-height:112px}
+:focus-visible{outline:3px solid #9c7838;outline-offset:2px}
+small,p{font-weight:400;color:#505b4f}p{font-size:14px}button{font:700 16px Noto,serif;color:#fff9de;background:#982619;border:1px solid #751e14;outline:1px solid #efbf7c;outline-offset:-5px;padding:13px 26px;cursor:pointer}button:disabled{opacity:.65}
+#error{color:#961b11;font-weight:600}strong{display:block;margin:10px 0 24px;font-size:20px;letter-spacing:1px}
+@media(max-width:480px){h1{font-size:26px}header a:first-child{font-size:15px}button{width:100%}}
+</style></head>
+<body><header><a href="../"><img src="../assets/crest-green.webp" alt="" width="35" height="38">GIANG SƠN</a><a href="../play/">Vào game</a></header>
+<main>
+<form id="report"><h1>Báo lỗi Giang Sơn</h1>
+<label for="area">Bạn gặp lỗi ở đâu?</label>
+<select id="area" name="area" required><option value="">Chọn khu vực</option><option>Vào game</option><option>Quản lý phủ</option><option>Đội hình</option><option>Trận đấu</option><option>Lưu game</option><option>Website</option><option>Khác</option></select>
+<label for="title">Tên lỗi</label><input id="title" name="title" required minlength="4" maxlength="120" placeholder="Ví dụ: Không đổi được vị trí đấu sĩ">
+<label for="details">Cách gặp lại lỗi</label><textarea id="details" name="details" required minlength="10" maxlength="2000" placeholder="Bạn đã làm gì? Điều gì xảy ra và bạn mong đợi điều gì?"></textarea>
+<label for="device">Thiết bị và trình duyệt <small>(không bắt buộc)</small></label><input id="device" name="device" maxlength="120" placeholder="Ví dụ: Windows 11, Chrome">
+<p>Chỉ người quản lý Giang Sơn xem được báo cáo. Đừng gửi mật khẩu hoặc thông tin cá nhân.</p>
+<p role="alert" id="error"></p><button type="submit">Gửi báo lỗi</button></form>
+<section id="done" hidden tabindex="-1"><h1>Đã nhận báo lỗi</h1>Cảm ơn bạn! Hãy lưu mã này để đối chiếu.<strong id="code"></strong><a href="./">Báo lỗi khác</a></section>
+</main>
+<script>
+const form=document.querySelector('form'),btn=form.querySelector('button'),errorBox=document.querySelector('#error')
+let id
+form.oninput=()=>{id=null}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(btn.disabled)return
+ const v=Object.fromEntries(new FormData(form))
+ if(v.title.trim().length<4||v.details.trim().length<10){errorBox.textContent='Tên lỗi cần ít nhất 4 ký tự và mô tả cần ít nhất 10 ký tự.';return}
+ id??='GS-'+crypto.randomUUID().replaceAll('-','').slice(-16).toUpperCase()
+ const token=id
+ errorBox.textContent=''
+ for(const field of form.elements)field.disabled=true;btn.textContent='Đang gửi…'
+ try{
+ const r=await fetch('https://giangson.pages.dev/api/gs-bug',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,id:token}),credentials:'omit',signal:AbortSignal.timeout(20000)})
+ if(r.status===429){errorBox.textContent='Có nhiều báo cáo cùng lúc. Bạn thử lại sau một phút nhé.';return}
+ if(!r.ok||(await r.json()).id!==token)throw Error()
+ form.hidden=true
+ document.querySelector('#code').textContent=token
+ const done=document.querySelector('#done');done.hidden=false;done.focus()
+ }catch{errorBox.textContent='Chưa xác nhận được báo cáo. Kiểm tra kết nối rồi gửi lại.'}
+ finally{for(const field of form.elements)field.disabled=false;btn.textContent='Gửi báo lỗi'}
+}
+</script></body></html>
