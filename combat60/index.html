@@ -7,7 +7,7 @@ if(window===window.top && (!location.search || location.search==='?mode=5v5')){
 }
 </script><link rel="icon" href="data:,"><script>globalThis.BQ60_OPTIONAL_MISSING=["img/spr/giaodai_settle.json","img/spr/lienchau_settle.json","img/spr/cungthu_settle.json","img/spr/khienmay_settle.json","img/spr/codong_settle.json","img/spr/thanco_settle.json"];{const originalFetch=window.fetch.bind(window);window.fetch=(url,options)=>BQ60_OPTIONAL_MISSING.some(p=>String(url).endsWith(p))?Promise.resolve(new Response(null,{status:404})):originalFetch(url,options);}</script>
 <script src="resource-manifest.js"></script>
-<script src="tinh-san.js"></script>
+<script src="tinh-san.js?v=w4"></script>
 <meta charset="utf-8"><title>Trận Thử Bát Quốc</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1b1612;overflow:hidden}canvas{display:block}</style>
@@ -290,7 +290,7 @@ try{performance.setResourceTimingBufferSize(5000)}catch(e){}
 // (docs/cong-cu/lam_do_mep_sprite.cjs dựng) nạp trước khi đo, nên cả lần vào trận đầu tiên cũng không phải đọc pixel; thiếu file thì tính như cũ.
 const SCANC=(()=>{try{return JSON.parse(localStorage.getItem('bq_scan_v2')||'{}')}catch(e){return{}}})();const SCAND=Object.create(null);let scanT=0;
 const scanDimKey=k=>{const p=k.split('|');return p.length>=2?p[0].replace(/\.png$/i,'.webp')+'|'+p[1]:''};
-const SCAN_SEED=fetch('img/sprite/do-mep.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{for(const k in j.sheets||{}){if(!SCANC[k])SCANC[k]=j.sheets[k];const dk=scanDimKey(k);if(dk&&!SCAND[dk])SCAND[dk]=j.sheets[k]}});
+const SCAN_SEED=fetch('img/sprite/do-mep.json?v=w4').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{for(const k in j.sheets||{}){if(!SCANC[k])SCANC[k]=j.sheets[k];const dk=scanDimKey(k);if(dk&&!SCAND[dk])SCAND[dk]=j.sheets[k]}});
 function scanKey(res){const url=res&&(res.__bqOriginalUrl||res.currentSrc);if(!url)return null;const e=performance.getEntriesByName(url)[0],b=res.__bqOriginalBytes||(e&&e.encodedBodySize),i=url.lastIndexOf('/img/');return b&&i>=0?url.slice(i+1).split('?')[0]+'|'+res.naturalWidth+'x'+res.naturalHeight+'|'+b:null}
 function scanFallbackKey(res){const url=res&&(res.__bqOriginalUrl||res.currentSrc);if(!url)return null;const i=url.lastIndexOf('/img/');return i>=0&&res.naturalWidth?url.slice(i+1).split('?')[0].replace(/\.png$/i,'.webp')+'|'+res.naturalWidth+'x'+res.naturalHeight:null}
 function scanCached(A,i,calc){const t=A.tex[i],f=t.frame,res=t.source.resource,ck=scanKey(res),id=f.x+','+f.y+','+f.width+','+f.height,fk=!ck||!SCANC[ck]?scanFallbackKey(res):null,c=(ck&&SCANC[ck]&&SCANC[ck][id])||(fk&&SCAND[fk]&&SCAND[fk][id]);
@@ -18147,4 +18147,4 @@ window.BQ16Ready=Promise.all([
 })();
 
 </script>
-<script src="san-gio.js"></script><script src="manager-bridge60.js"></script><script src="tuyet-hoc.js"></script><script src="khe.js"></script></body></html>
+<script src="san-gio.js?v=w4"></script><script src="manager-bridge60.js?v=w4"></script><script src="tuyet-hoc.js?v=w4"></script><script src="khe.js?v=w4"></script></body></html>

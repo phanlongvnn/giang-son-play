@@ -12,14 +12,25 @@ export async function yardAtlas(warm, signal) {
   }
   const tag = saved?.headers.get('ETag');
   if (!warm && !tag) return null;
-  const response = await fetch(url, {
-    signal, priority: warm ? 'low' : 'auto',
-    headers: tag ? {'If-None-Match':tag} : {}
-  });
-  if (response.status === 304 && tag) return warm ? null : saved.blob();
+  let response;
+  try {
+    response = await fetch(url, {
+      signal, priority: warm ? 'low' : 'auto',
+      headers: tag ? {'If-None-Match':tag} : {}
+    });
+  } catch (err) {
+    if (!tag || signal?.aborted) throw err;
+    response = await fetch(url, {signal, priority: warm ? 'low' : 'auto'});
+  }
+  if (response.status === 304 && saved) return warm ? null : saved.blob();
+  if (!response.ok && tag) {
+    response = await fetch(url, {signal, priority: warm ? 'low' : 'auto'});
+  }
   if (!response.ok) throw Error('HTTP ' + response.status);
   if (!warm) return response.blob();
-  if (cache && response.headers.has('ETag')) await cache.put(url, response);
-  else await response.blob();
+  if (cache && response.headers.has('ETag')) {
+    try { await cache.put(url, response.clone()); } catch {}
+  }
+  try { await response.blob(); } catch {}
   return null;
 }

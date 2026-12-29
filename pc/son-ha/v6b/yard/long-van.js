@@ -859,7 +859,7 @@ async function loadImage(name){
   img.decoding='async'
   if(name==='colors'&&window.isSecureContext&&location.protocol!=='file:'){
     try{
-      const {yardAtlas}=await import(new URL('atlas.js',assets).href)
+      const {yardAtlas}=await import(new URL('atlas.js?v=w4',assets).href)
       const blob=await yardAtlas(false)
       if(blob){
         const src=URL.createObjectURL(blob)

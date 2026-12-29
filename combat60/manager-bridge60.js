@@ -297,16 +297,15 @@ async function prepareArena(keys,preview,boot=true){
   const old=ground.key;
   try{ground.dat(key);ground.mau()}finally{ground.dat(old)}
  }):loadStoneCourt(preview);
- // Chỉ tải trước tệp ảnh (network/decode) nhẹ trong nền; KHÔNG ép texImage2D lên GPU khi người chơi đang ở Phủ/Đội hình/Chợ.
- await Promise.all([field,preview&&window.BQKhe?.load(preview),window.BQArt?.ensure(keys),prepareBadges(preview)]);
- if(!rendererPrepared&&!input&&!app.ticker.started&&boot&&!!parent.document.querySelector('.v6Boot')){
+ await Promise.all([field,preview&&window.BQKhe?.load(preview),warmTeam(keys,boot),prepareBadges(preview)]);
+ if(!rendererPrepared&&!input&&!app.ticker.started&&(boot&&!!parent.document.querySelector('.v6Boot')||performance.now()-lastInput>1200)){
   compileShadersOnce();
  }
 }
 let pinned=new Set(),warmGen=0,warmKeys='',lastInput=0;
-// Cửa sổ Phủ tồn tại lâu hơn iframe. Gỡ cả bốn listener khi rời ván/dựng lại.
+// Cửa sổ Phủ tồn tại lâu hơn iframe. Gỡ cả ba listener khi rời ván/dựng lại.
 try{
- const home=parent,events=['pointerdown','wheel','keydown','pointermove'];
+ const home=parent,events=['pointerdown','wheel','keydown'];
  const inputAt=()=>{lastInput=performance.now()};
  const listen=()=>{for(const t of events)home.addEventListener(t,inputAt,{capture:true,passive:true})};
  listen();
@@ -315,26 +314,48 @@ try{
 }catch{}
 const canWarm=()=>navigator.deviceMemory>=(VFXOPT.nhe?4:8);
 async function warmTeam(keys,boot){
- // Chỉ nạp tệp dữ liệu đội hình trong nền (không upload GPU trong lúc người chơi đang quản lý Phủ/Đội hình/Chợ để giữ 60 FPS).
  if(keys.join()===warmKeys)return;
  const renderer=app.renderer,gen=++warmGen,busy=()=>gen!==warmGen||!!input&&!G.over||renderer.gl.isContextLost();
  warmKeys=keys.join();
  try{
   if(!renderer.gl||renderer.gl.isContextLost())return;
   await window.BQArt?.ensure(keys);
-  if(busy())return;
-  // Nếu màn tải .v6Boot vẫn còn che thì mới nạp trước các tấm khai cuộc lên GPU.
-  if(boot&&!!parent.document.querySelector('.v6Boot')&&canWarm()){
-   const {list,seen}=prepareBattleTextures(keys,true);
-   for(const s of pinned)if(!seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
-   for(const s of seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+  if(busy()||!canWarm())return;
+  const uploadList=async(list,fastBoot)=>{
    for(const tex of list){
-    if(busy()||!parent.document.querySelector('.v6Boot'))return;
+    if(busy())return false;
+    const underBoot=fastBoot&&!!parent.document.querySelector('.v6Boot');
+    if(!underBoot){
+     while(document.hidden||performance.now()-lastInput<900){
+      await new Promise(r=>setTimeout(r,200));
+      if(busy())return false;
+     }
+    }
     if(!tex.source.destroyed&&!tex.source._gpuData?.[renderer.uid])renderer.texture.bind(tex,0);
-    await new Promise(r=>setTimeout(r,0));
+    await new Promise(r=>setTimeout(r,underBoot?0:60));
    }
+   return true;
+  };
+  if(boot&&!!parent.document.querySelector('.v6Boot')){
+   const open=prepareBattleTextures(keys,true);
+   for(const s of open.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+   await uploadList(open.list,true);
+   if(busy())return;
+   // Phần tấm còn lại nạp ngầm sau khi gỡ màn tải để vừa vào game nhanh vừa vào trận nhanh.
+   setTimeout(()=>{
+    if(busy())return;
+    const full=prepareBattleTextures(keys,false);
+    for(const s of pinned)if(!full.seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
+    for(const s of full.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+    uploadList(full.list,false).finally(()=>{if(gen===warmGen)warmKeys=''});
+   },1500);
+   return;
   }
- }finally{if(gen===warmGen)warmKeys=''}
+  const {list,seen}=prepareBattleTextures(keys,false);
+  for(const s of pinned)if(!seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
+  for(const s of seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+  await uploadList(list,false);
+ }finally{if(gen===warmGen&&!(boot&&!!parent.document.querySelector('.v6Boot')))warmKeys=''}
 }
 // V6B: token và HUD vẫn có thể hoạt động khi lớp sân không vẽ.
 // Chỉ kiểm ván xem trực tiếp. Quân sư, đấu nhanh và bỏ qua không cần hình.

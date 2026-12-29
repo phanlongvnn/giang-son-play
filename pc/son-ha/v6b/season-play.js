@@ -159,7 +159,7 @@ function arenaReady(){
 function makeArena(can){
  arenaFrame=document.createElement('iframe')
  arenaFrame.title='Trận đấu'+(game?' · '+game.name:'')
- arenaFrame.src='../../../combat60/index.html?intro=0&manager=1&mix=B&can='+can
+ arenaFrame.src='../../../combat60/index.html?v=w4&intro=0&manager=1&mix=B&can='+can
  // Render only in the V6B arena. The shared engine and bridge stay untouched.
  arenaFrame.v6Art=Object.fromEntries(Q.D.catalog.map(({unitTypeId:key})=>{
   const prefix=(dossiers[key]?'':'gs-')+'skill-'+key+'-'
@@ -169,7 +169,7 @@ function makeArena(can){
   const doc=arenaFrame?.contentDocument
   if(!doc||doc.URL==='about:blank')return
   mixArena(doc.defaultView)
-  for(const file of ['arena-gpu.js','combat-hud.js?v=guide2','combat-cut.js']){
+  for(const file of ['arena-gpu.js?v=w4','combat-hud.js?v=w4','combat-cut.js?v=w4']){
    const skin=doc.createElement('script')
    skin.src=new URL(file,location.href).href
    skin.async=false

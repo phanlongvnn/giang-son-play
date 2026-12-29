@@ -118,14 +118,14 @@ function openingTime(pass) {
 // own script/style list so adding a screen doesn't require a second manifest.
 async function warmManor(signal, report) {
   if (hostMenu || artifact || !canonical) { report(1); return; }
-  const page = new URL('pc/son-ha/v6b/season.html?fromOpening=1', gameURL);
+  const page = new URL('pc/son-ha/v6b/season.html?fromOpening=1&v=w4', gameURL);
   const options = {signal, priority:'low'};
   const response = await fetch(page, options);
   if (!response.ok) throw Error('Không tải trước được giao diện Phủ.');
   const template = document.createElement('template');
   template.innerHTML = await response.text();
   const paths = [
-    'yard/colors.webp', 'yard/normals.webp', 'phu-v3.webp', '../concept-v5/table.webp',
+    'yard/colors.webp', 'yard/normals.webp', 'yard/preview.webp', '../concept-v5/table.webp',
     'yard/midday.webp', 'yard/moon.webp', 'yard/target.webp', 'son-ha.webp', 'giai-hoi.webp',
     '../../../pc/quan-su.css'
   ];
@@ -140,18 +140,30 @@ async function warmManor(signal, report) {
   async function worker() {
     while (!signal.aborted && next < urls.length) {
       const url = urls[next++];
-      try {
-        if (url === atlas) {
-          const {yardAtlas} = await import('../pc/son-ha/v6b/yard/atlas.js');
-          await yardAtlas(true, signal);
-        } else if (![...document.scripts].some(script => script.src === url)) {
-          const asset = await fetch(url, options);
-          if (!asset.ok) throw Error('HTTP ' + asset.status);
-          await asset.blob();
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          if (url === atlas) {
+            try {
+              const {yardAtlas} = await import('../pc/son-ha/v6b/yard/atlas.js?v=w4');
+              await yardAtlas(true, signal);
+            } catch {
+              const asset = await fetch(url, options);
+              if (!asset.ok) throw Error('HTTP ' + asset.status);
+              await asset.blob();
+            }
+          } else if (![...document.scripts].some(script => script.src === url)) {
+            const reqUrl = attempt ? url + (url.includes('?') ? '&' : '?') + 'r=' + attempt : url;
+            const asset = await fetch(reqUrl, options);
+            if (!asset.ok) throw Error('HTTP ' + asset.status);
+            await asset.blob();
+          }
+          report(++done / urls.length);
+          break;
+        } catch (error) {
+          if (signal.aborted) return;
+          if (attempt === 2) throw Error('Không tải được ' + url.split('/').pop().split('?')[0] + ' (' + error.message + ').');
+          await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
         }
-        report(++done / urls.length);
-      } catch (error) {
-        if (!signal.aborted) throw Error('Không tải được ' + url.split('/').pop() + ' (' + error.message + ').');
       }
     }
   }

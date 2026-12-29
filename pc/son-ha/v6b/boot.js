@@ -82,22 +82,40 @@ async function bootLoad(open,menu=null){
   ...['bamboo','carp','crane','phoenix','tiger','tortoise'].map(x=>'../../../pc/approved-ui/lap-phu-20261211/crest-art/'+x+'.webp')
  ])add(ref,location.href)
 
- const image=url=>()=>{
-  const img=new Image()
-  img.src=url
-  return pictureReady(img)
+ const image=url=>async()=>{
+  let src=url
+  for(let attempt=0;attempt<3;attempt++){
+   const img=new Image()
+   img.src=attempt?src+(src.includes('?')?'&':'?')+'r='+attempt:src
+   try{return await pictureReady(img)}catch(error){
+    if(attempt===0&&/\.png(?:[?#]|$)/i.test(src)&&!/\/approved-home\//i.test(src)){
+     src=src.replace(/\.png(?=[?#]|$)/i,'.webp')
+     continue
+    }
+    if(attempt===2)throw error
+    await new Promise(next=>setTimeout(next,450*(attempt+1)))
+   }
+  }
  }
  // Cảnh sân Phủ do yard/long-van.js tự giải mã lên WebGL: ở đây chỉ kéo tệp về, không giải mã thêm lần nữa.
- // Atlas màu 15 MB vượt giới hạn cache HTTP trên một số máy nên đi qua kho riêng của yard/atlas.js (bản local).
+ // Atlas màu vượt giới hạn cache HTTP trên một số máy nên đi qua kho riêng của yard/atlas.js, lỗi kho thì tự rơi về tải ảnh thường.
  const yard=name=>async()=>{
-  try{
-   if(name==='colors'&&!window.BQArtifactAssets&&window.isSecureContext){
-    const {yardAtlas}=await import('./yard/atlas.js')
+  if(name==='colors'&&!window.BQArtifactAssets&&window.isSecureContext){
+   try{
+    const {yardAtlas}=await import('./yard/atlas.js?v=w4')
     return await yardAtlas(true,AbortSignal.timeout(60000))
+   }catch{}
+  }
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const img=new Image()
+    const src='yard/'+name+'.webp'+(attempt?'?r='+attempt:'')
+    return await within(new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=src}),60000,'')
+   }catch{
+    if(attempt===2)throw Error('Không tải được cảnh sân Phủ.')
+    await new Promise(next=>setTimeout(next,500*(attempt+1)))
    }
-   const img=new Image()
-   await within(new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src='yard/'+name+'.webp'}),60000,'')
-  }catch{throw Error('Không tải được cảnh sân Phủ.')}
+  }
  }
  const font=face=>()=>within(face.load(),30000,'').catch(()=>{throw Error('Không tải được phông chữ '+face.family+'.')})
  const looks=resume?[]:[...[...document.fonts].map(font),...[...urls].map(image),...['colors','normals','midday','moon','target','cap'].map(yard)]
