@@ -132,7 +132,7 @@ const GSCloud=(()=>{
   if(!account)return auth()
   pop('Tài khoản online',row('Tài khoản',attr(account.name))+row('Phủ',game?attr(game.name):'Chưa lập phủ')+
    note(pending?'Đang đồng bộ…':account.rev<0?'Sẵn sàng lập phủ':'Đã lưu trên máy chủ · Lần '+account.rev)+
-   note('BXH PvP tính riêng với đội hình chuẩn hóa.'),
+   note('BXH PvP dùng đội hình đã đăng.'),
    act('Đăng xuất','GSCloud.logout()')+act('Chơi offline','GSCloud.offline()')+primary('Xong','closeModal()'),'',gameOptions)
  }
  if(active)addEventListener('beforeunload',e=>{if(pending||blocked){e.preventDefault();e.returnValue=true}})

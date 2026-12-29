@@ -18,3 +18,6 @@ dialog.rankAuth .gsPaper{width:100%}
 html #game nav:has(.rankNav){grid-template-columns:repeat(8,minmax(0,1fr))}
 #game nav .rankNav .rankIcon{font-size:1.4em;line-height:1;color:#ecc773}
 @media(max-width:1100px){html:not(.dongSon) #game nav:has(.rankNav) button{gap:.24em;letter-spacing:0}}
+
+dialog.rankBox .gsRankGrid span{display:grid;align-content:center;min-height:58px;padding:4px 0}
+.gsRankGrid small{display:block;color:#6f4d27}

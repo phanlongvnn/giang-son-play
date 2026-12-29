@@ -1,4 +1,5 @@
 // One table per weekly bracket. All scoring inputs come from published teams.
+import '../pc/son-ha/v6b/rank-team.js'
 const Q=globalThis.BQGame60
 const DAY=86400000,OFFSET=7*3600000
 export const weekOf=now=>Math.floor((now+OFFSET+3*DAY)/(7*DAY))
@@ -9,55 +10,241 @@ export const schema=[
  'CREATE TABLE IF NOT EXISTS gs_prizes(w INTEGER,uid TEXT,prize TEXT,done INTEGER,PRIMARY KEY(w,uid))'
 ]
 function check(ok,message){if(!ok)throw Object.assign(Error(message),{status:422})}
-function normalize(t){
- check(t&&[5,7].includes(t.units?.length)&&Array.isArray(t.units)&&Q.TACTIC_PLANS.includes(t.plan),'Cần đủ 5 hoặc 7 quân và chiến thuật hợp lệ.')
- const used=new Set()
- const units=t.units.map(f=>{
-  check(f&&typeof f.key==='string'&&Object.hasOwn(Q.D.units,f.key)&&[f.row,f.col].every(x=>[0,1,2].includes(x))&&!used.has(f.row*3+f.col),'Loại quân hoặc vị trí không hợp lệ.')
-  used.add(f.row*3+f.col)
-  return {key:f.key,row:f.row,col:f.col,captain:f.captain===true}
- })
- check(units.filter(x=>x.captain).length<=1,'Chỉ chọn một đội trưởng.')
- return {plan:t.plan,units:units.sort((a,b)=>a.row-b.row||a.col-b.col)}
-}
 const pick=a=>a[crypto.getRandomValues(new Uint32Array(1))[0]%a.length]
-function deploy(t){
- return t.units.map(f=>{
-  const base=Q.resolved({key:f.key,age:22,xp:Q.xpAt(30),growth:{THE:'B',LUC:'B',THU:'B',TOC:'B'},baseDelta:{},statCards:[],upgrades:{}},[])
-  return {...f,...base,max:base.hp,role:Q.D.units[f.key].roleId,plan:t.plan}
+const D=Q.D,P=globalThis.GSVanDuData.P,M=D.config.proposed.management60Runtime.seasonManagement
+const has=(dict,key)=>typeof key==='string'&&Object.hasOwn(dict,key)
+const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max
+const list=(v,n)=>Array.isArray(v)&&v.length<=n
+const record=v=>v&&typeof v==='object'&&!Array.isArray(v)
+function fields(v,keys){
+ check(record(v)&&Object.keys(v).every(k=>keys.includes(k)),'Dữ liệu PvP không hợp lệ. Hãy tải lại game và đăng đội.')
+}
+function fighter(u,i,size,season){
+ fields(u,['source','extended','key','row','col','captain','heroId','xp','age','growth','baseDelta','form','kills','years','talent','talent2','upgrades','extraPicks','stats','legacy','marks','tonics','tactic'])
+ const {key,row,col,captain,heroId,age,xp,growth,baseDelta,form,talent,talent2,kills,years,upgrades,stats,legacy,tonics,marks,tactic,extraPicks}=u
+ check(has(D.units,key)&&integer(row,0,2)&&integer(col,0,2)&&typeof captain==='boolean','Loại quân hoặc ô không hợp lệ.')
+ const need=(ok,msg)=>check(ok,D.units[key].displayName+' · '+msg)
+ need(typeof u.source==='string'&&u.source.length>0&&u.source.length<=96&&typeof u.extended==='boolean','Thiếu mã quân.')
+ need(integer(age,16,u.extended?62:52)&&Number.isFinite(xp)&&xp>=0&&xp<=Q.xpAt(60)&&integer(years,0,Math.min(age-16,season-1))&&integer(kills,0,100),'Sai tuổi, kinh nghiệm, thâm niên hoặc sao.')
+ need(Number.isFinite(form)&&form>=-M.expansion.formLimit&&form<=0,'Sai phong độ.')
+ const ranks=['THE','LUC','THU','TOC'],base=Object.keys(D.units[key].baseStats)
+ fields(growth,ranks);fields(baseDelta,base)
+ need(ranks.every(k=>D.rankNames.includes(growth[k]))&&base.every(k=>integer(baseDelta[k],-M.baseSpreadPercent,M.baseSpreadPercent)),'Sai tư chất hoặc chỉ số gốc.')
+ const f={id:'r'+i,key,row,col,captain,heroId,age,xp,growth,baseDelta,form,talent,talent2,upgrades,careerKills:kills,service:{completed:years},tonics,tactic}
+ const khe=heroId==='bui-khe'
+ need((heroId===null||heroId==='vd-'+key||khe&&key==='songkiem')&&khe===(talent==='voikhonglui'),'Sai danh tướng.')
+ if(khe)need(base.every(k=>baseDelta[k]===10)&&ranks.map(k=>growth[k]).join('')==='BSBA','Sai chỉ số Bùi Khê.')
+ function fits(id,slot){
+  if(!has(D.talents,id))return false
+  const t=D.talents[id]
+  return (t.slot??1)===slot&&(!t.units||t.units.includes(key))&&(!t.roles||t.roles.includes(Q.role(f))||t.roles.includes('siege')&&['hoaho','thanco'].includes(key))
+ }
+ need(fits(talent,1)&&(talent2===null||fits(talent2,2)&&D.talents[talent].family!==D.talents[talent2].family),'Thiên phú sai ô hoặc không hợp loại quân.')
+ if(legacy!==null){
+  fields(legacy,['t','k','quality','rank'])
+  const {t,k,quality,rank}=legacy
+  need(t==='hr'&&has(D.config.approved.heritage.cards,k)&&integer(quality,1,5)&&integer(rank,1,5)||t==='pk'&&has(D.talents,k)&&!D.talents[k].special&&D.talents[k].rank<=3,'Sai di sản.')
+  f.inherited={t,k,lineage:{id:f.id,quality,rank}}
+ }
+ const budget={ACTIVE:0,PASSIVE:0,ULTIMATE:0,stat:0}
+ for(const [l,kind] of Object.entries(D.config.proposed.cards.milestones))if(+l<=Q.level(f))budget[kind==='stat'?'stat':kind.split('_')[0].toUpperCase()]++
+ need(integer(extraPicks,0,2)&&list(stats,budget.stat+extraPicks),'Thừa thẻ chỉ số.')
+ f.statCards=stats.map(c=>{
+  fields(c,['stat','value','rarity'])
+  const {stat,value,rarity}=c,k={hp:'THE',luc:'LUC',armor:'THU',attackRate:'TOC'}[stat]
+  need(k&&integer(rarity,0,3)&&D.config.proposed.statCards.values[k]?.[rarity]===value,'Thẻ chỉ số sai bậc.')
+  return {stat,value,flat:stat==='armor'}
  })
+ const slots={},catalog=Q.unitCards(f)
+ need(record(upgrades),'Thiếu thẻ nâng chiêu.')
+ for(const [id,rank] of Object.entries(upgrades)){
+  const c=catalog.find(x=>x.id===id)
+  need(c&&integer(rank,1,c.maxRank)&&!c.retired&&(budget[c.slot]-=rank)>=0,'Chiêu vượt cấp hoặc sai loại quân.')
+  if(c.th){need(!slots[c.slot]&&rank===1,'Trùng nhánh Tuyệt Học.');slots[c.slot]=c.th}
+ }
+ for(const c of catalog)if(upgrades[c.id]&&!c.th)need(slots[c.slot]&&(!c.fits||c.fits.includes(slots[c.slot])),'Thẻ không thuộc nhánh đã chọn.')
+ need(list(marks,3)&&marks.every(k=>integer(k,0,P.dauAnChon.length-1))&&list(tonics,P.thuoc.binhChiSoToiDa)&&tonics.every(k=>has(P.thuoc.binhChiSo,k)),'Dấu ấn hoặc bình thuốc không hợp lệ.')
+ f.marks=marks.map(k=>({fx:P.dauAnChon[k]}))
+ fields(tactic,['behavior','attack','move','guard'])
+ const allowed=Q.allowedBehaviors(key)
+ need(allowed.includes(tactic.behavior)&&Q.behaviorOpen(f,tactic.behavior)&&integer(tactic.guard,-1,size-1)&&tactic.guard!==i,'Sai chiến thuật cá nhân.')
+ if(tactic.behavior!=='custom')need(tactic.attack==null&&tactic.move==null,'Sai lệnh cá nhân.')
+ if(tactic.behavior==='custom')need(['role','nearest','finish','backline','guard'].includes(tactic.attack)&&['role','hold','guard','pursue','flank','kite'].includes(tactic.move)&&(!['flank','kite'].includes(tactic.move)||allowed.includes(tactic.move)),'Sai lệnh tác chiến.')
+ return f
+}
+export function deploy(t,season=Number.MAX_SAFE_INTEGER){
+ check(t?.version===2,'Đội hình cũ cần được đăng lại để giữ chỉ số đã nuôi.')
+ fields(t,['version','plan','gift','relics','treasures','units'])
+ check(Array.isArray(t.units)&&[5,7].includes(t.units.length)&&Q.TACTIC_PLANS.includes(t.plan)&&typeof t.gift==='boolean','Đội hình chưa hợp lệ.')
+ const roster=t.units.map((u,i)=>fighter(u,i,t.units.length,season))
+ check(new Set(roster.map(f=>f.row*3+f.col)).size===roster.length&&roster.filter(f=>f.captain).length<=1,'Trùng vị trí hoặc đội trưởng.')
+ check(new Set(t.units.map(u=>u.source)).size===roster.length,'Trùng mã quân.')
+ const heroes=roster.map(f=>f.heroId).filter(Boolean)
+ check(new Set(heroes).size===heroes.length,'Trùng danh tướng.')
+ check(list(t.relics,Object.keys(P.kyVatMon).length)&&new Set(t.relics).size===t.relics.length&&t.relics.every(k=>has(P.kyVatMon,k)),'Kỷ vật không hợp lệ.')
+ fields(t.treasures,Object.keys(P.baoVat))
+ const treasures={},worn=new Set()
+ for(const [k,id] of Object.entries(t.treasures)){
+  check(integer(id,-1,roster.length-1)&&(id<0||P.baoVat[k].fx&&!worn.has(id)),'Sai người đeo bảo vật.')
+  if(id>=0)worn.add(id)
+  treasures[k]=roster[id]?.id??null
+ }
+ for(const b of Object.values(P.truyenDai))check(Object.values(b.baoVat).filter(k=>Object.hasOwn(treasures,k)).length<=1,'Trùng bảo vật của hai kết thúc.')
+ const s={roster,lineup:roster.map(f=>f.id),vd:{relics:t.relics,treasures},receipts:{'tieu-an:gift':t.gift}}
+ return roster.map(f=>{
+  const fx={crit:Q.CRIT_BASE}
+  for(const e of Q.effects(f))for(const [k,v] of Object.entries(e))if(typeof v==='number')fx[k]=(fx[k]||0)+v
+  const base=Q.VD.apply(s,f,Q.resolved(f,roster),fx)
+  check(base.hp>0&&Object.values(base).every(Number.isFinite),'Sai chỉ số chiến đấu.')
+  const skills={}
+  for(const c of Q.unitCards(f))if(f.upgrades[c.id]){
+   const slot=skills[c.slot]??={rank:0}
+   slot.rank+=f.upgrades[c.id]
+   if(c.th)slot.branch=c.th
+  }
+  return {...f,...base,max:base.hp,role:Q.role(f),plan:t.plan,fx,skills}
+ })
+}
+function publicTeam(t){
+ if(t.version!==2)return t
+ return {version:2,plan:t.plan,units:t.units.map(({key,row,col,captain,xp})=>({key,row,col,captain,level:Q.level({xp})}))}
+}
+
+
+// PvP uses simultaneous three-second rounds. Branches a/b affect single-target,
+// area and defensive actions. All stats and talent flags below are server-derived.
+const chance=p=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296<p
+const distance=(a,b)=>Math.abs(a.col-b.col)+Math.abs(a.row-b.row)
+const ratio=u=>u.hp/u.max
+const other=(team,u)=>team.filter(v=>v!==u)
+const lowest=(team,key)=>team.reduce((a,b)=>key(a)<=key(b)?a:b)
+const tier=(f,k)=>f['tp'+k]||0
+function initTeam(team){
+ for(const u of team){
+  const f=u.fx
+  u.shield=Math.round(u.max*((f.shieldP||0)+.08*tier(f,50)))
+  u.rage=(f.mana||0)*100-10*tier(f,88)+15*team.filter(x=>x.fx.tp111).length
+  u.casts=0;u.slow=0;u.shred=0;u.streak=0
+ }
+ for(const u of team)if(u.fx.tp46)lowest(other(team,u),v=>v.max).shield+=Math.round(.06*u.fx.tp46*u.max)
+}
+function act(u,team,foes,round,size){
+ const f=u.fx,t=k=>tier(f,k),friends=other(team,u)
+ const aura=(k,d=10)=>Math.max(0,...friends.filter(v=>distance(u,v)<=d).map(v=>tier(v.fx,k)))
+ const {ACTIVE:a,PASSIVE:p,ULTIMATE:z}=u.skills
+ const rear=['ranged','mage','support'].includes(u.role),early=round<=3
+ const move=u.tactic.behavior==='custom'?u.tactic.move:u.tactic.behavior
+ const flank=move==='flank'||u.tactic.attack==='backline'||u.plan==='backline'&&(rear||round>2)
+ const gap=v=>Math.abs(u.col-v.col)+u.row+v.row+1
+ const priority=v=>(flank?-v.row:v.row)*3+Math.abs(u.col-v.col)*2+ratio(v)
+ const target=lowest(foes,u.tactic.attack==='finish'?ratio:u.tactic.attack==='nearest'?gap:priority)
+ u.streak=u.target===target?u.streak+1:0;u.target=target
+ const ramp=f.tp110?Math.min(5,Math.floor((round-1)*3/5))*.05:0
+ const personal=(u.captain?1.1:1)*(rear?1+.04*u.row:1-.05*u.row)
+ const opening=early?(.05+.10*t(85))*!!t(85)-.10*!!t(86):-.05*!!t(85)+.09*t(86)
+ const offense=1+opening+.08*t(89)+.12*t(87)*(ratio(u)>.7)+.04*t(32)*(size-team.length)
+  +.08*t(31)*!friends.some(v=>distance(u,v)<=2)+.15*t(33)*(ratio(u)<.35)
+  +.05*aura(100)+(team.length>=3?.06*aura(62,2):0)+.10*t(65)*(round>1)
+  -.08*!!t(95)-.05*!!t(96)+.06*(p?.rank||0)+.04*(p?.branch==='a')
+ const reach=(f.rng||0)+Number(!!f.tp95)+Number(!!f.tp102)
+ const mobility=u.moveSpeed*(1-.1*!!t(91)-.15*!!t(102))*(1+.2*t(48)*(ratio(target)<.4))
+ const speed=Math.max(.8,Math.min(1.2,1+(mobility-180)/1200+.02*reach))
+ const power=u.attack*u.attackRate*personal*speed*2.7*Math.max(.25,offense-u.slow)*(1+ramp)**2*(pick([90,95,100,105,110])/100)
+ u.rage+=3*u.rageRate*(1+(f.rage||0))+12+(round>2?3*t(88):0)
+ if(friends.length){
+  const low=lowest(friends,v=>v.rage)
+  if(round%2===0&&f.tp99){const give=Math.min(6*t(99),Math.max(0,u.rage));u.rage-=give;low.nextRage+=give}
+  if(round%3===0)low.nextRage+=6*t(60)
+ }
+ const ultimate=u.rage>=100&&(!t(98)||round>1)
+ const active=round%3===0&&!ultimate
+ const skill=ultimate?z:active?a:null
+ let factor=1
+ if(ultimate){
+  u.rage-=100
+  if(u.casts<3)u.rage+=8*t(55)
+  if(!u.casts&&f.tp111)for(const v of friends)v.nextRage+=20
+  if(f.tp97)u.heal-=Math.min(u.hp-1,.04*u.hp)
+  factor=1.6+u.skillBonus+.18*t(97)+(!u.casts?.25*t(98)+.12*t(56):.05*t(58)*Math.min(3,u.casts))-.08*!!t(100)
+  if(f.tp61)for(const v of team)v.cleanse=true
+  u.casts++
+ }else if(active)factor=1.2+u.skillBonus
+ if(skill)factor+=.13*skill.rank
+ const weak=lowest(team,ratio)
+ if(u.role==='support'&&(ratio(weak)<.8||ultimate)){
+  const heal=power*factor*1.25
+  if(skill?.branch==='b')for(const v of team)v.heal+=heal*1.25/team.length
+  else weak.heal+=heal
+  return
+ }
+ const defense=skill&&(u.key==='khienmay'?(active?'b':'a')===skill.branch:['phuthuyen','tangnhan'].includes(u.key)&&skill.branch==='b')
+ if(defense)weak.bonusShield+=Math.round(power*.65)
+ const splash=skill?.branch==='b'&&!defense
+ const hitRate=1+(flank?-.12:0)+(u.plan==='pressure'&&round<=4?.25:0)
+ let hit=power*factor*hitRate*(splash?.8:defense?.88:1)
+ hit*=1+(ratio(target)<.35?.18*t(94):-.06*!!t(94))+.12*t(34)*(target.max>u.max)
+  +(ratio(u)<.35?f.lowDmg||0:0)+.14*t(63)*(target.row===0)+.04*Math.min(4,u.streak)*t(52)
+ if(!ultimate){
+  if(round%4===0)hit*=1+.30*t(49)
+  if(round%3===0)hit*=1+.45*t(101)
+  if(gap(target)>=4)hit*=1+.12*t(51)
+  if(round===1)hit*=1+(f.charge||0)
+  if(target.shield>0)hit+=Math.min(target.shield,hit*.30*t(53))
+ }
+ if(chance(f.crit||0))hit*=1.5+(f.critDmg||0)+.25*t(93)
+ if(chance(target.fx.dodge||0))return
+ const v=target,g=v.fx,protectors=other(foes,v)
+ const cover=Math.max(0,...protectors.filter(x=>distance(v,x)<=1).map(x=>tier(x.fx,92)))
+ const guard=protectors.some(x=>x.tactic.guard!==-1&&'r'+x.tactic.guard===v.id)
+ const armor=Math.max(0,v.armor-v.shred-3*!!g.tp93-5*t(96)+2*tier(g,45)*Math.min(3,team.filter(x=>gap(x)<=2).length))
+ const resist=.10*tier(g,36)*(round<=2)+.07*tier(g,91)*!ultimate+.06*cover+.12*tier(g,43)*(v.shield>0)
+  +.06*(v.skills.PASSIVE?.branch==='b')+.08*guard+.05*['hold','kite'].includes(v.tactic.behavior)
+  -.05*!!g.tp92-.05*!!g.tp87*(ratio(v)<.3)
+ const plan=v.plan==='protect'&&v.row>0?.8:v.plan==='pressure'?1.12:1
+ const damage=hit*plan*Math.max(.3,1-resist)*100/(100+armor)+(f.burn||0)*3
+ v.damage+=damage;u.heal+=damage*(f.ls||0);u.damage+=damage*(g.thorn||0)
+ const area=(splash?.55:0)+(round%3===0?.25*t(54)+.15*t(66):0)
+ if(area&&protectors.length)lowest(protectors,x=>distance(v,x)).damage+=damage*area
+ v.nextShred=Math.max(v.nextShred,3*t(47))
+ const slow=.04*t(44)+(ultimate?.10*t(57):0)+(round%4===0?.13*t(64):0)
+ v.nextSlow=Math.max(v.nextSlow,slow*Math.max(.3,1-.12*tier(g,35)))
 }
 function duel(a,b){
- const sides=[a,b].map(deploy),alive=team=>team.filter(x=>x.hp>0)
+ const sides=[deploy(a),deploy(b)],alive=team=>team.filter(x=>x.hp>0)
+ sides.forEach(initTeam)
  const log=[]
- // Simultaneous volleys. Healing and damage are settled together at the end of a round.
  for(let i=1;i<=15;i++){
   const live=sides.map(alive)
   if(live.some(team=>!team.length))break
-  for(const u of live.flat())u.delta=0
-  live.forEach((team,k)=>{
-   for(const u of team){
-    const rear=['ranged','mage','support'].includes(u.role)
-    const bonus=(u.captain?1.1:1)*(rear?1+.04*u.row:1-.05*u.row)
-    const power=u.attack*u.attackRate*bonus*2.7*(pick([90,95,100,105,110])/100)
-    if(u.role==='support'){
-     const weak=team.slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0]
-     if(weak.hp<weak.max*.8){weak.delta+=Math.round(power*1.25);continue}
-    }
-    const flank=u.plan==='backline'&&(rear||u.role==='melee'&&i>2)
-    const priority=v=>(flank?-v.row:v.row)*3+Math.abs(u.col-v.col)*2+v.hp/v.max
-    const target=live[1-k].slice().sort((x,y)=>priority(x)-priority(y))[0]
-    const attack=flank?.82:u.plan==='pressure'&&i<=4?1.25:1
-    const defend=target.plan==='protect'&&target.row>0?.8:target.plan==='pressure'?1.12:1
-    target.delta-=Math.max(1,Math.round(power*attack*defend*100/(100+target.armor)))
+  for(const u of live.flat())Object.assign(u,{damage:0,heal:0,nextSlow:0,nextShred:0,nextRage:0,bonusShield:0,cleanse:false})
+  live.forEach((team,k)=>team.forEach(u=>act(u,team,live[1-k],i,sides[k].length)))
+  for(const u of live.flat()){
+   const f=u.fx,shield=u.shield+u.bonusShield
+   if(i>=7&&i<=9)u.heal+=u.max*.03*tier(f,37)
+   u.shield=Math.max(0,shield-u.damage)
+   u.before=ratio(u)
+   u.hp=Math.min(u.max,Math.max(0,Math.round(u.hp+u.heal-Math.max(0,u.damage-shield))))
+   if(!u.hp&&f.tp109&&!u.saved){u.saved=true;u.hp=Math.ceil(u.max*.35)}
+   u.slow=u.cleanse?0:u.nextSlow;u.shred=u.nextShred;u.rage+=u.nextRage
+  }
+  for(const team of live)for(const u of alive(team)){
+   if(!u.target.hp)u.rage+=8*tier(u.fx,38)
+   if(u.fx.tp112&&ratio(u)<.4&&!u.rallied){
+    u.rallied=true
+    for(const v of alive(team)){v.shield+=v.max*.18;v.slow=0}
    }
-  })
-  for(const u of live.flat())u.hp=Math.min(u.max,Math.max(0,u.hp+u.delta))
-  log.push(sides.map(team=>[alive(team).length,Math.round(team.reduce((sum,u)=>sum+u.hp,0))]))
+   if(u.fx.tp59&&!u.rescued){
+    const weak=other(alive(team),u).find(v=>v.before>=.3&&ratio(v)<.3)
+    if(weak){u.rescued=true;weak.hp=Math.min(weak.max,weak.hp+Math.round(weak.max*.1*u.fx.tp59))}
+   }
+  }
+  log.push(sides.map(team=>[alive(team).length,team.reduce((sum,u)=>sum+u.hp,0)]))
  }
- const score=sides.map(t=>alive(t).length+0.99*t.reduce((sum,u)=>sum+u.hp/u.max,0)/t.length)
+ const score=sides.map(t=>alive(t).length+.99*t.reduce((sum,u)=>sum+ratio(u),0)/t.length)
  return {log,points:score[0]>score[1]?20:score[0]<score[1]?-10:5}
 }
+
+
 const standings=`WITH scores AS (
  SELECT t.w,t.uid,t.pid,t.name,t.n,t.team,count(b.id) games,1000+coalesce(sum(b.points),0) score,
  sum(case when b.points>5 then 1 else 0 end) wins,max(b.at) last
@@ -79,7 +266,7 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
   const me=await q(standings+'SELECT games,pos,score,wins FROM ranked WHERE uid=?',w,uid).first()
   const today=(await q('SELECT target,report FROM gs_battles WHERE uid=? AND day=? ORDER BY at DESC',uid,day).all()).results
   const due=await q('SELECT t.w FROM gs_teams t LEFT JOIN gs_prizes p ON t.w=p.w AND t.uid=p.uid WHERE t.uid=? AND t.slot=? AND t.w<? AND coalesce(p.done,0)=0 AND EXISTS(SELECT 1 FROM gs_battles b WHERE b.w=t.w AND b.uid=t.uid) ORDER BY t.w LIMIT 1',uid,slot,w).first()
-  return {user:u.name,n,w,page,me,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,team:JSON.parse(x.team)})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
+  return {user:u.name,n,w,page,me,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,team:publicTeam(JSON.parse(x.team))})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
  }
  if(d.action==='claim'||d.action==='ack'){
   check(Number.isInteger(d.w)&&d.w<w,'Tuần chưa kết thúc.')
@@ -113,7 +300,10 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
  }
  check(d.w===w&&(!own||own.slot===slot),'Tuần đã đổi hoặc tài khoản đã đăng phủ khác trong tuần.')
  if(d.action==='publish'){
-  const team=normalize(d.team)
+  const game=d.online===true?Q.validate(JSON.parse(u.save)):null
+  const team=game?globalThis.GSRankTeam(game):d.team
+  if(game){check(game.revision===d.rev&&game.name===d.club&&Q.teamSize(game)===n,'Phủ đã thay đổi. Hãy tải lại.')}
+  deploy(team,game?.season??d.season)
   check(team.units.length===n&&typeof d.club==='string'&&/^[-\p{L}\p{M}\d ._]{1,22}$/u.test(d.club)&&d.club.trim(),'Kiểm tra tên phủ và số quân trong bảng.')
   const result=await q('INSERT INTO gs_teams SELECT ?,?,?,?,?,?,?,? WHERE '+valid+' ON CONFLICT(w,uid) DO UPDATE SET team=excluded.team,stamp=excluded.stamp WHERE gs_teams.slot=excluded.slot AND gs_teams.n=excluded.n',w,uid,random(12),slot,d.club,n,JSON.stringify(team),random(12),...auth).run()
   if(!result.meta.changes)stale()
