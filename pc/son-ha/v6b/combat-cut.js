@@ -169,10 +169,15 @@
   }
  }
 
- // Đo trước để thu cả cỡ chữ cho tên dài, giữ đúng tỉ lệ dấu tiếng Việt.
+ // Đo trước để thu cả cỡ chữ cho tên dài, giữ đúng tỉ lệ dấu tiếng Việt. Cache lại texture để lần tung chiêu sau không vẽ canvas + upload GPU lại.
  const measure=document.createElement('canvas').getContext('2d')
+ const letterCache=new Map()
+ app.canvas?.addEventListener('webglcontextrestored',()=>{for(const v of letterCache.values())v.texture.destroy(true);letterCache.clear()})
  function lettering(u,small){
   const skill=u.d.ult,role=(u.cutName||u.d.n).toLocaleUpperCase('vi')
+  const key=(small?'1|':'0|')+skill+'|'+role
+  const hit=letterCache.get(key)
+  if(hit&&!hit.texture.destroyed)return hit
   const max=small?408:722,base=small?47:117,space=small?'0px':'-3px'
   const face=size=>'900 '+size+'px '+family+', Georgia, serif'
   measure.font=face(base);measure.letterSpacing=space
@@ -211,12 +216,14 @@
     fill(g,blend(g,a,0,b,0,gold,'#f6be6300'),a,y-half,b,y,a,y+half)
    }
   })
-  return {texture,span}
+  if(letterCache.size>=48){const first=letterCache.keys().next().value;letterCache.get(first)?.texture?.destroy(true);letterCache.delete(first)}
+  const entry={texture,span}
+  letterCache.set(key,entry)
+  return entry
  }
  function title(parent,label,dir){
   const s=sprite(parent,label.texture)
   s.anchor.set(.5);s.scale.x=dir
-  s.once('destroyed',()=>label.texture.destroy(true))
   return s
  }
  function portrait(parent,u){

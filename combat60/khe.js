@@ -28,10 +28,14 @@ function load(payload){
 let atlas,kheEcho;
 async function textures(sheets){
 atlas??={}; // Võ đường nạp thêm bản dư qua BQKhe.review.textures, giữ atlas cũ
-for(let k of Object.keys(sheets)){
- // Võ đường (combat60/xem.html) có thể đưa ảnh bản dư qua window.BQKheReview; trận thật không đặt biến này.
+const keys=Object.keys(sheets);
+// Tải và giải mã song song cả 9 tấm của Bùi Khê thay vì đợi từng tấm một.
+const imgs=await Promise.all(keys.map(async k=>{
  let im=window.BQKheReview?.art?.[k];
  if(!im){im=new Image();im.src=window.BQKheReview?.src?.[k]||'khe/'+k+(["turbo","move","max-rig","lien-b","jump-a","idle","hurt-rig","entry","death-rig"].includes(k)?'.webp':'.png');await im.decode()}
+ return [k,im];
+}));
+for(const [k,im] of imgs){
  let art=im;
 
  if(/^(lien|jump)-/.test(k)){
@@ -83,6 +87,7 @@ for(let k of Object.keys(sheets)){
 }
 // Keep additional branch accents on the local review server until approved.
 window.BQKhe={load,noAccent:false,active:()=>actors.length>0,
+ sheets:()=>{const out=[];if(atlas)for(const arr of Object.values(atlas))if(arr?.[0])out.push(arr[0]);if(kheEcho){const first=kheEcho.values().next().value;if(first)out.push(first)}return out},
  // Chỉ Võ đường dùng: đổi clip/atlas để so bản animation. Trận thật không gọi.
  review:{opt,textures},
  clear(){while(actors.length)actors.pop().dispose()},

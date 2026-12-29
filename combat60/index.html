@@ -2380,7 +2380,7 @@ const veTrangThai=function(u,rdt){if(!u.flt)return;const alive=u.st!=='dead',s=s
   // shader: nhuộm màu theo trạng thái mạnh nhất
   let tc=0xffffff,ta=0,ds=0;if(alive){if(u.stun>0)ds=.32;if(sx.burn){tc=ST.burn.c;ta=.2+.1*Math.sin(t*14)}else if(sx.slow){const nuoc=sx.slow.src?.key==='nguoinhai';tc=nuoc?0x90bfac:ST.slow.c;ta=nuoc?.065:.3}else if(sx.weak){tc=ST.weak.c;ta=.22}else if(sx.fury){tc=ST.fury.c;ta=.2+.08*Math.sin(t*10)}}
   ta=Math.min(NHUOM_MAX,ta);
-  U.uTint=hex3(tc);U.uTintAmt=lerp(U.uTintAmt,ta,.25);U.uDesat=lerp(U.uDesat,ds,.25);
+  U.uTint[0]=(tc>>16&255)/255;U.uTint[1]=(tc>>8&255)/255;U.uTint[2]=(tc&255)/255;U.uTintAmt=lerp(U.uTintAmt,ta,.25);U.uDesat=lerp(U.uDesat,ds,.25);
   // bóng đổ theo hình người, ngả về phía ngược mặt trời
   if(u.shd){u.shd.visible=alive&&u.spr.visible!==false;u.shd.texture=u.spr.texture;u.shd.anchor.copyFrom(u.spr.anchor);u.shd.position.set(x,u.y);u.shd.scale.set(u.spr.scale.x*s*u.face,-u.spr.scale.y*s*.3);u.shd.skew.x=.95}
   const g=u.stg.clear(),o=u.ov.clear();u.stunC.visible=alive&&u.stun>0;if(!alive){SacThai.off(u);return}SacThai.show(u,x,y,s,t,U);const hy=y-VT.viTri.dau*s,cy=y-VT.viTri.nguc*s;
@@ -2455,7 +2455,7 @@ function drawGlide(u,rdt){
 }
 const veVien=function(u,rdt){if(!u.flt)return;const U=u.flt.resources.u.uniforms,alive=u.st!=='dead',s=scaleAt(u.y);
   // hướng mặt trời cho viền sáng (toạ độ màn hình, y xuống dưới). Lô 1: bỏ viền ấm thường trực (.34·u.dim); viền chỉ còn khi có khiên (RIM_KHIEN) và loé khi trúng đòn (RIM_NANG, FEEL.rim)
-  const lx=SUN.x-u.x,ly=SUN.y-(u.y-VT.viTri.nguc*s),ll=Math.hypot(lx,ly)||1;U.uLight=new Float32Array([lx/ll,ly/ll]);
+  const lx=SUN.x-u.x,ly=SUN.y-(u.y-VT.viTri.nguc*s),ll=Math.hypot(lx,ly)||1;U.uLight[0]=lx/ll;U.uLight[1]=ly/ll;
   // khiên: màu chất liệu u.shMau (khiên gốc vàng = RIM_KHIEN; khiên thẻ / chắn tên theo mauKhien)
   let rim=0;const shOn=alive?u.shOn||0:0,sm0=u.shMau;U.uRimCol=shOn>.01?(sm0==null||sm0===VT.mau.vang?RIM_KHIEN:RIM_MAU[sm0]||(RIM_MAU[sm0]=hex3(sm0))):RIM_NANG;if(shOn>.01)rim=Math.max(rim,(.6+.6*(u.shF||0))*shOn);
   // giật lùi và rung: đứng yên khi cả sân đang khựng hoặc riêng người này đang khựng (tuyệt chiêu)
@@ -2467,7 +2467,7 @@ const veVien=function(u,rdt){if(!u.flt)return;const U=u.flt.resources.u.uniforms
   U.uStone=window.BQNenSan?.lit&&alive?u.dim:0;
   U.uRim=rim;
   // ngã: tan theo nhiễu với mép sáng màu phe, thay cho mờ dần
-  if(!alive){const t0=u.spr?1.7:1,d=sm(t0,t0+1.1,u.t);if(!u._dc){u._dc=1;U.uDissCol=hex3(u.side?0xff6a4a:0x4fe8d0)}U.uDiss=d;u.c.alpha=d>=1?0:1}else if(U.uDiss){U.uDiss=0}
+  if(!alive){const t0=u.spr?1.7:1,d=sm(t0,t0+1.1,u.t);if(!u._dc){u._dc=1;U.uDissCol=hex3(u.side?0xff6a4a:0x4fe8d0)}U.uDiss=d;u.c.alpha=d>=1?0:1;if(d>=1&&u.c.visible){u.c.visible=false;u._deadHid=1}}else{if(U.uDiss)U.uDiss=0;if(u._deadHid){u._deadHid=0;u.c.visible=true}}
   if(VFXOPT.lowFlash){u.flash.alpha*=.35;if(u.sfl)u.sfl.alpha*=.35}};
 unitDraw=function(u,rdt){od(u,rdt);veTrangThai(u,rdt);veGiat(u,rdt);veVien(u,rdt)}}
 
@@ -2489,8 +2489,8 @@ unitDraw=function(u,rdt){od(u,rdt);veTrangThai(u,rdt);veGiat(u,rdt);veVien(u,rdt
     if(vn<3){s2[0]=.5;s2[1]=.5;s2[2]=0;s2[3]=0}
     U.uAspect=app.screen.width/app.screen.height;
     const targetSat=G.cine?.92:1;
-    U.uSat=Math.abs(U.uSat-targetSat)<.0015?targetSat:lerp(U.uSat,targetSat,.1);
-    SCR.enabled=!VFXOPT.nhe&&(vn>0||U.uVig>.001||Math.abs(U.uSat-1)>.001);const wantF=SCR.enabled?[SCR]:null;if((world.filters&&world.filters[0])!==(wantF&&wantF[0]))world.filters=wantF}
+    U.uSat=Math.abs(U.uSat-targetSat)<.006?targetSat:lerp(U.uSat,targetSat,.22);
+    SCR.enabled=!VFXOPT.nhe&&(vn>0||U.uVig>.004||Math.abs(U.uSat-1)>.005);const wantF=SCR.enabled?[SCR]:null;if((world.filters&&world.filters[0])!==(wantF&&wantF[0]))world.filters=wantF}
   last=G.flash;if(VFXOPT.lowFlash&&HUD.flash){HUD.flash.alpha*=.3;HUD.flash.blendMode='normal'}else if(HUD.flash)HUD.flash.blendMode='add'}}
 
 /* ---------- công cụ đo chân: với mỗi khung, tìm đáy hình, tâm vùng chân chạm đất, chiều cao thân ---------- */
@@ -8327,7 +8327,7 @@ window.uiClick=function(x,y){if(!G.menu&&G.endPh===1){if(G.endT>.5)showResult();
   if(G.menu||G.endPh||G.over)return true;if(G.intro>0){G.intro=0;return true}return false};
 window.uiKey=function(e){const k=e.code;
   if(k==='Space'||k==='KeyP'||k==='Escape'){e.preventDefault();if(G.menu)closeMenu();else if(k!=='Escape')openMenu();return}
-  if(k==='KeyR')return build();if(k==='KeyS'){G.useSpr=!G.useSpr;return build()}
+  if(QS.get('manager')!=='1'){if(k==='KeyR')return build();if(k==='KeyS'){G.useSpr=!G.useSpr;return build()}}
   if(G.menu){if(k==='Enter')closeMenu();return}
   if(k==='Enter'){if(G.endPh===1&&G.endT>.5)showResult();else if(G.endPh===2)build();return}
   if(k==='KeyA')G.auto=!G.auto;else if(k==='KeyX')G.speed=G.speed===1?2:1;
@@ -8339,11 +8339,15 @@ addEventListener('pointermove',e=>{if(typeof root==='undefined'||!root||!G||!app
 /* ult-portraits.js */
 'use strict';
 // Dedicated large transparent portraits. Small HUD faces and fighter identity stay unchanged.
-window.BQUltPortraitsReady=Promise.all(KHOA16.map(async key=>{
-  const image=await loadImg('img/ultimate/'+key+'.png');
+const _ultP=Object.create(null);
+const _loadUltPortrait=key=>_ultP[key]||(_ultP[key]=loadImg('img/ultimate/'+key+'.png').then(image=>{
   TEX['ult_portrait_'+key]=PIXI.Texture.from(image);
   return {key,width:image.naturalWidth,height:image.naturalHeight};
-}));
+}).catch(e=>{delete _ultP[key];throw e}));
+{const _bl=BQArt.load,_bh=BQArt.has;
+BQArt.load=function(k){const p=_bl.call(this,k);return KHOA16.includes(k)?Promise.all([p,_loadUltPortrait(k)]).then(v=>v[0]):p};
+BQArt.has=function(keys){return _bh.call(this,keys)&&keys.every(k=>!KHOA16.includes(k)||!!TEX['ult_portrait_'+k])};}
+window.BQUltPortraitsReady=Promise.all(KHOA16.filter(k=>BQArt.wants(k)).map(_loadUltPortrait));
 // main() already awaits uiReady before building the first match.
 window.uiReady=Promise.all([window.uiReady,window.BQUltPortraitsReady]);
 
@@ -16278,7 +16282,7 @@ const impactTimes=[];
     render();panel.hidden=qsDebug!==true;sync();setInterval(sync,240);
   }
   const qsDebug=qs?.get('mixdebug')==='1';
-  if(API.tran&&!tat)debugPanel();
+  if(API.tran&&!tat&&qsDebug)debugPanel();
 
   return API})();
 
@@ -16565,9 +16569,17 @@ const impactTimes=[];
     if(m.type==='BQ60_FAST')fast=!!m.fast;
     sync();
   });
-  let timer=setInterval(sync,100);
-  addEventListener('pagehide',()=>{disposed=true;audio.pause();clearInterval(timer);});
-  addEventListener('pageshow',e=>{if(e.persisted){disposed=false;timer=setInterval(sync,100);sync();}});
+  let timer=0;
+  function scheduleSync(){
+    if(disposed)return;
+    clearTimeout(timer);
+    const bridge=window.BQ60Bridge,game=typeof G!=='undefined'?G:null;
+    const idle=document.hidden||hiddenFrame()||(bridge&&!bridge.input)||!game||game.over||game.paused;
+    timer=setTimeout(()=>{sync();scheduleSync();},idle?1000:250);
+  }
+  scheduleSync();
+  addEventListener('pagehide',()=>{disposed=true;audio.pause();clearTimeout(timer);});
+  addEventListener('pageshow',e=>{if(e.persisted){disposed=false;sync();scheduleSync();}});
   window.BQNhacCombat={sync,haNen,applyMix(){audio.volume=Math.min(1,mucGoc*heSo())},get state(){return {paused:audio.paused,time:audio.currentTime,volume:audio.volume,loop:audio.loop,sourceIn:0,sourceURL:'https://www.youtube.com/watch?v=V_oAL4OyLlk',error:audio.error?.code||error};}};
 })();
 
@@ -18147,4 +18159,4 @@ window.BQ16Ready=Promise.all([
 })();
 
 </script>
-<script src="san-gio.js?v=w4"></script><script src="manager-bridge60.js?v=w4"></script><script src="tuyet-hoc.js?v=w4"></script><script src="khe.js?v=w4"></script></body></html>
+<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=w5"></script><script src="tuyet-hoc.js?v=w5"></script><script src="khe.js?v=w5"></script></body></html>

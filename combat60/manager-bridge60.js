@@ -186,6 +186,7 @@ function prepareBattleTextures(keys,openingOnly=false){
    if(u.key==='cungthu')upload(u.S?.ult?.tex?.[0]);
    if(u.key==='phuthuyen')for(const action of Object.values(window.BQMotion.oars||{}))upload(action.frames?.[0]);
   }
+  if(!keys&&input?.teams?.some(t=>t.some(f=>f.heroId==='bui-khe'&&f.unitTypeId==='songkiem')))for(const tex of window.BQKhe?.sheets?.()||[])upload(tex);
   restTextures(units.map(u=>u.key),walk);
  }
  },limit);
@@ -446,8 +447,8 @@ function holdForField(){
    }
    check.pending=false;
    check.hold=!!reason;
-   // Mỗi lần đọc điểm ảnh khựng 10–25 ms trên máy yếu. Sân đã hiện đúng ba lần thì soi thưa lại.
-   if(!reason){check.miss=0;check.good=(check.good||0)+1;check.next=performance.now()+(G.intro>0?350:check.good<4?1200:4000);return}
+   // Mỗi lần đọc điểm ảnh khựng 10–25 ms trên máy yếu. Kiểm ngay lần đầu vào sân, sau đó giãn thưa hẳn để tránh giật khung lúc giao tranh.
+   if(!reason){check.miss=0;check.good=(check.good||0)+1;check.next=performance.now()+(check.good<2?2500:8000);return}
    check.good=0;
    // Dừng từ mẫu hỏng đầu tiên. Chỉ trả lỗi sau nhiều khung liên tiếp.
    if(++check.miss===1)check.since=performance.now();
@@ -460,7 +461,7 @@ function holdForField(){
  }
  return check.hold;
 }
-// Giữ màn chờ của V6B tới khi tải xong ảnh khai cuộc lên GPU và đã vẽ sân.
+// Giữ màn chờ của V6B tới khi tải xong ảnh của trận lên GPU và đã vẽ sân, tránh khựng 150–400 ms khi tung tuyệt chiêu giữa trận.
 let preparingToken=null;
 async function prepareIntro(openList,token){
  preparingToken=token;

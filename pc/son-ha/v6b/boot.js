@@ -78,6 +78,7 @@ async function bootLoad(open,menu=null){
   ...['mau','cong','giap','toc','trong'].map(name=>'the/'+name+'.webp'),
   ...facilityKeys.flatMap(k=>[1,2,3,4,5].map(n=>'co-so/'+k+'-'+n+'.webp')),
   'gs-cho.webp','gs-offer.webp','gs-refresh.webp','gs-chest-closed.webp','gs-chest-open.webp','gs-chest-silver.webp',
+  'gs-heart.webp','gs-attack.webp','gs-armor.webp','gs-speed.webp',
   ...Object.values(GSHomeTeamLogos).map(x=>'../../../pc/approved-home/'+x),
   ...['bamboo','carp','crane','phoenix','tiger','tortoise'].map(x=>'../../../pc/approved-ui/lap-phu-20261211/crest-art/'+x+'.webp')
  ])add(ref,location.href)
