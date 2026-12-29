@@ -17,11 +17,11 @@
 .coachHand.glide{animation:coachGlide 2.4s ease-in-out infinite}
 .coachHand.glide::before{animation:none;opacity:0}
 .practice .practiceCard>i.coachHand{display:block}
-/* Nút ở chân màn: tay chỉ vào góc phải nút trong thanh footer để không đè lên chữ khung trên. */
-.coachHand.down{top:48%;left:92%;bottom:auto;width:2.15em;height:2.45em;margin:-1.1em 0 0 -.7em;animation-name:coachTapDown}
+/* Giữ cả hình tay đã xoay trong nút Vào tập để không bật thanh cuộn ở mép dưới. */
+.coachHand.down{left:auto;right:.65em;width:1.55em;height:1.8em;margin:-.9em 0 0;animation:none}
 .coachHand.down svg{transform:rotate(-35deg)}
-.coachHand.down::before{left:.55em;top:.35em;bottom:auto}
-@keyframes coachTapDown{0%,100%{transform:translate(.32em,.28em)}50%{transform:none}}
+.coachHand.down::before{content:none}
+@media(max-width:910px){.coachHand.down{font-size:.65em}}
 @keyframes coachTap{0%,100%{transform:translateY(.45em)}50%{transform:none}}
 @keyframes coachRing{0%,45%{transform:scale(.3);opacity:0}55%{opacity:1}100%{transform:scale(1.5);opacity:0}}
 @keyframes coachGlide{0%{left:50%;top:50%;opacity:0;transform:translateY(.4em)}12%{opacity:1;transform:translateY(.4em)}24%{left:50%;top:50%;transform:scale(.88)}68%{left:var(--x);top:var(--y);transform:scale(.88)}80%{transform:none;opacity:1}100%{left:var(--x);top:var(--y);opacity:0}}
