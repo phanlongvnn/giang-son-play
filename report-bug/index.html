@@ -25,7 +25,7 @@ small,p{font-weight:400;color:#505b4f}p{font-size:14px}button{font:700 16px Noto
 .upload small{font-size:13px}.upload{flex-wrap:wrap}
 @media(max-width:480px){.upload{gap:4px}.upload img{max-width:80px}}
 </style></head>
-<body><header><a href="../"><img src="../assets/crest-green.webp" alt="" width="35" height="38">GIANG SƠN</a><a href="../play/">Vào game</a></header>
+<body><header><a href="../"><img src="../assets/crest-green.webp" alt="" width="35" height="38">GIANG SƠN</a><a href="https://giangson.pages.dev/issues/">Tra cứu issue</a></header>
 <main>
 <form id="report"><h1>Báo lỗi Giang Sơn</h1>
 <label for="area">Bạn gặp lỗi ở đâu?</label>
@@ -41,7 +41,7 @@ small,p{font-weight:400;color:#505b4f}p{font-size:14px}button{font:700 16px Noto
 </div>
 <p>Chỉ người quản lý Giang Sơn xem được báo cáo. Hãy che thông tin cá nhân trong ảnh trước khi gửi.</p>
 <p role="alert" id="error"></p><button type="submit">Gửi báo lỗi</button></form>
-<section id="done" hidden tabindex="-1"><h1>Đã nhận báo lỗi</h1>Cảm ơn bạn! Hãy lưu mã này để đối chiếu.<strong id="code"></strong><a href="./">Báo lỗi khác</a></section>
+<section id="done" hidden tabindex="-1"><h1>Đã nhận báo lỗi</h1>Cảm ơn bạn! Hãy lưu mã này để đối chiếu.<strong id="code"></strong><a id="track">Theo dõi issue</a>　<a href="./">Báo lỗi khác</a></section>
 </main>
 <script>
 const form=document.querySelector('form'),btn=form.querySelector('[type=submit]'),errorBox=document.querySelector('#error')
@@ -94,6 +94,7 @@ form.onsubmit=async e=>{
  if(!r.ok||(await r.json()).id!==token)throw Error()
  clearImage();form.hidden=true
  document.querySelector('#code').textContent=token
+ document.querySelector('#track').href='https://giangson.pages.dev/issues/?id='+token
  const done=document.querySelector('#done');done.hidden=false;done.focus()
  }catch{errorBox.textContent='Chưa xác nhận được báo cáo. Kiểm tra kết nối rồi gửi lại.'}
  finally{for(const field of form.elements)field.disabled=false;btn.textContent='Gửi báo lỗi'}

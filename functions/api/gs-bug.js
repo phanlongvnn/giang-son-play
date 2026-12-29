@@ -14,16 +14,33 @@ export async function onRequest({request,env}){
  const v=await request.json().catch(()=>null)
 
  const db=env.GS_STATS
- if(origin==='null'){
+
+ const validId=id=>typeof id==='string'&&/^GS-[A-F0-9]{16}$/.test(id)
+ const statuses=['Mới','Đang xử lý','Đã sửa','Cần thêm thông tin']
+ if(v?.action==='status'&&origin!=='null'){
+  if(!validId(v.id))return reply(400)
+  const row=await db.prepare('SELECT status FROM bug_reports WHERE id=?').bind(v.id).first()
+  return row?reply(200,{status:row.status}):reply(404)
+ }
+ const manager=origin===allowed[0]&&v?.action==='manage'
+ if(origin==='null'||manager){
   if(typeof v?.key!=='string'||v.key.length!==64)return reply(403)
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v.key))),x=>x.toString(16).padStart(2,'0')).join('')
-  if(hash!=='89156228a4f28bc7cb3711408effefaa8341fdd099772eb0b0b354be4d69e283')return reply(403)
+  if(manager?hash!=='dde188af3992bef570e64c7047a0cbd9a96afc39de822b78f3f82168fdbbf98d':hash!=='89156228a4f28bc7cb3711408effefaa8341fdd099772eb0b0b354be4d69e283')return reply(403)
+  if(manager&&v.update){
+   if(!validId(v.update)||!statuses.includes(v.status)||!statuses.includes(v.before))return reply(400)
+   const result=await db.prepare('UPDATE bug_reports SET status=? WHERE id=? AND status=?').bind(v.status,v.update,v.before).run()
+   return result.meta.changes?reply(200,{ok:true}):reply(409)
+  }
   if(v.photo){
+   if(!validId(v.photo))return reply(400)
    const row=await db.prepare('SELECT jpeg FROM bug_photos WHERE id=?').bind(v.photo).first()
    return row?reply(200,row):reply(404)
   }
   const offset=Number.isSafeInteger(v.offset)&&v.offset>=0?v.offset:0
-  const rows=await db.prepare('SELECT b.*, p.id IS NOT NULL AS photo FROM bug_reports b LEFT JOIN bug_photos p ON p.id=b.id ORDER BY b.received_vn DESC,b.rowid DESC LIMIT 31 OFFSET ?').bind(offset).all()
+  const filter=manager&&statuses.includes(v.filter)?v.filter:''
+  const id=manager&&validId(v.id)?v.id:''
+  const rows=await db.prepare("SELECT b.*, p.id IS NOT NULL AS photo FROM bug_reports b LEFT JOIN bug_photos p ON p.id=b.id WHERE (?='' OR b.status=?) AND (?='' OR b.id=?) ORDER BY b.received_vn DESC,b.rowid DESC LIMIT 31 OFFSET ?").bind(filter,filter,id,id,offset).all()
   return reply(200,rows.results)
  }
  const image=v?.image??''

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Issues · Giang Sơn</title><link rel="icon" href="../assets/favicon-crest-red-v5.png">
+<style>
+@font-face{font-family:Noto;src:url(../assets/NotoSerif-var.woff2)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 'Segoe UI',Arial,sans-serif;color:#153a30;background:#f4edda url(../assets/hero-v3.webp) center bottom/cover fixed;min-height:100vh}
+header{background:#102f26;color:#fff4d9;border-bottom:2px solid #be995d}
+nav,main{max-width:1000px;width:92%;margin:auto}
+nav,.line,footer,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+nav{padding:13px 0}nav a{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 18px Noto,serif;letter-spacing:2px}
+main{margin:clamp(22px,6vh,68px) auto;padding:clamp(18px,4vw,40px);border:1px solid #bba474;box-shadow:0 10px 40px #153a3029;background:#fffbf1fa}
+h1,h2{font-family:Noto,serif;margin:0}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:21px;margin-top:8px}
+a{color:inherit}button,input,select,.cta{border-radius:3px;font:inherit;padding:10px 15px}
+button,.cta{border:1px solid #173d33;background:#164337;color:white;cursor:pointer;font-weight:600}
+button:disabled{opacity:.5}.cta{background:#a22318;border-color:#8c1d15;color:#fff1ca;outline:1px solid #dfb97a;outline-offset:-5px;text-decoration:none}
+#auth{padding:6px 13px;background:transparent;border-color:#bba474;color:#fff3cf;font-size:14px}
+input,select{border:1px solid #a79c7b;background:white;color:#14382b;min-width:0}
+form,.tools{border-top:1px solid #dacdac;padding-top:24px;margin-top:22px}
+form .line{margin-top:10px}input{flex:1}
+article{border:1px solid #d7c599;background:#fffefa;padding:20px;margin:18px 0;overflow-wrap:anywhere}
+article p{white-space:pre-wrap}article img{max-width:100%;display:block;margin:15px auto 0}
+article small{color:#666047}strong{background:#f5e4bf;color:#783620;padding:7px 12px;border-radius:4px}
+#note{color:#8b2619}#note:empty{display:none}
+@media(max-width:560px){nav a{font-size:14px;letter-spacing:1px}nav img{width:27px}button,.cta,input,select{padding:10px;font-size:14px}form input{flex-basis:100%;font-size:16px}article{padding:13px}.tools{gap:6px}}
+</style></head>
+<body><header><nav><a href="../"><img src="../assets/crest-green.webp" width="36" alt="">GIANG SƠN</a><button id="auth">Quản lý</button></nav></header>
+<main><div class="line"><h1>Issues</h1><a class="cta" href="../report-bug/">＋ Tạo issue</a></div>
+<form id="lookup"><label for="code">Tra cứu trạng thái bằng mã báo lỗi</label><div class="line"><input id="code" required maxlength="19" placeholder="GS-…" autocomplete="off" spellcheck="false"><button>Tra cứu</button></div></form>
+<form id="login" hidden><label for="secret">Khóa quản lý Giang Sơn</label><div class="line"><input type="password" id="secret" placeholder="Dán khóa quản lý" autocomplete="off"><button>Mở danh sách</button></div>
+<p>Hoặc chọn tệp khóa trên máy</p><input type="file" accept=".txt" id="file" style="max-width:100%"></form>
+<div id="tools" class="tools" hidden><select aria-label="Lọc trạng thái" id="filter"><option value="">Tất cả trạng thái</option></select><button id="all">Tất cả issue</button><button id="reload">Tải lại</button></div>
+<p role="status" id="note"></p><section></section>
+<footer hidden><button id="prev">Trang trước</button><button id="next">Trang sau</button></footer>
+</main><script>
+if(location.hostname==='phanlongvnn.github.io')location.replace('https://giangson.pages.dev/issues/'+location.search)
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+const q=s=>document.querySelector(s),box=q('section'),note=q('#note'),login=q('#login'),lookup=q('#lookup'),filter=q('#filter')
+const statuses=['Mới','Đang xử lý','Đã sửa','Cần thêm thông tin']
+function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+statuses.forEach(s=>filter.add(new Option(s,s)))
+let key='',offset=0,id=new URLSearchParams(location.search).get('id')||''
+const valid=s=>/^GS-[0-9A-F]{16}$/.test(s)
+const api='https://giangson.pages.dev/api/gs-bug'
+async function query(data,admin=true){
+ const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',body:JSON.stringify(admin?{...data,key,action:'manage'}:{...data,action:'status'})})
+ if(!r.ok)throw Error(({403:'Khóa không hợp lệ. Hãy mở trang trên giangson.pages.dev và thử lại.',404:'Không tìm thấy mã này.',409:'Trạng thái đã thay đổi. Hãy tải lại.'})[r.status]||'Không tải được dữ liệu. Hãy thử lại.')
+ return r.json()
+}
+function address(){history.replaceState(null,'',location.pathname+(id?'?id='+id:''))}
+async function track(){
+ box.replaceChildren();note.textContent=''
+ id=q('#code').value.trim().toUpperCase()
+ if(!valid(id)){note.textContent='Kiểm tra lại mã GS- và 16 ký tự phía sau.';id='';return}
+ address()
+ try{const row=await query({id},false);if(key)return
+ const card=add(box,'article','');card.className='line';add(card,'b',id);add(card,'strong',row.status)
+ }catch(e){note.textContent=e.message}
+}
+lookup.onsubmit=e=>{e.preventDefault();track()}
+function render(row){
+ const a=add(box,'article',''),top=add(a,'div','');top.className='line'
+ const link=add(top,'a',row.id);link.href='?id='+row.id
+ link.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();id=row.id;filter.value='';address();load(0)}
+ add(top,'small',row.received_vn+' · '+row.area)
+ add(a,'h2',row.title);add(a,'p',row.details)
+ if(row.device)add(a,'p',row.device)
+ const actions=add(a,'div','');actions.className='line'
+ const select=add(actions,'select','');select.setAttribute('aria-label','Trạng thái '+row.id)
+ statuses.forEach(s=>select.add(new Option(s,s)));select.value=row.status
+ select.onchange=async()=>{
+ select.disabled=true
+ try{await query({update:row.id,before:row.status,status:select.value});row.status=select.value;note.textContent='Đã cập nhật '+row.id
+ if(filter.value)await load(0)
+ }catch(e){select.value=row.status;note.textContent=e.message}finally{select.disabled=false}
+ }
+ if(row.photo){const btn=add(actions,'button','Xem ảnh')
+ btn.onclick=async()=>{try{btn.disabled=true;const data=await query({photo:row.id});const img=add(a,'img','');img.alt='Ảnh lỗi';img.src='data:image/jpeg;base64,'+data.jpeg;btn.remove()}catch(e){note.textContent=e.message;btn.disabled=false}}}
+}
+async function load(n){
+ note.textContent='Đang tải…'
+ try{
+ const rows=await query({offset:n,filter:filter.value,id:valid(id)?id:''})
+ offset=n;login.hidden=lookup.hidden=true;q('#tools').hidden=false;q('#auth').textContent='Khóa lại'
+ box.replaceChildren();rows.slice(0,30).forEach(render)
+ note.textContent=rows.length?'':id?'Không tìm thấy issue.':filter.value?'Không có issue ở trạng thái này.':'Chưa có báo cáo lỗi.'
+ q('footer').hidden=!offset&&rows.length<=30
+ q('#prev').disabled=!offset;q('#next').disabled=rows.length<=30
+ }catch(e){note.textContent=e.message;if(!login.hidden)key=''}
+}
+q('#auth').onclick=()=>{if(key){location.reload();return}login.hidden=!login.hidden;lookup.hidden=!login.hidden;note.textContent='';box.replaceChildren()}
+async function unlock(value){if(!/^[a-f0-9]{64}$/.test(value)){note.textContent='Khóa quản lý không hợp lệ.';return}key=value;await load(0)}
+login.onsubmit=e=>{e.preventDefault();unlock(q('#secret').value.trim());q('#secret').value=''}
+q('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';if(f.size>128){note.textContent='Hãy chọn đúng tệp khóa.';return}unlock((await f.text()).trim())}
+q('#prev').onclick=()=>load(Math.max(0,offset-30))
+q('#next').onclick=()=>load(offset+30)
+q('#reload').onclick=()=>load(offset)
+filter.onchange=()=>{id='';address();load(0)}
+q('#all').onclick=()=>{id='';filter.value='';address();load(0)}
+if(id){q('#code').value=id;track()}
+</script></body></html>
