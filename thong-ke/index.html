@@ -55,20 +55,15 @@ el.onpointermove=e=>{let i=Math.min(n-1,Math.max(0,Math.round((e.clientX-el.getB
 }
 $('range').onchange=draw;window.onresize=()=>{draw()};
 async function loadSummary(){
-  // On Pages, load public counts from this very site, even with third-party frames blocked.
-  const direct=async()=>{
-    const url=location.hostname==='giangson.pages.dev'?'/api/gs-summary':'https://giangson.pages.dev/api/gs-summary';
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
-    try{
-      const r=await fetch(url,{credentials:'omit',cache:'no-store',signal:controller.signal});
-      if(!r.ok)throw Error('Không tải được thống kê');
-      const stats=await r.json();
-      if(!Array.isArray(stats.days)||stats.days.length!==30||stats.k?.length!==6||!Array.isArray(stats.events))throw Error('Thiếu dữ liệu');
-      return stats;
-    }finally{clearTimeout(timeout)}
-  };
-  const original=async()=>(await import('../pc/son-ha/v6b/gs-link.js?v=1')).metrics('stats');
-  return location.hostname==='phanlongvnn.github.io'?original().catch(direct):direct().catch(original);
+  const url=location.hostname==='giangson.pages.dev'?'/api/gs-summary':'https://giangson.pages.dev/api/gs-summary';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const r=await fetch(url,{credentials:'omit',cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('Không tải được thống kê');
+    const stats=await r.json();
+    if(!Array.isArray(stats.days)||stats.days.length!==30||stats.k?.length!==6||!Array.isArray(stats.events))throw Error('Thiếu dữ liệu');
+    return stats;
+  }finally{clearTimeout(timeout)}
 }
 async function refresh(){
 if(loading)return;
