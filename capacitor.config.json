@@ -1,0 +1,15 @@
+{
+  "appId": "vn.batquoc.giangson",
+  "appName": "Giang Sơn",
+  "webDir": "www",
+  "backgroundColor": "#0c2624",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0c2624",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": true
+  }
+}

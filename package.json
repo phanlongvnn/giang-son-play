@@ -1,0 +1,18 @@
+{
+  "name": "giang-son-bat-quoc-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Giang Sơn · Võ phủ Bát Quốc (Android Capacitor build)",
+  "scripts": {
+    "android:prepare": "node scripts/prepare-android-web.mjs",
+    "android:sync": "npm run android:prepare && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}

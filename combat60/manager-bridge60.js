@@ -161,7 +161,8 @@ function prepareBattleTextures(keys,openingOnly=false){
  // Only atlas pages used in the opening exchanges. Share pages across duplicate fighters.
  const units=keys?keys.map(key=>({key,S:SPR[key]})):[...new Map(G.units.map(u=>[u.key,u])).values()];
  const special={khienmay:'km',songkiem:'dual',giaodai:'spear',nongbinh:'farm'};
- const limit=openingOnly?256*1024*1024:1536*1024*1024;
+ const isAndroidMobile=!!(window.parent?.GSAndroid||/Android/i.test(navigator.userAgent));
+ const limit=openingOnly?256*1024*1024:(isAndroidMobile?384:1536)*1024*1024;
  const batch=gather((upload,walk)=>{
  // The portraits, move sheets and archer's opening shot appear together at kickoff.
  for(const k of HUD.cards||[])upload(k.p?.texture);
@@ -313,7 +314,7 @@ try{
  addEventListener('pagehide',()=>{for(const t of events)home.removeEventListener(t,inputAt,true)});
  addEventListener('pageshow',e=>{if(e.persisted)listen()});
 }catch{}
-const canWarm=()=>navigator.deviceMemory>=(VFXOPT.nhe?4:8);
+const canWarm=()=>{const dm=navigator.deviceMemory;return VFXOPT.nhe?(dm==null||dm>=4):dm>=8};
 async function warmTeam(keys,boot){
  if(keys.join()===warmKeys)return;
  const renderer=app.renderer,gen=++warmGen,busy=()=>gen!==warmGen||!!input&&!G.over||renderer.gl.isContextLost();

@@ -190,7 +190,7 @@ async function bootLoad(open,menu=null){
   for(let wait=0;!resume&&wait<50&&document.querySelector('.manor .village')&&!document.querySelector('.yard-scene');wait++)await new Promise(next=>setTimeout(next,100))
   await new Promise(next=>requestAnimationFrame(()=>requestAnimationFrame(next)))
   done++;paint()
-  if(local)warmRest(new URL('../../../__v6b/resources.json',location.href),urls).catch(error=>console.warn('Nạp ngầm ảnh giao diện dừng',error))
+  if(local&&!window.GSAndroid)warmRest(new URL('../../../__v6b/resources.json',location.href),urls).catch(error=>console.warn('Nạp ngầm ảnh giao diện dừng',error))
  }finally{
   removeEventListener('keydown',hush,true)
   bootDone()

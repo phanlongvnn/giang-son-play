@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Giang Sơn</string>
+    <string name="title_activity_main">Giang Sơn</string>
+    <string name="package_name">vn.batquoc.giangson</string>
+    <string name="custom_url_scheme">vn.batquoc.giangson</string>
+</resources>

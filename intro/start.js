@@ -260,6 +260,10 @@ function play() {
   });
 }
 function startIntro(replay=false) {
+  if (!movie.getAttribute('src')) {
+    if (replay) return title();
+    return enterGame(true);
+  }
   if (navigating || mode==='story') return;
   ++session;
   watchOnly = replay;

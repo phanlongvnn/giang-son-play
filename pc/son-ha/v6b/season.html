@@ -2,13 +2,14 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bát Quốc · Mùa giải Long Vân · V6B</title>
 <link rel="manifest" href="bat-quoc.webmanifest">
 <meta name="theme-color" content="#0c2624" media="(pointer:coarse)">
 <link rel="icon" href="../drum.svg">
 <link rel="stylesheet" href="theme.css?v=w4">
 <link rel="stylesheet" href="cho-tran.css?v=w4">
+<script src="android-bridge.js"></script>
 <script defer src='gs-visit.js?gs=2'></script>
 <style>
 /* On phones the browser bars can occupy part of 100vh. Size both
@@ -22,9 +23,9 @@ html.phone body #combat:not([hidden]){
 }
 html.phone #combat .combatHelp{display:none}
 @media (orientation:landscape) and (max-height:700px){
-html.phone #game{--fit:min(1,tan(atan2(100dvh,660px)),tan(atan2(100vw,1280px)));zoom:var(--fit);height:calc(100dvh / var(--fit))}
+html.phone #game{--fit:var(--android-fit,min(1,tan(atan2(100dvh,660px)),tan(atan2(100vw,1280px))));zoom:var(--fit);height:calc(100dvh / var(--fit));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 html.phone #popup:not(.upgradeDeck){
- --fit:min(1,tan(atan2(100dvh,660px)),tan(atan2(100vw,1280px)));
+ --fit:var(--android-fit,min(1,tan(atan2(100dvh,660px)),tan(atan2(100vw,1280px))));
  zoom:var(--fit);max-width:calc(96vw / var(--fit));max-height:calc(94dvh / var(--fit))
 }
 html.phone #popup.wide:not(.upgradeDeck){width:min(63em,92vw / var(--fit))}
@@ -45,8 +46,8 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
 <script>
 ;(()=>{
  const root=document.documentElement
- if(!navigator.maxTouchPoints||!matchMedia('(pointer:coarse) and (hover:none)').matches||
-    !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))return
+ if(!window.GSAndroid&&(!navigator.maxTouchPoints||!matchMedia('(pointer:coarse) and (hover:none)').matches||
+    !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)))return
  root.classList.add('phone')
  // Browser bars can settle a few frames after a tab becomes visible.
  let attempted=false,raf,timer
@@ -82,7 +83,7 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
  for(const name of ['fullscreenchange','webkitfullscreenchange'])
   document.addEventListener(name,refresh)
  // Android launches the installed game in fullscreen without a gesture.
- if(matchMedia("(display-mode: fullscreen)").matches)return
+ if(window.GSAndroid||matchMedia("(display-mode: fullscreen)").matches)return
  // The browser sends the one-use install prompt to the top window.
  // The opening menu may load before or after it, and may be recreated.
  let installPrompt=null
