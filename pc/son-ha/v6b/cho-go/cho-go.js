@@ -3,6 +3,11 @@
 window.GSChoGo=(()=>{
  const G=GSVanDuData.P.choGo,V=Q.VD
  const LOI={
+  sach1:'Cuốn mỏng này, nghỉ tay giữa buổi cũng đọc xong.',
+  sach2:'Thầy võ để lại đấy. Mấy trang quăn góc là chỗ đáng đọc nhất.',
+  thambao:'Đưa lệnh này cho người ở Chợ, họ tìm ngay một toán khác.',
+  tiemnang:'Bình này đổi căn cốt. Tốt lên hay kém đi, tui đâu dám chắc.',
+  doivan:'Muốn đổi vận thì chọn cho kỹ cái mình chịu bỏ.',
   the:'Uống vô, đòn trúng bụng mà tưởng ai vỗ vai.',luc:'Thằng cháu tui uống lộn một hớp, gãy luôn cái đòn gánh.',thu:'Da dày thêm chút. Mặt thì tui không dám hứa.',
   toc:'Uống xong đừng đứng gần bờ ao. Trớn là xuống luôn.',hiem:'Cái này cho người biết chờ. Đánh một cái, trúng đúng chỗ.',
   thienco:'Thầy coi số bán lại cho tui. Ổng nói ổng khỏi cần nữa.',lu:'Quên hết, học lại từ đầu. Nhớ dặn nó đừng quên đường về.',truongsinh:'Thêm mười năm trên sân. Vợ con nó có trách thì đừng chỉ tui.'
@@ -58,7 +63,7 @@ window.GSChoGo=(()=>{
   if(!x)chon=null
   dlg.className=''
   dlg.innerHTML='<div class="san"><div class="tranh"><div class="loi" role="status"><b>Bà Tư Trầu</b>'+attr(loi)+'</div>'+sap.map((m,i)=>
-   '<button type="button" class="mon '+GSKho.bac(m.key)+(m.sold?' het':bac<m.price?' thieu':'')+(m.key===chon?' chon':'')+'" style="left:'+(512+194*i)+'px" data-hang="'+m.key+'" '+(m.sold?'disabled':'')+' aria-label="'+GSKho.ten(m.key)+', '+fmt(m.price)+' bạc">'+(m.sold?'':GSKho.hinh(m.key))+'<span class="gia"><small>'+GSKho.ten(m.key).replace('Thuốc Trường','Trường')+'</small>'+(m.sold?'Đã mua':'<span class="bac">'+fmt(m.price)+'</span>')+'</span></button>').join('')+
+   '<button type="button" class="mon '+GSKho.bac(m.key)+(m.sold?' het':bac<m.price?' thieu':'')+(m.key===chon?' chon':'')+'" style="left:'+(486+146*i)+'px" data-hang="'+m.key+'" '+(m.sold?'disabled':'')+' aria-label="'+GSKho.ten(m.key)+', '+fmt(m.price)+' bạc">'+(m.sold?'':GSKho.hinh(m.key,false))+'<span class="gia"><small>'+GSKho.ten(m.key).replace('Thuốc Trường','Trường')+'</small>'+(m.sold?'Đã mua':'<span class="bac">'+fmt(m.price)+'</span>')+'</span></button>').join('')+
    '</div><div class="thanh"><button type="button" class="ngoc" data-ve>Về phủ</button><h2>Chợ Gò</h2><span class="tien bac">'+fmt(bac)+'</span></div>'+GSKho.nut()+
    (x?'<div class="quay"><h3>'+GSKho.ten(chon)+'</h3><p>'+GSKho.congDung(chon)+'</p><span class="sau">'+(bac<x.price?'Thiếu '+money(x.price-bac):'Còn lại '+money(bac-x.price))+'</span><button type="button" class="do" data-mua '+(bac<x.price?'disabled':'')+'>Mua · '+money(x.price)+'</button></div>':'')+'</div>'
   vua()
@@ -80,7 +85,7 @@ window.GSChoGo=(()=>{
   // Món bay vào tay nải.
   const tui=dlg.querySelector('.tuido'),d=tui.getBoundingClientRect(),bay=document.createElement('div')
   if(!s.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  bay.className='bay';bay.innerHTML=GSKho.hinh(k);bay.style.cssText='left:'+r.x+'px;top:'+r.y+'px;width:'+r.width+'px;height:'+r.height+'px';dlg.append(bay)
+  bay.className='bay';bay.innerHTML=GSKho.hinh(k,false);bay.style.cssText='left:'+r.x+'px;top:'+r.y+'px;width:'+r.width+'px;height:'+r.height+'px';dlg.append(bay)
   bay.animate([{},{transform:'translate('+(d.x+d.width/2-r.x-r.width/2)+'px,'+(d.y+d.height/2-r.y-r.height/2)+'px) scale(.3)',opacity:.6}],{duration:520,easing:'cubic-bezier(.5,0,.8,.6)'}).onfinish=()=>bay.remove()
  }
  function tiep(){buoc++;veTruyen()}
@@ -93,7 +98,7 @@ window.GSChoGo=(()=>{
   if(d.hang){
    chon=d.hang
    const x=V.sap(game).find(x=>x.key===chon)
-   loi=silver()<x.price?'Thiếu '+money(x.price-silver())+'. Tui bán thuốc, không bán chịu.':LOI[chon]
+   loi=silver()<x.price?'Thiếu '+money(x.price-silver())+'. Tui không bán chịu.':LOI[chon]
    ve();dlg.querySelector('[data-hang="'+chon+'"]').focus({preventScroll:true})
   }
  }

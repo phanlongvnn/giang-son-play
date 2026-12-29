@@ -396,9 +396,12 @@ Object.assign(globalThis.GSVanDuData,{
  }
 });
 // Chép từ "choGo" trong docs/du-lieu/de-xuat-van-du.json.
-globalThis.GSVanDuData.P.choGo={"tuan": 14, "soBinh": 4, "soQuy": 2, "binh": ["the", "luc", "thu", "toc", "hiem"], "quy": ["lu", "thienco", "truongsinh"], "gia": {"the": 1.5, "luc": 1.5, "thu": 1.5, "toc": 1.5, "hiem": 1.5, "lu": 3, "thienco": 4, "truongsinh": 5}};
+globalThis.GSVanDuData.P.choGo={"tuan": 14, "soBinh": 4, "soQuy": 2, "binh": ["the", "luc", "thu", "toc", "hiem"], "quy": ["lu", "thienco", "truongsinh"], "gia": {"the": 300, "luc": 300, "thu": 300, "toc": 300, "hiem": 300, "lu": 600, "thienco": 800, "truongsinh": 1000}};
 
 // Tên từng dùng để đánh dấu đã ký trong save Vân Du.
+// Cả hai nhóm hàng dùng giá bạc cố định ở mọi hạng.
+globalThis.GSVanDuData.P.choGo.vatPham={sach1:80,sach2:200,thambao:60,tiemnang:300,doivan:400};
+globalThis.GSVanDuData.P.quaThem={duoc:.3,cat:.5,mon:[...Object.keys(globalThis.GSVanDuData.P.choGo.vatPham),'tui1','tui2']};
 globalThis.GSVanDuData.legacyRecruits={
  "Ma Văn Chắc": "caylien",
  "Đỗ Thị Ngải": "hotraon",

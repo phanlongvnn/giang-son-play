@@ -26,12 +26,13 @@ function seasonBoard(full=false){
  if(!items.length)return ''
  if(!full&&done===items.length)return ""
  const rows=items.filter(o=>full||!o.paid).map(o=>{
+  const gift=o.paid?'':' · '+Q.VD.missionGifts(game,o).map(GSKho.ten).join(' + ')
   const [icon,label,dest]=o.type==='cards'&&pending()?['manual','Chọn thẻ','cards()']:missionLinks[o.type]||['edict','Nhiệm vụ','missions()']
-  if(!full)return b(stamp(icon)+'<span>'+attr(o.title)+'</span><strong>'+o.progress+'/'+o.target+'</strong>',dest,'questRow','+'+money(o.reward)+' · '+label)
+  if(!full)return b(stamp(icon)+'<span>'+attr(o.title)+'</span><strong>'+o.progress+'/'+o.target+'</strong>',dest,'questRow','+'+money(o.reward)+gift+' · '+label)
   const ratio=Math.max(0,Math.min(100,100*o.progress/o.target))
   const mark=o.paid?'<span class="paidSeal">Đã nhận</span>':'<strong>+'+money(o.reward)+'</strong>'
   const text='<span class="goalText"><b>'+attr(o.title)+'</b><span class="goalTrack"><i style="width:'+ratio+'%"></i></span></span>'
-  const hint=(o.paid?'Đã nhận '+money(o.reward)+' · ':'')+'Mở '+label
+  const hint=(o.paid?'Đã nhận '+money(o.reward)+' · ':'')+'Mở '+label+gift
   return b(stamp(icon)+text+'<span class="goalValue">'+o.progress+'/'+o.target+mark+'</span>',dest,'manorGoal'+(o.paid?' paid':''),hint)
  }).join('')
  if(!full)return '<div class="quests" role="group" aria-label="Nhiệm vụ mùa">'+rows+'</div>'

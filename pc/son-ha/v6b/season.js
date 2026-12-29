@@ -250,7 +250,7 @@ function recruit(id){
  const p=stock().find(p=>p.id===id)
  if(p)dispatch({type:s.rookie?'rookie-buy':'buy',offerId:p.quote.offerId},'squad','Đã ký với '+p.name)
 }
-function runRefresh(){clearFilters();order({type:'market-refresh'},'Chợ đã làm mới')}
+function runRefresh(ticket){clearFilters();order({type:'market-refresh',ticket},ticket?'Đã dùng '+GSKho.ten(ticket):'Chợ đã làm mới')}
 function removable(p){return !!p&&!p.source.travelId&&!dirty()&&!game.series?.pending&&(!game.series||game.series.settled)&&game.roster.length>target()}
 function sellOwn(id){dispatch({type:'sell',fid:fid(id)},'squad','Đã nhượng đấu sĩ')}
 function offers(){
@@ -381,7 +381,7 @@ function careerButtons(p){
  note(!can?(dirty()?'Cần xử lý nháp đội hình.':game.roster.length<=target()?'Cần giữ ít nhất '+target()+' đấu sĩ.':'Hoàn tất trận trước khi chuyển người.'):Q.canTeach(game,f)?'Truyền nghề sẽ khiến người thầy rời phủ.':'Cần đủ '+Q.marketRules.serviceSeasons+' mùa trọn tại phủ để truyền nghề và để lại XP.')
 }
 function missionCount(){return agenda().filter(i=>i.paid).length}
-function missions(){pop('Nhiệm vụ mùa '+s.season,agenda().map(o=>row(stamp(o.paid?'medal':'edict')+' '+o.title+' · '+o.progress+'/'+o.target,(o.paid?'Đã nhận ':'+')+money(o.reward))).join('')||note('Chưa có nhiệm vụ.'))}
+function missions(){pop('Nhiệm vụ mùa '+s.season,agenda().map(o=>row(stamp(o.paid?'medal':'edict')+' '+o.title+' · '+o.progress+'/'+o.target+(o.paid?'':'<br><small>'+Q.VD.missionGifts(game,o).map(GSKho.ten).join(' + ')+'</small>'),(o.paid?'Đã nhận ':'+')+money(o.reward))).join('')||note('Chưa có nhiệm vụ.'))}
 function news(){pop('Tin trong phủ',s.news.map(note).join('')+act('Lịch sử thi đấu','historyBook()'))}
 function tasks(){pop('Việc cần làm',(!ready()?green(nextAction(),'work()'):'')+(pending()?green('Chọn thẻ · '+cardQueue().length,'cards()'):'')+(game.aiMarket.offers.length?act('Đề nghị hỏi mua','offers()'):'')+act('Nhiệm vụ','missions()')+progress())}
 function historyBook(){pop('Lịch sử',game.history.slice(0,40).map(x=>row(x.result==='Truyền nghề'?x.reason:x.kind==='chieu-hien'?'Đại Hội Chiêu Hiền':x.kind==='league'?'Vòng tròn':x.kind==='cup'?'Cúp Quốc gia':x.id.startsWith('side:')?'Giải Lôi Đài':'Lôi Đài',x.result+' '+(x.wins||[]).join(' – '))).join('')||note('Chưa có trận.'),act('Sổ danh dự','GSRetirement.album()')+closeButton())}

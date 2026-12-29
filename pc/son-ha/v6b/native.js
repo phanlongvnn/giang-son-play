@@ -162,6 +162,11 @@ function refreshFee(){return Q.D.config.proposed.management60Runtime.seasonManag
 function scoutFee(){return Q.D.config.approved.recruitmentNeeds.paidScout.silverCost}
 function refreshMarket(){
  const fee=refreshFee()
+ const tickets=['thambao','chieuhien'].filter(k=>game?.vd?.items[k]>0)
+ if(tickets.length){
+  const choices=tickets.map(k=>act(GSKho.ten(k)+' × '+game.vd.items[k],"runRefresh('"+k+"')")+note(GSKho.congDung(k))).join('')
+  return pop('Làm mới Chợ?',note('Danh sách cũ sẽ được thay thế.')+choices,cancel()+(silver()>=fee?primary('Dùng '+money(fee),'runRefresh()'):''))
+ }
  if(silver()<fee)return toast('Thiếu '+money(fee-silver()))
  ask('Làm mới Chợ?',note('Danh sách cũ sẽ được thay thế.'),'Làm mới · '+money(fee),'runRefresh()')
 }
@@ -238,7 +243,7 @@ function market(){
  const tools='<div class="line marketTools"><input type="search" placeholder="Tìm người hoặc binh chủng" aria-label="Tìm đấu sĩ" value="'+attr(filterText)+'" oninput="event.isComposing||searchBoard(this)"><select aria-label="Vai trò" onchange="filterRole=this.value;market()">'+roleOptions()+'</select><select aria-label="Sắp xếp" onchange="sortBy=this.value;market()">'+[['','Sắp xếp'],['fee','Phí thấp'],['wage','Lương thấp'],['level','Cấp cao'],['power','Lực cao']].map(([k,n])=>'<option value="'+k+'" '+(sortBy===k?'selected':'')+'>'+n+'</option>').join('')+'</select></div>'
  const left=panel('<div class="pair">'+h('Chợ chiêu mộ')+'<div class="line">'+(s.season?toolIcon('bell','Báo nhân tài · '+Q.scoutAlerts(game).length,'talentList()'):'')+act(ink('offer')+(s.season?' Hỏi mua · '+game.aiMarket.offers.length:' Đề nghị hỏi mua'),'offers()')+'</div>'+'</div>'+tools+
  '<div class="marketList">'+recruitRows(list,p)+(!list.length?note('Không có người phù hợp.')+act('Xóa bộ lọc','clearFilters();market()'):'')+'</div>'+
- '<div class="pair">'+note(list.length+' ứng viên · '+s.roster.length+'/'+capacity()+' người trong phủ · Đơn vị bạc')+act(ink('refresh')+' Làm mới · '+money(refreshFee()),'refreshMarket()')+'</div>','stock')
+ '<div class="pair">'+note(list.length+' ứng viên · '+s.roster.length+'/'+capacity()+' người trong phủ · Đơn vị bạc')+act(ink('refresh')+' Làm mới · '+(game?.vd?.items.thambao||game?.vd?.items.chieuhien?'Có lệnh':money(refreshFee())),'refreshMarket()')+'</div>','stock')
  const reason=!p?'':s.season&&office().series&&!office().series.settled?'Hoàn tất trận trước':s.phase==='complete'?'Đã kết tuần':silver()<p.fee?'Thiếu '+money(p.fee-silver()):s.roster.length>=capacity()?'Đã đầy chỗ':''
  const right=panel(!p?h('Chưa chọn đấu sĩ'):marketFigure(p)+'<section class="marketBio">'+tag(p.type+(s.season?' · '+p.sheet.age+'&nbsp;tuổi':''))+'<div class="pair">'+h(p.name)+'</div>'+marketTalent(p)+metrics(p,s.scout>=3)+(s.season&&s.scout>=2?row('Tiềm năng',candidateGrowth(p,false)):'')+row(s.season?stamp('purse')+' Lương đội':'Lương đội',wage()+' → '+money(wage()+p.wage))+row('Bạc sau ký',money(silver()-p.fee))+row(s.season?stamp('squad')+' Chỗ trống':'Chỗ còn lại',Math.max(0,capacity()-1-s.roster.length))+
  mobileRecruitTraits(p)+'</section><div class="pair">'+act('Hồ sơ','candidate('+p.id+')')+(s.season?act('So sánh','compareRecruit('+p.id+')'):'')+primary(reason||'Ký · '+money(p.fee),reason?'':'askBuy('+p.id+')')+'</div>','detail')

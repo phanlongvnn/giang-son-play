@@ -11,6 +11,9 @@ window.GSKho=(()=>{
   thienco:['Bình Thiên Cơ','Thêm một lượt chọn thẻ chỉ số','quy'],lu:['Thuốc Lú','Chọn lại toàn bộ thẻ, giữ nguyên cấp','quy'],
   truongsinh:['Thuốc Trường Sinh','Giải nghệ muộn thêm 10 năm','quy']
  }
+ for(const [key,m] of Object.entries(V.supplies)){
+  THUOC[key]=[m.name,m.desc||(m.roll?m.roll.map((r,i)=>r+' '+m.rates[i]+'%').join(' · ')+'<br>Rút lại một chỉ số, có thể giảm hạng.':m.xp?'Tăng '+m.xp+' XP cho một đấu sĩ, tối đa cấp 60':m.silver?'Thêm '+m.silver+' bạc vào quỹ phủ':key==='doimenh'?'Ô 1 · 90% tím, 10% cam. Ô 2 · 100% tím. Giữ nguyên ô còn lại.':'Đổi ngẫu nhiên một thiên phú cùng bậc, giữ nguyên ô còn lại'),m.desc?m.rare?'quy':'thuong':m.roll&&m.grade==='II'||!m.grade||m.grade==='III'?'quy':'thuong']
+ }
  const BAU={
   matna:'Né +12%, xung phong +50%',longga:'Khiên +14%, chí mạng +5%',mucovuot:'Giáp +8, giáp cả đội +7%',mukhongvuot:'Giáp +8, công +15% khi dưới nửa máu',
   nieucom:'XP dự bị +10%',caydan:'Máu đội ra sân +5%',codo:'Xung phong +50%, máu +6%',duisat:'Chí mạng +8%',khando:'Máu +12%, hút máu 12%'
@@ -20,9 +23,19 @@ window.GSKho=(()=>{
  const bac=k=>THUOC[k]?.[2]||P.baoVat[k]?.bac||(k==='loidan'?'co':'thuong')
  const ten=k=>THUOC[k]?.[0]||P.baoVat[k]?.ten||(k==='loidan'?'Lời dặn của thầy Tiều Ẩn':TRUYEN[k].vat)
  const congDung=k=>THUOC[k]?.[1]||BAU[k]||(k==='loidan'?'+2% sức chiêu cả đội':KV.chu(KV.mon[k])+' cả đội')
- const hinh=k=>{const i=GSMon.indexOf(k);return '<i class="hinh" style="background-position:'+i%10*100/9+'% '+Math.floor(i/10)*100/6+'%"></i>'}
+ // Thứ tự hàng/cột trong vật-phẩm 4 × 4, ô trống dành cho hình phụ.
+ const atlas=['thambao','chieuhien','homenh','doivan','doimenh','tiemnang','tiemnang2',null,
+  'sach1','sach2','sach3',null,'tui1','tui2','tui3',null]
+ const itemArt=k=>{
+  const i=atlas.indexOf(k)
+  return '<i class="hinh khoArt" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i>'
+ }
+ const hinh=(k,grade=true)=>{
+  const m=V.supplies[k]
+  if(m)return itemArt(k)+(grade&&m.grade?'<b class="khoGrade">'+m.grade+'</b>':'')
+  const i=GSMon.indexOf(k);return '<i class="hinh" style="background-position:'+i%10*100/9+'% '+Math.floor(i/10)*100/6+'%"></i>'}
  const loiDan=()=>!!game.receipts['tieu-an:gift'],dangDau=()=>game.series&&!game.series.settled
- const u={tab:'thuoc',mon:null,ai:null,hoi:false,tin:''}
+ const u={tab:'thuoc',mon:null,ai:null,slot:null,hoi:false,tin:''}
  let dlg,doi=false,keo=null,vuaKeo=false
 
  // Lưu một lệnh mà không vẽ lại cả màn. Trả lời báo lỗi, rỗng là xong.
@@ -66,6 +79,12 @@ window.GSKho=(()=>{
  }
  // [trạng thái của người này, có dùng được không]. Khớp điều kiện trong VD.use của game60.js.
  const xet=k=>(f,i)=>{
+  if(V.supplies[k]?.roll)return ['Tiềm năng '+Q.potential(f)+'/5',true]
+  if(V.supplies[k]?.xp)return ['Cấp '+Q.level(f),Q.level(f)<60]
+  if((k==='doivan'||k==='doimenh')){
+   const ok=[1,2].some(i=>V.alternatives(f,i,k).length)
+   return [ok?'Cấp '+Q.level(f):'Đã khóa',ok]
+  }
   if(k==='trasen')return ['Phong độ '+fitness(me(i))+'%',f.form<0]
   if(k==='thuocnam')return [f.injury?'Nghỉ '+f.injury+' tuần':'Khỏe',f.injury>1]
   if(k==='lu')return ['Lại '+(Object.keys(Q.D.config.proposed.cards.milestones).filter(l=>+l<=Q.level(f)).length+(f.extraPicks||0))+' lượt',!f.relearn&&Object.keys(f.choices).length]
@@ -73,12 +92,42 @@ window.GSKho=(()=>{
   if(k==='truongsinh')return [f.retireBonus?'Đã uống':f.retirement?'Mùa cuối':f.age+' tuổi',!f.retireBonus]
   return ['Đã uống '+(f.tonics?.length||0)+'/4',!(f.tonics?.length>=4)]
  }
+ const growthLabels={THE:'Thể',LUC:'Lực',THU:'Thủ',TOC:'Tốc'}
+ function detail(k){
+  const m=V.supplies[k],f=game.roster.find(x=>x.id===u.ai)
+  const status=text=>'<p class="tin" role="status">'+attr(u.tin||text||'')+'</p>'
+  const button=(label,ok)=>'<button type="button" class="do" data-dung '+(ok?'':'disabled')+'>'+label+'</button>'
+  const wait=dangDau()?'Xong cuộc đấu mới dùng được.':''
+  if(m?.ticket)return dau(k)+status(wait)+button('Đến Chợ',!wait)
+  if(m?.ward){
+   const bottle=['tiemnang','tiemnang2'].find(x=>game.vd.items[x]>0)
+   return dau(k)+status(bottle?'':'Chưa có Bình Tiềm Năng')+(bottle?'<button type="button" class="do" data-bottle="'+bottle+'">Chọn bình</button>':'')
+  }
+  if(m?.silver)return dau(k)+status(wait||'Quỹ phủ · '+game.silver+' → '+(game.silver+m.silver)+' bạc')+button('Mở túi',!wait)
+  if(m?.roll&&f){
+   const ward=game.vd.items.homenh?'<label class="khoWard"><input type="checkbox" data-ward> Dùng 1 Bùa Hộ Mệnh · Giữ hạng nếu rút thấp hơn</label>':''
+   const rows=Object.entries(growthLabels).map(([stat,label])=>{
+    const rank=f.growth[stat],possible=m.roll
+    return '<button type="button" class="doiO" data-stat="'+stat+'" aria-pressed="'+(u.slot===stat)+'"><b>'+label+' · '+rank+'</b>'+'→ '+possible.join(' / ')+'</button>'
+   }).join('')
+   return dau(k)+'<div class="doiChon"><button type="button" data-back>‹ '+attr(f.name)+'</button>'+rows+'</div>'+ward+status()+button(u.slot?'Rút lại '+growthLabels[u.slot]:'Chọn chỉ số',u.slot)
+  }
+  if((k==='doivan'||k==='doimenh')&&f){
+   const rows=[f.talent,Q.secondTalent(f)].map((id,i)=>{
+    const t=Q.D.talents[id],ok=V.alternatives(f,i+1,k).length
+    return '<button type="button" class="doiO" data-slot="'+(i+1)+'" aria-pressed="'+(u.slot===i+1)+'" '+(ok?'':'disabled')+'><span>Ô '+(i+1)+'</span><b>'+attr(t?.name||'Trống')+'</b>'+(ok?'':'Khóa')+'</button>'
+   }).join('')
+   return dau(k)+'<div class="doiChon"><button type="button" data-back>‹ '+attr(f.name)+'</button>'+rows+'</div>'+status()+button(u.slot?'Đổi ô '+u.slot:'Chọn một ô',u.slot)
+  }
+  const xp=m?.xp&&f?'Nhận +'+Math.min(m.xp,Math.ceil(Q.xpAt(60)-f.xp))+' XP':''
+  return dau(k)+nguoi(xet(k))+status(wait||xp)+button(!f?'Chọn người':u.hoi?'Bấm lần nữa để dùng':'Dùng',f&&!wait)
+ }
  const KHO={
   thuoc(){
    const co=Object.keys(THUOC).filter(k=>game.vd.items[k]>0),k=u.mon=co.includes(u.mon)?u.mon:co[0]||null
    return ['<div class="luoi l-thuoc">'+du(co,30).map(k=>o(k,k?'<em>'+game.vd.items[k]+'</em>':'')).join('')+'</div>',
-    k?dau(k)+nguoi(xet(k))+'<p class="tin" role="status">'+attr(u.tin||(dangDau()?'Xong cuộc đấu mới dùng được.':''))+'</p><button type="button" class="do" data-dung '+(u.ai?'':'disabled')+'>'+(!u.ai?'Chọn người':u.hoi?'Bấm lần nữa để dùng':'Dùng')+'</button>'
-    :vang('Chưa có thuốc','Mua ở Chợ Gò, tuần '+P.choGo.tuan)+'<p class="tin" role="status">'+attr(u.tin)+'</p>']
+    k?detail(k)
+    :vang('Chưa có vật phẩm','Làm nhiệm vụ mùa hoặc ghé Chợ Gò tuần '+P.choGo.tuan)+'<p class="tin" role="status">'+attr(u.tin)+'</p>']
   },
   vat(){
    const co=game.vd.relics,dem=v=>v.mon.filter(k=>co.includes(k)).length
@@ -102,7 +151,7 @@ window.GSKho=(()=>{
  }
  function ve(){
   const [trai,phai]=KHO[u.tab]()
-  dlg.innerHTML='<div class="san"><div class="cua"><div class="dau"><h2>Nhà kho</h2><span role="tablist">'+[['thuoc','Thuốc'],['vat','Kỷ vật'],['bau','Bảo vật']].map(([k,t])=>'<button type="button" class="tab" role="tab" data-tab="'+k+'" aria-selected="'+(u.tab===k)+'">'+t+'</button>').join(' ')+'</span><button type="button" class="dong" data-dong aria-label="Đóng">×</button></div><div class="than"><div class="khay">'+trai+'</div><div class="phai">'+phai+'</div></div></div></div>'
+  dlg.innerHTML='<div class="san"><div class="cua"><div class="dau"><h2>Nhà kho</h2><span role="tablist">'+[['thuoc','Vật phẩm'],['vat','Kỷ vật'],['bau','Bảo vật']].map(([k,t])=>'<button type="button" class="tab" role="tab" data-tab="'+k+'" aria-selected="'+(u.tab===k)+'">'+t+'</button>').join(' ')+'</span><button type="button" class="dong" data-dong aria-label="Đóng">×</button></div><div class="than"><div class="khay">'+trai+'</div><div class="phai">'+phai+'</div></div></div></div>'
   vua()
  }
  const ty=()=>Math.max(Math.min(innerWidth/1600,innerHeight/900),Math.min(1,innerWidth/1470,innerHeight/832))
@@ -110,7 +159,7 @@ window.GSKho=(()=>{
  function mo(){
   if(dlg||!hien())return
   daXem()
-  Object.assign(u,{mon:null,ai:null,hoi:false,tin:''});doi=false
+  Object.assign(u,{mon:null,ai:null,slot:null,hoi:false,tin:''});doi=false
   dlg=document.createElement('dialog');dlg.id='nha-kho';dlg.setAttribute('aria-label','Nhà kho')
   dlg.oncancel=e=>{e.preventDefault();thoat()}
   dlg.onclick=bam;dlg.onpointerdown=nhac;dlg.onpointermove=re;dlg.onpointerup=tha;dlg.onpointercancel=()=>{if(keo){thoiKeo();ve()}}
@@ -128,11 +177,72 @@ window.GSKho=(()=>{
  const sang=id=>dlg?.querySelector('[data-ai="'+id+'"]')?.classList.add('xong')
 
  // Thuốc Lú xóa hết thẻ nên phải xác nhận lần hai, kể cả khi kéo thả.
+ // Vòng quay chỉ trình bày kết quả lệnh đã lưu, không rút thêm số ngẫu nhiên.
+ function wheel(item,f,slot,before,protect){
+  const m=V.supplies[item],talent=Q.D.talents[slot===1?f.talent:f.talent2]
+  const label=m.roll?growthLabels[slot]:'Ô '+slot
+  // Đọc lại số vừa rút để hiện cả kết quả bị Hộ Mệnh chặn.
+  const result=m.roll?V.growthDraw(m,game.vd.rngState/4294967296):talent.name
+  const saved=protect&&result!==f.growth[slot]
+  const marks=m.roll||Array.from({length:10},(_,i)=>item==='doimenh'&&slot===1?(i===0?'IV':'III'):['','I','II','III','IV'][talent.rank])
+  const target=m.roll?result:['','I','II','III','IV'][talent.rank]
+  const index=marks.indexOf(target)
+  const colors=m.roll?{D:'#50504b',C:'#205344',B:'#234975',A:'#633e79',S:'#a3471f'}:{I:'#205344',II:'#234975',III:'#633e79',IV:'#a3471f'}
+  // Các ô xoay cùng mặt trống, kim son đứng yên ở vị trí 12 giờ.
+  const rates=item==='tiemnang'?m.rates:Array(10).fill(10)
+  const centers=[]
+  let start=-rates[0]*1.8
+  const disc=rates.map((rate,i)=>{
+   const mark=marks[i%marks.length],half=rate*1.8,center=start+half
+   centers.push(center)
+   start+=half*2
+   const point=(r,sign)=>[sign*r*Math.sin(half*Math.PI/180),-r*Math.cos(half*Math.PI/180)].join(' ')
+   const arc='M'+point(126,-1)+' A126 126 0 0 1 '+point(126,1)+' L'+point(90,1)+' A90 90 0 0 0 '+point(90,-1)+' Z'
+   return '<g transform="rotate('+center+')">'+
+    '<path d="'+arc+'" fill="'+colors[mark]+'" fill-opacity=".84" stroke="#dbb16b" stroke-width="1.2"/>'+
+    '<text y="-108" dominant-baseline="central" fill="#fff1c9" stroke="#27150a" stroke-width="2" paint-order="stroke" text-anchor="middle" font-size="'+(rate<4?15:23)+'" font-weight="bold">'+mark+'</text></g>'
+  }).join('')
+  const art='<div class="wheelFrame" aria-hidden="true"><div class="wheelRotor"><svg viewBox="-160 -160 320 320">'+disc+'</svg></div>'+
+   '<svg class="wheelPin" viewBox="0 0 54 66"><path fill="#69230e" stroke="#ffdf95" stroke-width="2" d="M27 2L51 21 40 31 27 63 14 31 3 21Z"/>'+
+   '<path fill="#e4aa47" d="M27 7L46 21 36 29 27 56 18 29 8 21Z"/><path fill="#992718" d="M27 12L40 22 27 47 14 22Z"/>'+
+   '<path fill="#fba65a" d="M27 13L15 22 27 26Z"/><path fill="#d14720" d="M27 13L39 22 27 26Z"/></svg></div>'
+  ve()
+  const panel=dlg.querySelector('.phai')
+  panel.innerHTML='<section class="khoWheel"><h3>'+attr(f.name)+' · '+label+'</h3>'+art+'<div role="status"></div></section><button class="do" type="button" data-wheel>Bỏ qua</button>'
+  const button=panel.querySelector('button'),rotor=panel.querySelector('.wheelRotor')
+  const angle=1440-centers[index]
+  rotor.style.transform='rotate('+angle+'deg)'
+  const finish=()=>{
+   if(!panel.isConnected)return
+   panel.querySelector('[role=status]').innerHTML=attr(before)+' → <b style="color:'+colors[target]+'">'+attr(result)+'</b>'+(saved?' · Hộ Mệnh giữ '+before:'')
+   button.textContent='Xong'
+   button.onclick=()=>{u.tin='';ve()}
+  }
+  button.focus()
+  if(s.motion===false||matchMedia('(prefers-reduced-motion: reduce)').matches)return finish()
+  const spin=rotor.animate([{transform:'rotate(0deg)'},{transform:rotor.style.transform}],{duration:2050,easing:'cubic-bezier(.18,.65,.15,1)'})
+  spin.onfinish=finish
+  button.onclick=()=>spin.finish()
+ }
  function dung(){
   if(u.mon==='lu'&&!u.hoi){u.hoi=true;return ve()}
-  const item=u.mon,id=u.ai,loi=gui({type:'van-du',op:'use',fid:id,item})
+  const item=u.mon,id=u.ai,slot=u.slot
+  if((V.supplies[item]?.roll||item==='doivan'||item==='doimenh')&&!slot)return ve()
+  if(V.supplies[item]?.ticket){
+   if(dirty()){u.tin='Áp dụng hoặc hủy nháp đội hình trước.';return ve()}
+   GSChoGo.dong();dong();go('market')
+   if(view==='market'&&game.progress.firstMatch)refreshMarket()
+   return
+  }
+  const protect=!!dlg.querySelector('[data-ward]:checked')
+  const prior=game.roster.find(x=>x.id===id)
+  const old=prior?.growth?.[slot]
+  const loi=gui({type:'van-du',op:'use',fid:id,item,slot,protect})
+  const f=game.roster.find(x=>x.id===id)
+  u.slot=null
   u.ai=null;u.hoi=false
-  u.tin=loi||game.roster.find(f=>f.id===id).name+' đã dùng '+ten(item)
+  u.tin=loi||(V.supplies[item]?.roll?f.name+' · '+growthLabels[slot]+' '+old+' → '+f.growth[slot]:V.supplies[item]?.silver?'Đã nhận '+V.supplies[item].silver+' bạc':(item==='doivan'||item==='doimenh')?f.name+' · Ô '+slot+' → '+Q.D.talents[slot===1?f.talent:f.talent2].name:f.name+' đã dùng '+ten(item))
+  if(!loi&&slot)return wheel(item,f,slot,old||Q.D.talents[slot===1?prior.talent:Q.secondTalent(prior)].name,protect)
   if(!loi&&['lu','thienco'].includes(item)){
    GSChoGo.dong();dong()
    return cards(indexOfF(id))
@@ -144,7 +254,7 @@ window.GSKho=(()=>{
   const id=u.ai,loi=gui({type:'van-du',op:'equip',fid:id,item:u.mon})
   u.ai=null;u.tin=loi;ve();if(!loi)sang(id)
  }
- const chonMon=k=>{Object.assign(u,{mon:k,ai:null,hoi:false,tin:''});ve()}
+ const chonMon=k=>{Object.assign(u,{mon:k,ai:null,slot:null,hoi:false,tin:''});ve()}
 
  // Kéo món thả lên chân dung. Chỉ sáng người nhận được; thả ra ngoài hoặc Esc thì món về ô cũ.
  const dich=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('#nha-kho .ng:not(:disabled)')
@@ -152,7 +262,7 @@ window.GSKho=(()=>{
  function nhac(e){
   vuaKeo=false
   const b=e.target.closest('.khay [data-mon]')
-  if(b&&!e.button&&(u.tab==='thuoc'||u.tab==='bau'&&P.baoVat[b.dataset.mon].fx))keo={k:b.dataset.mon,x:e.clientX,y:e.clientY}
+  if(b&&!V.supplies[b.dataset.mon]?.desc&&!V.supplies[b.dataset.mon]?.silver&&!e.button&&(u.tab==='thuoc'||u.tab==='bau'&&P.baoVat[b.dataset.mon].fx))keo={k:b.dataset.mon,x:e.clientX,y:e.clientY}
  }
  function re(e){
   if(!keo)return
@@ -180,7 +290,16 @@ window.GSKho=(()=>{
   if('dong' in d)return dong()
   if(d.tab){u.tab=d.tab;chonMon(null);return dlg.querySelector('[aria-selected=true]').focus()}
   if(d.mon){chonMon(d.mon);return dlg.querySelector('.khay [data-mon="'+d.mon+'"]').focus()}
-  if(d.ai){Object.assign(u,{ai:d.ai,hoi:false,tin:''});if(u.tab==='bau')return trao();ve();return dlg.querySelector('[data-ai="'+d.ai+'"]').focus()}
+  if('back' in d)return chonMon(u.mon)
+  if(d.bottle)return chonMon(d.bottle)
+  if(d.stat){
+   const ward=dlg.querySelector('[data-ward]')?.checked
+   u.slot=d.stat;ve()
+   if(ward)dlg.querySelector('[data-ward]').checked=true
+   return dlg.querySelector('[data-dung]').focus()
+  }
+  if(d.slot){u.slot=Number(d.slot);ve();return dlg.querySelector('[data-dung]').focus()}
+  if(d.ai){Object.assign(u,{ai:d.ai,hoi:false,tin:''});if(u.tab==='bau')return trao();ve();return dlg.querySelector('[data-ai="'+d.ai+'"], [data-back]')?.focus()}
   if('dung' in d)dung()
  }
  function mui(phim){

@@ -171,6 +171,7 @@ function showResult(t,seen=false){
  const g=s.cho.find(x=>x.id===r.guest),ket=r.tranText||V.ending(state.vd,t.key,r.kind,k);
  buoc={...t,xong:true};canh.hidden=false;
  const loot=r.loot.map(x=>'<div>'+(x.startsWith('Kỷ vật')&&parent.GSMon.includes(t.key)?GSKho.hinh(t.key):icon(x.includes('bạc')?'silver':x.includes('XP')?'xp':x.startsWith('Nghỉ')?'injury':'offer'))+esc(x)+'</div>');
+ if(r.supply)loot.push('<div>'+GSKho.hinh(r.supply,false)+GSKho.ten(r.supply)+'</div>');
  if(r.extra)loot.push('<div>'+GSKho.hinh(r.extra)+GSKho.ten(r.extra)+'</div>');
  if(r.item)loot.push('<div>'+GSKho.hinh(r.item)+GSKho.ten(r.item)+'</div>');
  if(r.mark)loot.push('<div>'+icon('heart')+'Dấu ấn · '+KV.chu(r.mark)+'</div>');

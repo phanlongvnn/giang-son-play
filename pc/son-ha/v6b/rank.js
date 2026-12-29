@@ -58,7 +58,7 @@ const GSRank=(()=>{
  }
  function tiers(){
   dialog('Rương xếp hạng',Q.rankTiers.map(t=>row(t.grade?'Top '+t.top:'Còn lại',t.silver+' bạc · '+t.count+' món'+(t.grade?' · Tướng '+t.grade:''))).join('')+
-   note('Chốt 0h thứ Hai giờ Việt Nam. Đấu ít nhất 1 trận. Thắng +8 đến +32, hòa +5, thua −16 đến −4. 5 lượt mỗi ngày, đặt lại lúc 0h. Bằng điểm xét số trận thắng rồi thời gian đạt điểm sớm hơn.'),
+   note('Top 10 thêm Bùa Đổi Mệnh, Bình Tiềm Năng II và Lệnh Chiêu Hiền. Top 3 còn nhận Bùa Hộ Mệnh.')+note('Chốt 0h thứ Hai giờ Việt Nam. Đấu ít nhất 1 trận. Thắng +8 đến +32, hòa +5, thua −16 đến −4. 5 lượt mỗi ngày, đặt lại lúc 0h. Bằng điểm xét số trận thắng rồi thời gian đạt điểm sớm hơn.'),
    button('Trở lại','back()'))
  }
  function report(r){

@@ -323,7 +323,7 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
   check(place,'Chưa đấu xếp hạng tuần này.')
   const tier=Q.rankTiers.find(x=>place.pos<=x.top)
   const T=globalThis.GSVanDuData.P.thuoc,pool=Object.keys({...T.thuong,...T.quy}).filter(x=>x!=='phongan')
-  const prize={id:'rank:'+d.w+':'+random(12),pos:place.pos,silver:tier.silver,items:Array.from({length:tier.count},()=>pick(pool)),grade:tier.grade,key:tier.grade?pick(Object.keys(Q.D.units)):null}
+  const prize={id:'rank:'+d.w+':'+random(12),pos:place.pos,silver:tier.silver,items:[...Array.from({length:tier.count},()=>pick(pool)),...Q.rankBonus(place.pos)],grade:tier.grade,key:tier.grade?pick(Object.keys(Q.D.units)):null}
   await q('INSERT OR IGNORE INTO gs_prizes SELECT ?,?,?,0 WHERE '+valid,d.w,uid,JSON.stringify(prize),...auth).run()
   const record=await q('SELECT * FROM gs_prizes WHERE w=? AND uid=?',d.w,uid).first()
   check(record&&!record.done,'Đã nhận rương.')
