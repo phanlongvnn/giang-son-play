@@ -1,9 +1,12 @@
 // One table per weekly bracket. All scoring inputs come from published teams.
 import '../pc/son-ha/v6b/rank-team.js'
+import {opponent,force} from './opponents.mjs'
+import {catalogue} from './opponent-index.mjs'
 const Q=globalThis.BQGame60
 const DAY=86400000,OFFSET=7*3600000
 export const weekOf=now=>Math.floor((now+OFFSET+3*DAY)/(7*DAY))
 export const schema=[
+ 'CREATE TABLE IF NOT EXISTS gs_pairing(uid TEXT PRIMARY KEY,day INTEGER,turn INTEGER,payload TEXT)',
  'CREATE TABLE IF NOT EXISTS gs_teams(w INTEGER,uid TEXT,pid TEXT UNIQUE,slot TEXT,name TEXT,n INTEGER,team TEXT,stamp TEXT,PRIMARY KEY(w,uid))',
  'CREATE TABLE IF NOT EXISTS gs_battles(w INTEGER,day INTEGER,uid TEXT,target TEXT,id TEXT UNIQUE,points INTEGER,report TEXT,at INTEGER,UNIQUE(w,uid,id),PRIMARY KEY(day,uid,target))',
 
@@ -245,6 +248,46 @@ function duel(a,b){
 }
 
 
+const DAILY=5
+// Both human and CPU opponents use the same expected strength curve.
+export function stakes(mine,theirs){
+ const delta=Math.max(-12,Math.min(12,Math.round(40*Math.log2(theirs/mine))))
+ return {win:20+delta,draw:5,lose:-10+Math.round(delta/2)}
+}
+function preview(ticket){
+ const {id,enemy,ours,values}=ticket
+ return {ticket:id,name:enemy.name,pid:enemy.pid,cpu:enemy.pid.startsWith('cpu-'),team:publicTeam(enemy.team),
+  own:publicTeam(ours),values,stakes:stakes(...values)}
+}
+async function assign(q,own,n,uid,w,day,played,random){
+ const ours=JSON.parse(own.team);delete ours.power
+ const mine=force(deploy(ours))
+ const rows=await q(`SELECT pid,name,team FROM gs_teams
+ WHERE w=? AND n=? AND uid<>? AND json_extract(team,'$.version')=2
+ AND NOT EXISTS(SELECT 1 FROM gs_battles b WHERE b.day=? AND b.uid=? AND b.target=gs_teams.pid)
+ ORDER BY abs(coalesce(json_extract(team,'$.power'),?)-?),random() LIMIT 12`,w,n,uid,day,uid,mine,mine).all()
+ let enemy,best=Infinity
+ for(const row of rows.results){
+  const raw=JSON.parse(row.team)
+  delete raw.power
+  const power=force(deploy(raw)),gap=Math.abs(Math.log(power/mine))
+  if(gap<=Math.log(1.3)&&gap<best){
+   best=gap;enemy={pid:row.pid,name:row.name,team:raw,power}
+  }
+ }
+ if(!enemy){
+  const pool=catalogue[n],used=new Set(played.map(x=>x.target))
+  let at=pool.findIndex(([power])=>power>=mine)
+  if(at<0)at=pool.length-1
+  const start=Math.max(0,Math.min(pool.length-90,at-45))
+  const candidates=pool.slice(start,start+90).filter(([,index])=>!used.has('cpu-'+index))
+  const [,index]=pick(candidates),cpu=opponent(index,n)
+  enemy={...cpu,name:cpu.name+' · Máy',power:force(deploy(cpu.team))}
+ }
+ return {id:random(16),ours,enemy,values:[mine,enemy.power]}
+}
+
+
 const standings=`WITH scores AS (
  SELECT t.w,t.uid,t.pid,t.name,t.n,t.team,count(b.id) games,1000+coalesce(sum(b.points),0) score,
  sum(case when b.points>5 then 1 else 0 end) wins,max(b.at) last
@@ -266,7 +309,7 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
   const me=await q(standings+'SELECT games,pos,score,wins FROM ranked WHERE uid=?',w,uid).first()
   const today=(await q('SELECT target,report FROM gs_battles WHERE uid=? AND day=? ORDER BY at DESC',uid,day).all()).results
   const due=await q('SELECT t.w FROM gs_teams t LEFT JOIN gs_prizes p ON t.w=p.w AND t.uid=p.uid WHERE t.uid=? AND t.slot=? AND t.w<? AND coalesce(p.done,0)=0 AND EXISTS(SELECT 1 FROM gs_battles b WHERE b.w=t.w AND b.uid=t.uid) ORDER BY t.w LIMIT 1',uid,slot,w).first()
-  return {user:u.name,n,w,page,me,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,team:publicTeam(JSON.parse(x.team))})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
+  return {user:u.name,n,w,page,me,remaining:DAILY-today.length,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,team:publicTeam(JSON.parse(x.team))})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
  }
  if(d.action==='claim'||d.action==='ack'){
   check(Number.isInteger(d.w)&&d.w<w,'Tuần chưa kết thúc.')
@@ -303,20 +346,42 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
   const game=d.online===true?Q.validate(JSON.parse(u.save)):null
   const team=game?globalThis.GSRankTeam(game):d.team
   if(game){check(game.revision===d.rev&&game.name===d.club&&Q.teamSize(game)===n,'Phủ đã thay đổi. Hãy tải lại.')}
-  deploy(team,game?.season??d.season)
+  const power=force(deploy(team,game?.season??d.season))
   check(team.units.length===n&&typeof d.club==='string'&&/^[-\p{L}\p{M}\d ._]{1,22}$/u.test(d.club)&&d.club.trim(),'Kiểm tra tên phủ và số quân trong bảng.')
-  const result=await q('INSERT INTO gs_teams SELECT ?,?,?,?,?,?,?,? WHERE '+valid+' ON CONFLICT(w,uid) DO UPDATE SET team=excluded.team,stamp=excluded.stamp WHERE gs_teams.slot=excluded.slot AND gs_teams.n=excluded.n',w,uid,random(12),slot,d.club,n,JSON.stringify(team),random(12),...auth).run()
+  const result=await q('INSERT INTO gs_teams SELECT ?,?,?,?,?,?,?,? WHERE '+valid+' ON CONFLICT(w,uid) DO UPDATE SET team=excluded.team,stamp=excluded.stamp WHERE gs_teams.slot=excluded.slot AND gs_teams.n=excluded.n',w,uid,random(12),slot,d.club,n,JSON.stringify({...team,power}),random(12),...auth).run()
   if(!result.meta.changes)stale()
   return {}
  }
- check(own&&d.action==='fight'&&typeof d.pid==='string'&&own.pid!==d.pid,'Cần đăng đội và chọn đối thủ khác.')
- const foe=await q('SELECT * FROM gs_teams WHERE w=? AND pid=? AND n=?',w,d.pid,n).first()
- check(foe,'Không tìm thấy đội cùng bảng.')
- const report={...duel(JSON.parse(own.team),JSON.parse(foe.team)),names:[own.name,foe.name]}
+ check(own&&['find','fight'].includes(d.action),'Hãy đăng đội trước.')
+ const played=(await q('SELECT target FROM gs_battles WHERE day=? AND uid=?',day,uid).all()).results
+ const turn=played.length
+ check(turn<DAILY,'Hết 5 lượt hôm nay. Lượt mới có lúc 0h giờ Việt Nam.')
+ const read=()=>q('SELECT payload FROM gs_pairing WHERE uid=? AND day=? AND turn=?',uid,day,turn).first()
+ let slotData=await read()
+ if(d.action==='find'){
+  if(!slotData){
+   const match=await assign(q,own,n,uid,w,day,played,random)
+   await q(`INSERT INTO gs_pairing SELECT ?,?,?,? WHERE
+    (SELECT count(*) FROM gs_battles WHERE day=? AND uid=?)=?
+    AND EXISTS(SELECT 1 FROM gs_teams WHERE w=? AND uid=? AND stamp=?) AND `+valid+`
+    ON CONFLICT(uid) DO UPDATE SET day=excluded.day,turn=excluded.turn,payload=excluded.payload
+    WHERE gs_pairing.day<excluded.day OR (gs_pairing.day=excluded.day AND gs_pairing.turn<excluded.turn)`,
+    uid,day,turn,JSON.stringify(match),day,uid,turn,w,uid,own.stamp,...auth).run()
+   slotData=await read()
+  }
+  check(slotData,'Đội hoặc lượt đã thay đổi. Hãy tìm lại.')
+  return preview(JSON.parse(slotData.payload))
+ }
+ check(slotData,'Hãy tìm trận trước khi đấu.')
+ const ticket=JSON.parse(slotData.payload),foe=ticket.enemy
+ check(ticket.id===d.ticket&&foe.pid===d.pid&&d.pid!==own.pid,'Trận đã thay đổi. Hãy mở lại PvP.')
+ const report=duel(ticket.ours,foe.team)
+ const outcome=report.points===20?'win':report.points===5?'draw':'lose'
+ Object.assign(report,{outcome,points:stakes(...ticket.values)[outcome],values:ticket.values,names:[own.name,foe.name]})
  const result=await q(`INSERT OR IGNORE INTO gs_battles SELECT ?,?,?,?,?,?,?,?
- WHERE (SELECT count(*) FROM gs_battles WHERE day=? AND uid=?)<5
- AND (SELECT count(*) FROM gs_teams WHERE w=? AND stamp IN (?,?))=2 AND `+valid,
- w,day,uid,d.pid,random(16),report.points,JSON.stringify(report),now,day,uid,w,own.stamp,foe.stamp,...auth).run()
- check(result.meta.changes,'Đã đấu đội này hôm nay, hết lượt hoặc đội đã thay đổi.')
+ WHERE (SELECT count(*) FROM gs_battles WHERE day=? AND uid=?)=? AND ?<5
+ AND EXISTS(SELECT 1 FROM gs_pairing WHERE uid=? AND day=? AND turn=? AND json_extract(payload,'$.id')=?)
+ AND `+valid,w,day,uid,foe.pid,ticket.id,report.points,JSON.stringify(report),now,day,uid,turn,turn,uid,day,turn,ticket.id,...auth).run()
+ check(result.meta.changes,'Đã ghi kết quả hoặc hết lượt. Hãy tải lại BXH.')
  return {report}
 }
