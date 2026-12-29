@@ -5,7 +5,7 @@ function record(before,next,action,Q){if(next.revision===before.revision)return 
  const latest=before.series?.kind==='league'?leagueNews(before,Q,null)[0]:null;
  if(latest&&before.series?.settled&&next.phase==='season'&&next.season===before.season)
   events.push({...latest,id:'wrap:'+latest.id,week:next.week,order:-2});
- const wage=Q.totalWage(before),income=delta+wage;if(income)add('income','income','Nhận '+income+' bạc','Thu nhập tuần');if(wage)add('wage','expense','Trả '+wage+' bạc lương','Toàn đội')}else if(delta)add('silver',delta>0?'income':'expense',(delta>0?'Nhận ':'Chi ')+Math.abs(delta)+' bạc',({'rookie-buy':'Tuyển tân binh',result:'Kết quả cuộc đấu',buy:'Chiêu mộ',sell:'Chuyển nhượng',upgrade:'Nâng công trình'})[action.type]||'Thay đổi ngân khố');for(const f of next.roster){const old=before.roster.find(x=>x.id===f.id);if(!old)add('join:'+f.id,'join',f.name+' gia nhập phủ');else if(!old.injury&&f.injury)add('injury:'+f.id,'injury',f.name+' bị thương','Dưỡng thương '+f.injury+' tuần');else if(old.injury&&!f.injury)add('heal:'+f.id,'recovery',f.name+' đã hồi phục')}if(action.type==='choice'){const f=next.roster.find(f=>f.id===action.fid);if(f)add('choice','upgrade',f.name+' nhận thẻ mới')}next.uiWeekNews=events.slice(-400);return next}
+ const wage=Q.totalWage(before),income=delta+wage;if(income)add('income','income','Nhận '+income+' bạc','Thu nhập tuần');if(wage)add('wage','expense','Trả '+wage+' bạc lương','Toàn đội')}else if(delta)add('silver',delta>0?'income':'expense',(delta>0?'Nhận ':'Chi ')+Math.abs(delta)+' bạc',({'gift-code':'Nhận giftcode','rookie-buy':'Tuyển tân binh',result:'Kết quả cuộc đấu',buy:'Chiêu mộ',sell:'Chuyển nhượng',upgrade:'Nâng công trình'})[action.type]||'Thay đổi ngân khố');for(const f of next.roster){const old=before.roster.find(x=>x.id===f.id);if(!old)add('join:'+f.id,'join',f.name+' gia nhập phủ');else if(!old.injury&&f.injury)add('injury:'+f.id,'injury',f.name+' bị thương','Dưỡng thương '+f.injury+' tuần');else if(old.injury&&!f.injury)add('heal:'+f.id,'recovery',f.name+' đã hồi phục')}if(action.type==='choice'){const f=next.roster.find(f=>f.id===action.fid);if(f)add('choice','upgrade',f.name+' nhận thẻ mới')}next.uiWeekNews=events.slice(-400);return next}
 function battlePower(Q,teams){
  const bases=Object.fromEntries(Object.entries(Q.D.units).map(([key,u])=>[key,u.baseStats]));
  const model=GSCombatPower.create(GSHomePowerConfig,bases);
@@ -97,7 +97,18 @@ function matchReport(s,Q,id){
  }
  return {headline,detail,tip:lines.join('\n')};
 }
-function data(s,Q,crests,opponent,primary,locked,config){const U=Q.D.units,bases=Object.fromEntries(Object.entries(U).map(([key,u])=>[key,u.baseStats])),line=Q.lineup(s),describe=f=>({id:f.id,name:f.name,key:f.key,unitLabel:U[f.key]?.displayName||f.key,level:Q.level(f),wage:Q.wage(s,f),stats:Q.personal(f),portrait:'assets/characters/'+f.key+'/01/portrait-512.png'}),fact=(f,people)=>({id:f.id,key:f.key,injury:f.injury,stats:people?Q.resolved(f,people):Q.personal(f),upgradeRanks:ranks(Q,f.key,f.upgrades)}),own=line.map(f=>fact(f,line)),enemy=s.series?.opponent||(opponent?Q.aiLine(opponent,Q.teamSize(s)):[]),model=GSCombatPower.create(config,bases),event=Q.event(s),showRookies=!s.progress.firstMatch&&!s.onboarding.rookieBought;const rookies=showRookies?(s.onboarding.rookies||[]).map(o=>{const q=Q.rookieQuote(s,o.id);const role=Q.role(o.f);
+function data(s,Q,crests,opponent,primary,locked,config){
+ function homeStats(f,people){
+  const stats=Q.resolved(f,people)
+  if(!Q.VD?.aiBonus)return stats
+  const own=s.roster.includes(f)
+  const sent=s.series?.pending?.teams[own?0:1].find(u=>u.fighterId===f.id)
+  if(sent)return sent.resolvedStats
+  if(own)return Q.VD.apply(s,f,stats)
+  if(['league','cup','duel','trio'].includes(s.series?.kind||Q.event(s).kind))return Q.VD.apply(s,f,stats,null,Q.VD.aiBonus(s))
+  return stats
+ }
+ const U=Q.D.units,bases=Object.fromEntries(Object.entries(U).map(([key,u])=>[key,u.baseStats])),line=Q.lineup(s),describe=f=>({id:f.id,name:f.name,key:f.key,unitLabel:U[f.key]?.displayName||f.key,level:Q.level(f),wage:Q.wage(s,f),stats:Q.personal(f),portrait:'assets/characters/'+f.key+'/01/portrait-512.png'}),fact=(f,people)=>({id:f.id,key:f.key,injury:f.injury,stats:people?homeStats(f,people):Q.personal(f),upgradeRanks:ranks(Q,f.key,f.upgrades)}),own=line.map(f=>fact(f,line)),enemy=s.series?.opponent||(opponent?Q.aiLine(opponent,Q.teamSize(s),s):[]),model=GSCombatPower.create(config,bases),event=Q.event(s),showRookies=!s.progress.firstMatch&&!s.onboarding.rookieBought;const rookies=showRookies?(s.onboarding.rookies||[]).map(o=>{const q=Q.rookieQuote(s,o.id);const role=Q.role(o.f);
  const skills=Q.D.catalog.find(u=>u.unitTypeId===o.f.key)?.baseKitSnapshot||[];
  return{id:o.id,fighter:describe(o.f),role:Q.roles[role],missingRole:!line.some(f=>Q.role(f)===role),
  skills:skills.slice(0,3).map(line=>line.replace(/\*VFX:\*[\s\S]*/,'').replaceAll('**','').trim()).join('\n'),unitLabel:U[o.f.key].displayName,stats:Q.personal(o.f),full:Q.value(s,o.f),quote:{purchaseCost:q.purchaseCost}}}):[];

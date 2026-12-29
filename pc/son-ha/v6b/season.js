@@ -60,7 +60,7 @@ function project(){
  }
  const pair=g.competition.rounds[leagueWeeks.indexOf(g.week)]?.find(pair=>pair.includes('player'))
  const opp=numClub(upcoming?.opponentClubId||pair?.find(i=>i!=='player'))
- enemy.splice(0,enemy.length,...(upcoming?.opponent||(opp>0?Q.aiLine(g.competition.clubs[opp],target()):[])||[]).map((f,i)=>adapt(f,200+i)))
+ enemy.splice(0,enemy.length,...(upcoming?.opponent||(opp>0?Q.aiLine(g.competition.clubs[opp],target(),g):[])||[]).map((f,i)=>adapt(f,200+i)))
  for(const group of [roster,stockList,enemy])for(const p of group)p.power=measuredPower([p]).value
  const current=measuredPower(own.map(f=>roster[indexOfF(f.id)]))
  for(const item of current.members)roster[indexOfF(item.id)].power=item.value
@@ -146,7 +146,13 @@ function chooseCrest(crest){try{updatePrefs({crest})}catch(e){toastInBook(e.mess
 
 function travelStats(f,people){
  const stats=Q.resolved(f,people)
- return game?.roster.includes(f)?Q.VD.apply(game,f,stats):stats
+ if(game?.roster.includes(f))return Q.VD.apply(game,f,stats)
+ if(game&&enemy.some(p=>p.source===f)&&['league','cup','duel','trio'].includes(game.series?.kind||stage())){
+  const sent=game.series?.pending?.teams[1].find(u=>u.fighterId===f.id)
+  if(sent)return {...sent.resolvedStats}
+  return Q.VD.apply(game,f,stats,null,Q.VD.aiBonus(game))
+ }
+ return stats
 }
 const vanDuOpen=g=>Math.min(g.tier,g.progress?.bestTier??g.tier)<=3
 let announceVanDu=false

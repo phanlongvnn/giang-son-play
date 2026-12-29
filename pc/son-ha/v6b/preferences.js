@@ -114,14 +114,33 @@ async function tryMusic(){
  $('#tryMusic').textContent='Dừng nghe thử'
  try{await sample.play()}catch{if($('#mixNote'))$('#mixNote').textContent='Chưa phát được nhạc trận.';stopSample()}
 }
+function giftDialog(){
+ stopSample()
+ pop('Nhập giftcode','<form id="giftForm"><input aria-label="Giftcode" name="code" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Nhập mã quà tặng"></form>',act('Quay lại','gameOptions()')+primary('Nhận quà','claimGift()'),'giftDialog',gameOptions)
+ const form=$('#giftForm')
+ form.onsubmit=e=>{e.preventDefault();claimGift()}
+ form.elements.code.focus()
+}
+function claimGift(){
+ const input=$('#giftForm input')
+ if(!input)return
+ const code=input.value.trim().toUpperCase()
+ if(!code){toastInBook('Nhập mã quà tặng.');input.focus();return}
+ if(!dispatch({type:'gift-code',code}))return
+ const reward=game.receipts['gift:'+code]
+ const f=reward.fighterId&&game.roster.find(p=>p.id===reward.fighterId)
+ const result=f?transferCard(f)+bidDetails(f):reward.item?row('Nhà kho',attr(GSKho.ten(reward.item))+' × 1'):row('Đã cộng',money(reward.silver))
+ pop('Đã nhận quà',result,act('Nhập mã khác','giftDialog()')+primary('Xong','closeModal()'),'bidDialog',gameOptions)
+}
 function gameOptions(){
  const sliders=Object.entries(channels).map(([k,name])=>'<label class="soundRow">'+name+'<input type="range" name="'+k+'" min="0" max="100" value="'+levels[k]+'" oninput="changeMix(this.name,+this.value)" onchange="tapSound()"><output>'+levels[k]+'%</output></label>').join('')
  const mute=b(levels.muted?'Bật âm thanh':'Tắt âm thanh','changeMix("muted",!levels.muted)','', '', 'id="muteAll" aria-pressed="'+levels.muted+'"')
  const extra=game?'<div class="pair">'+tag('Hiển thị')+act('Hoạt ảnh Phủ · '+(s.motion?'Bật':'Tắt'),'toggleMotion(this)')+'</div>':''
  const keys='<div class="pair">'+tag('Phím tắt')+act('Đổi phím tắt','stopSample();GSPhim.mo()')+'</div>'
  const thoat=window.GSKhung?act('Thoát game','stopSample();askQuit()'):''
+ const gift=game&&!plan?act('Giftcode','giftDialog()'):''
  const save=game&&!plan?green(stamp('seal')+' Bản lưu','stopSample();saves()'):''
- pop('Cài đặt','<div class="pair">'+tag('Âm thanh')+mute+'</div>'+sliders+'<div class="pair">'+b('Nghe thử nhạc','tryMusic()','','','id="tryMusic"')+act('Mặc định âm thanh','Object.assign(levels,defaultMix);changeMix("muted",false)')+'</div><small id="mixNote" role="status">Thay đổi có hiệu lực ngay trên máy này.</small>'+khungRow()+extra+keys,thoat+save+primary('Xong','dismiss()'),'preferences')
+ pop('Cài đặt','<div class="pair">'+tag('Âm thanh')+mute+'</div>'+sliders+'<div class="pair">'+b('Nghe thử nhạc','tryMusic()','','','id="tryMusic"')+act('Mặc định âm thanh','Object.assign(levels,defaultMix);changeMix("muted",false)')+'</div><small id="mixNote" role="status">Thay đổi có hiệu lực ngay trên máy này.</small>'+khungRow()+extra+keys,thoat+gift+save+primary('Xong','dismiss()'),'preferences')
 }
 // GSKhung chỉ có trong bản PC (preload của exe). Cửa sổ ở đó bị khóa, cỡ chỉ đổi được tại đây.
 function khungRow(){

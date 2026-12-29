@@ -24,7 +24,7 @@ function statGroup(f){
  return [f]
 }
 function statsHint(f,key,people=statGroup(f),base=true){
- const after=Q.resolved(f,people)[key]
+ const after=travelStats(f,people)[key]
  const name=({hp:'Máu',attack:'Công',armor:'Giáp',attackRate:'Tốc đánh',moveSpeed:'Tốc chạy',rageRate:'Hồi nộ'})[key]||key
  const pct=Math.round(100*(1+(f.form||0)/Q.D.config.proposed.management60Runtime.seasonManagement.expansion.formLimit))
  return [
@@ -40,7 +40,7 @@ function metricAttr(n=0,title=''){
 }
 function metrics(p,known=true){
  const d=p.sheet||dossiers[p.key]
- const people=p.source?statGroup(p.source):[],current=p.source&&!p.practiceStats?Q.resolved(p.source,people):null
+ const people=p.source?statGroup(p.source):[],current=p.source&&!p.practiceStats?travelStats(p.source,people):null
  return '<div class="coreStats">'+[['heart','Máu','Máu',p.hp,'hp'],['attack','Công','Công',p.atk,'attack'],['armor','Giáp','Giáp',p.armor,'armor'],['speed','Tốc đánh','Tốc',d.attackRate,'attackRate']].map(([k,title,shortLabel,v,key])=>'<div '+(s.season&&stock().includes(p)?marketStatAttr(p,key):current?liveAttr(p.source,key,people,known):known?metricAttr(d.baseDelta[key],title):'tabindex="0" data-tip="'+title+'"')+'><span class="statHead"><img class="miniArt" src="gs-'+k+'.webp" alt="'+title+'"><span class="statName">'+shortLabel+'</span></span><strong>'+fmt(current?.[key]??v)+'</strong></div>').join('')+'</div>'
 }
 function asFighter(p){
@@ -378,6 +378,16 @@ function priceAdvice(f,price){
 function tradeRoleIcon(role){
  return '<svg class="mark" aria-hidden="true" viewBox="0 0 32 32"><path fill-rule="evenodd" d="'+scoutPaths[role]+'"/></svg>'
 }
+function bidDetails(f){
+ const base=Q.personalBase(f)
+ const fields={hp:'Máu',attack:'Công',armor:'Giáp',attackRate:'Tốc đánh',moveSpeed:'Tốc chạy',rageRate:'Hồi nộ'}
+ const stats=Object.entries(fields).map(([k,label])=>{
+  const d=f.baseDelta?.[k]||0
+  return '<div><small>'+label+'</small><b>'+fmt(base[k])+'</b> <span '+metricStyle(d)+'>'+signed(d)+'%</span></div>'
+ }).join('')
+ const ranks=Object.entries({THE:'Thể',LUC:'Lực',THU:'Thủ',TOC:'Tốc'}).map(([k,label])=>'<span>'+label+' '+SquadPotential.badge(f.growth[k])+'</span>').join('')
+ return '<section class="bidDetails"><div class="bidHead"><b>Chỉ số gốc</b><small>So với chuẩn binh chủng</small></div><div class="bidBase">'+stats+'</div><div class="bidGrowth"><b>Tư chất</b>'+ranks+'</div></section>'
+}
 function transferCard(f){
  const p=adapt(f,-1),role=Q.role(f),pos=['tank','melee'].includes(role)?'Tuyến trước':'Tuyến sau'
  const stats=[['heart','Máu',p.hp],['attack','Công',p.atk],['armor','Giáp',p.armor],['speed','Tốc đánh',p.sheet.attackRate],['silver','Lương tuần',Q.wage(game,f)]]
@@ -387,7 +397,7 @@ function transferCard(f){
 function counterDialog(i){
  const {a,club,f,reason}=Q.counterQuote(game,game.aiMarket.counters[i].id)
  const action=()=>dispatch({type:'league-counter',counterId:a.id,expectedPrice:a.price},'scouts','Đã mua · '+f.name)
- pop('Giá chốt · '+attr(club.name),(f?transferCard(f):'')+(a.refund?row('Đã hoàn',money(a.refund)):'')+note(reason||'Chốt trước khi hết tuần '+a.week+' để nhận quân ngay.'),cancel()+primary('Chốt ngay · '+money(a.price),reason?'':'acceptLeaguePrice()'))
+ pop('Giá chốt · '+attr(club.name),(f?transferCard(f)+bidDetails(f):'')+(a.refund?row('Đã hoàn',money(a.refund)):'')+note(reason||'Chốt trước khi hết tuần '+a.week+' để nhận quân ngay.'),cancel()+primary('Chốt ngay · '+money(a.price),reason?'':'acceptLeaguePrice()'),'bidDialog')
  window.acceptLeaguePrice=()=>modal.open&&action()
 }
 function leagueSearch(){
@@ -435,7 +445,7 @@ function priceDialog(i,j,buy){
   $('#dealNet').textContent=reason?'':buy?'Giữ ngay '+money(q.price)+' và 1 chỗ. '+(q.chance===100?'Tuần sau nhận quân.':'Nếu bị từ chối, hoàn đủ bạc.'):'Tuần sau nếu bán được, nhận '+money(q.net)+(q.price>q.net?' · Phí bán sớm '+money(q.price-q.net):'')
   return {...a,expectedPrice:q.net}
  }
- pop((buy?'Hỏi mua · ':'Chào bán · ')+c.name,transferCard(f)+'<label class="priceControl">Giá thị trường '+money(base)+'<input type="range" id="dealRate" min="'+(buy?100:70)+'" max="'+ceiling+'" value="'+(buy?100:90)+'"><b id="dealText"></b></label>'+note('<span id="dealNet"></span>')+(buy?'':row('Quỹ còn',money(Q.aiBoard(game).find(o=>o.clubId===c.id)?.fund.free||0))),cancel()+primary('Gửi đề nghị','submitDeal()'))
+ pop((buy?'Hỏi mua · ':'Chào bán · ')+c.name,transferCard(f)+(buy?bidDetails(f):'')+'<label class="priceControl">Giá thị trường '+money(base)+'<input type="range" id="dealRate" min="'+(buy?100:70)+'" max="'+ceiling+'" value="'+(buy?100:90)+'"><b id="dealText"></b></label>'+note('<span id="dealNet"></span>')+(buy?'':row('Quỹ còn',money(Q.aiBoard(game).find(o=>o.clubId===c.id)?.fund.free||0))),cancel()+primary('Gửi đề nghị','submitDeal()'),buy?'bidDialog':'')
  $('#dealRate').oninput=update
  update()
  window.submitDeal=()=>modal.open&&$('#dealRate')&&!modal.querySelector('.actions .red').disabled&&dispatch(update(),'scouts',buy?'Đã giữ bạc và 1 chỗ':'Đã chào bán · Chờ tuần sau')

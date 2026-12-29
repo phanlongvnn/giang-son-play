@@ -132,7 +132,7 @@ function showUnit(id,other=false){
  if(!other)return dossier(id)
  if(!canScout())return lockedScout()
  const original=other?enemy[id]:me(id)
- const st=Q.resolved(original.source,statGroup(original.source)),p={...original,hp:st.hp,atk:st.attack,armor:st.armor}
+ const st=travelStats(original.source,statGroup(original.source)),p={...original,hp:st.hp,atk:st.attack,armor:st.armor}
  pop(p.name,`<div class="line profile">${portrait(p,'bust')}<div class="stack grow">${tag(p.role)+h(p.type)+row('Cấp',p.level)+metrics(p,false)+row('Lực chiến',p.power)}${other?'':row('Tình trạng',p.inj?'Dưỡng thương · '+p.inj+' tuần':s.team.includes(id)?'Ra sân':'Dự bị')+row('Lương tuần',money(p.wage))+(p.card?row('Thẻ',p.card):'')}</div></div>`,!other&&pending()&&s.choice.id===id?b('Để sau','dismiss()')+green('Chọn thẻ','cards()'):closeButton())
 }
 function lockedScout(){pop('Đội hình chưa rõ',`Thám Báo hiện ở cấp ${s.scout}. Từ cấp 4 mới xem được từng đấu sĩ đối phương.`)}

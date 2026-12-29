@@ -296,3 +296,20 @@ html.phone #game.market .marketBio>*{flex-shrink:0}
 html.phone #game.market .marketTraits{color:var(--ngoc)}
 html.phone #game.market .marketTraits .rule{padding-block:.34em}
 html.phone #game.market .marketTraits .rule strong{color:var(--ngoc)}
+
+/* Hỏi mua và giá chốt dùng cùng bảng so với chuẩn binh chủng. */
+dialog.bidDialog .body{gap:.65em}
+.bidDialog .priceControl{margin:.2em 0;gap:.3em}
+.bidDetails{font-size:var(--c3);border-block:1px solid #81633755;padding:.55em 0}
+.bidHead,.bidGrowth{display:flex;align-items:center;justify-content:space-between;gap:.4em}
+.bidHead small,.bidBase small{font-size:var(--c2);color:var(--muc-2)}
+.bidBase{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em .6em;margin:.5em 0 .65em}
+.bidBase small{display:block}
+.bidBase span{color:var(--delta);font-size:var(--c2)}
+.bidGrowth>span{white-space:nowrap}
+@media(max-height:700px){
+ dialog.preferences .body.stack{gap:.3em}
+ dialog.preferences .body>.pair:last-child{padding-top:.4em}
+}
+#giftForm input{width:100%;box-sizing:border-box;font:inherit;padding:.65em .8em;color:var(--muc);background:#fffaf0;border:1px solid #997442;border-radius:.25em}
+#giftForm input:focus{outline:2px solid var(--ngoc);outline-offset:2px}
