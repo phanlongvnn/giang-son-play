@@ -128,7 +128,7 @@ dialog.guide .actions button{padding-inline:.72em}
 .practiceBoard .drillGrid .wrong{background:var(--son);color:var(--nga)}
 .practiceBoard .drillGrid .picked{outline:3px solid var(--dong-dam);outline-offset:1px;background:var(--vang);color:var(--son-dam)}
 .practiceBoard [draggable=true]{cursor:grab}
-.skillStrip .skillTile{cursor:help;border:1px solid color-mix(in srgb,var(--dong) 60%,transparent);background:color-mix(in srgb,var(--nga) 47%,transparent);font-weight:700;justify-content:center}
+.skillStrip .skillTile{cursor:help;font-weight:700;text-align:center;justify-content:flex-start;min-width:0}
 .skillStrip .skillTile:is(:hover,:focus-visible),.maskedRival:is(:hover,:focus-visible){outline:2px solid var(--dong-dam);outline-offset:1px}
 .maskedRival{cursor:help}
 @media(max-height:760px){.practice .paper,.practiceInfo .practiceDetail{gap:.5em}.practice .face{max-height:3.6em;max-width:3.6em}}

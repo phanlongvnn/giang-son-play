@@ -226,9 +226,14 @@ BQMotion.drawBar=(u,x,y,w)=>{
  BQMotion.lech=u=>lech.get(u)||0;
  BQMotion.gian=(live,set)=>{
   const dt=cl(G.vt-luc,0,.1);luc=G.vt;
-  const ds=live.filter(u=>!u.ghost&&u.c.visible&&u.c.alpha>.05).map((u,i)=>({u,i,x0:u.c.x,x:u.c.x,y:u.y,
-   // Người đang bay, bị ôm, tách sân hay tung tuyệt chiêu giữ đúng chỗ để khớp với hiệu ứng; người kia nhường.
-   co:!!(u.jump||u.air||u.lao||u.apart||u.khoa||u.st==='ult'||u.dm?.vat||u.dm?.bay||u.dm?.sink)}));
+  const ds=live.filter(u=>!u.ghost&&u.c.visible&&u.c.alpha>.05).map((u,i)=>{
+   // Giữ độ lệch đã có khi đặt chân. Người đang đi nhường chỗ cho người đứng bắn hoặc húc khiên.
+   const fixed=!!(u.jump||u.air||u.lao||u.apart||u.khoa||u.st==='ult'||u.dm?.vat||u.dm?.bay||u.dm?.sink);
+   const planted=!fixed&&(u.key==='khienmay'||u.key==='cungthu')&&
+     (u.st==='idle'||u.st==='wind'||u.st==='strike'||u.st==='recover')&&u.an!=='move';
+   const x=u.c.x+(planted?BQMotion.lech(u):0);
+   return {u,i,x0:u.c.x,x,y:u.y,co:fixed||planted}
+  });
   for(let v=0;v<6;v++)for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){
    const a=ds[i],b=ds[j];if(a.u.side!==b.u.side||a.co&&b.co)continue;
    const can=NUA_THAN*(1-sm(KIN,CAO,Math.abs(a.y-b.y)));if(can<=0)continue;
@@ -657,6 +662,9 @@ if(BQMotion.force){
  };
  const strikes=new WeakMap(),starts=new WeakMap(),oldCut=cutIn;cutIn=function(u){if(u.key==="khienmay"){starts.set(u,G.t);strikes.delete(u)}return oldCut(u)};K.slam=u=>{strikes.set(u,G.t);if(K.soundReady&&K.ready&&u.st!=='dead')BQAmThanh.phat('km2',{unit:u,uuTien:1,pan:cl(u.x/W*2-1,-1,1)*.55})};
  const bash=new WeakMap();
+ // Độ lùi của gót trụ trong 32 ô khienmay_0 (px ảnh). Cùng một ô phải đặt chân
+ // cùng một chỗ, cả khi giữ thế va khiên hoặc khi đồng hồ đứng vì hitstop.
+ const heel=[0,0,0,0,0,0,0,0,8,21,37,46,50,58,59,59,59,59,59,59,60,59,59,59,47,40,17,5,0,0,0,0];
  K.step=u=>u.an==='attack'&&!u.actAnim&&bash.get(u);
  K.contact=(u,t)=>{
   const rel=BQMotion.kmData?.[0]?.rel??1;
@@ -687,14 +695,13 @@ if(BQMotion.force){
    const T=atkLen(u.S,u),h=hitOf(u.S,u);
    q=u.st==='wind'?cl(u.t/(T*h)):1+cl((u.t/T+(u.st==='recover'?.1:0))/(1-h));
   }else return;
-  if(i===0&&u.tgt){
-   const old=bash.get(u);
-   const goal=q<=1.12||!old?K.contact(u,u.tgt):old.goal;
-   const travel=sm(.53,1.075,q)*(1-sm(1.22,1.85,q));
-   bash.set(u,{goal,x:goal.dx*travel,y:goal.dy*travel})
-  }else bash.delete(u);
   const d=D[i];let z=1;while(z<d.keys.length-1&&q>d.keys[z][0])z++;
   const [a,x]=d.keys[z-1],[b,y]=d.keys[z],j=Math.round(lerp(x,y,cl((q-a)/(b-a))));
+  if(i===0&&u.tgt){
+   const old=bash.get(u),goal=j<10||!old?K.contact(u,u.tgt):old.goal;
+   const back=heel[j],travel=Math.min(1,back/59);
+   bash.set(u,{goal,back,x:goal.dx*travel,y:goal.dy*travel})
+  }else bash.delete(u);
   for(const o of [u.spr,u.sfl,u.sp2]){o.texture=K.frames[i][j];o.anchor.set(d.x,d.y);o.scale.set(u.sk*d.rel)}
   u.sp2.alpha=0;u.sp3.alpha=0;K.seen[i]++;
  };
@@ -1101,7 +1108,8 @@ if(window.BQArt){
      if(u.ghost||u.dm?.vat||u.dm?.bay||u.dm?.sink)continue;
      const step=u.key==='khienmay'&&BQMotion.km?.step(u);
      if(!step)continue;
-     for(const o of [u.c,u.sh,u.rg]){set(o,'x',o.x+step.x);set(o,'y',o.y+step.y)}
+     // Thân lao theo mép khiên, vòng chọn vẫn đánh dấu vị trí gốc.
+     set(u.c,'x',u.c.x+step.x);set(u.c,'y',u.c.y+step.y)
     }
     for(const u of live)if(u.key==="dovat")frontArm(u,set,undo);
     for(const u of G.units)if(u.c&&!u.c.destroyed)castShadow(u);
@@ -1305,7 +1313,7 @@ BQMotion.arrange=function(live,set){
  const profiles={
   songkiem:[22,16,24],nguoinhai:[19,16,23],nongbinh:[15,14,19],giaodai:[16,12,18],tangnhan:[17,13,19],
   dovat:[14,11,16],khienmay:[11,8,14],phuthuyen:[14,10,17],
-  thanco:[6,4,7],hoaho:[7,5,8],cungthu:[8,5,9],lienchau:[6,5,7],
+  thanco:[6,4,7],hoaho:[7,5,8],lienchau:[6,5,7],
   trongtran:[5,3,6],codong:[7,4,6],thaythuoc:[5,4,7],thanhdong:[6,5,8]
  };
  const clamp=x=>Math.max(0,Math.min(1,x)),sm=(a,b,x)=>{const v=clamp((x-a)/(b-a));return v*v*(3-2*v)};
@@ -1347,7 +1355,7 @@ BQMotion.arrange=function(live,set){
  return r
  };
  // Split the support and stepping feet below the hips. Torso follows the hips with a separate shoulder arc.
- function legs(u,s,sp,id,step,lift,body,brace,pitch,twist,set){
+ function legs(u,s,sp,id,step,lift,body,brace,pitch,twist,plant,set){
   if(!sp?.visible||!sp.renderable||sp.alpha<.025||sp.parent!==u.c)return;
   const tex=sp.texture,w=tex.width,h=tex.height;
   let m=s.pool[id];
@@ -1361,14 +1369,19 @@ BQMotion.arrange=function(live,set){
   const sx=Math.abs(sp.scale.x*u.c.scale.x),sy=Math.abs(sp.scale.y*u.c.scale.y);
   if(!sx||!sy)return;
   const v=m.geometry.positions;
+  const shield=!!plant;
+  // Bù bước lao của thân, chặn độ gập khi mục tiêu ở chéo hàng.
+  const heelX=shield?cl(plant.back*sx-u.face*plant.x,-32*sx,32*sx):0;
+  const heelY=shield?cl(plant.back*(5/59)*sy-plant.y,-24*sy,24*sy):0;
   for(let y=0,k=0;y<=30;y++)for(let x=0;x<=25;x++){
    const a=w*x/25-ax,b=h*y/30-ay,X=a*sx,Y=-b*sy;
    const leg=1-sm(10,106,Y),upper=sm(32,170,Y),lead=sm(-26,26,X);
-   const plantar=step*(.035+.965*lead);
+   let plantar=step*(.035+.965*lead),rise=-lift*lead;
+   if(shield&&leg>0){plantar=heelX;rise=heelY}
    const lean=body+pitch*upper;
    const dx=plantar*leg+lean*(1-leg);
    // Rigid torso above the belt. The knee absorbs the change in height.
-   const dy=-lift*lead*leg+brace*sm(12,82,Y)+twist*sm(68,124,Y)*X/98;
+   const dy=rise*leg+brace*sm(12,82,Y)+twist*sm(68,124,Y)*X/98;
    v[k++]=a+dx/sx;v[k++]=b+dy/sy;
   }
   m.geometry.getBuffer('aPosition').update();
@@ -1397,7 +1410,8 @@ BQMotion.arrange=function(live,set){
   const last=s.step,dt=Math.min(.1,Math.max(0,t-(s.draw??t-1/30)));
   s.draw=t;
   const stride=profiles[u.key]||[10,12,9];
-  const goal=drive*a*(stride[v]||stride[0]);
+  const plant=atk&&u.key==='khienmay'&&BQMotion.km?.step(u);
+  const goal=(plant||u.key==='cungthu')?0:drive*a*(stride[v]||stride[0]);
   const ease=goal>last?(heavy?.55:.78):(heavy?.32:.49);
   s.step=last+(goal-last)*(1-Math.pow(1-ease,dt*30));
   const lift=Math.min(heavy?3:5,Math.abs(s.step-last)*.72/Math.max(.25,dt*30));
@@ -1408,7 +1422,7 @@ BQMotion.arrange=function(live,set){
   if(!atk&&!impact&&!contact&&s.step<.35)continue;
   // Re-time only anticipation / release. Preserve both contact poses.
   const clip=u.key==='songkiem'?BQMotion.dual?.frames?.[0]:u.S?.attack?.tex;
-  if(!u.actAnim&&u.an==='attack'&&clip&&atk&&v>0){
+  if(u.key!=='cungthu'&&!u.actAnim&&u.an==='attack'&&clip&&atk&&v>0){
    const frame=clip.indexOf(u.spr.texture),offset=v===1?-1:1;
    const next=frame+offset;
    if(frame>1&&next>0&&next<clip.length-1&&((u.st==='wind'&&prep<.72)||(u.st==='recover'&&u.t>.15&&land>.12))){
@@ -1425,7 +1439,7 @@ BQMotion.arrange=function(live,set){
   set(u.c,'rotation',u.c.rotation*(1-.82*Math.max(impact,drive,loading)));
   const size=1/(1-.018*loading);
   set(u.c.scale,'y',u.c.scale.y*size);
-  [u.spr,u.sp2,u.sp3,u.sfl].forEach((sp,i)=>legs(u,s,sp,i,s.step,lift,body,bend,pitch,twist,set));
+  [u.spr,u.sp2,u.sp3,u.sfl].forEach((sp,i)=>legs(u,s,sp,i,s.step,lift,body,bend,pitch,twist,plant,set));
  }
  }
 })();

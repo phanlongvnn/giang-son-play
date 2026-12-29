@@ -91,7 +91,11 @@ function skillStrip(p,named=false){
  }
  const rage=/\s*\((\d+) nộ\)/i.exec(desc.split(':')[0])
  const title=desc.split(':')[0].replace(rage?.[0]||'','')
- const label=title.split('·')[0].trim()
- return '<span class="skillTile" tabindex="0" data-tip="'+attr(desc)+'" aria-label="'+attr(desc)+'"><i class="skillIcon">'+skillImage(p,i)+'</i><span>'+attr(label)+'</span>'+(named&&title.includes('·')?'<b>'+attr(title.slice(title.indexOf('·')+1).trim())+'</b>':'')+(rage?'<em class="rageCost">'+rage[1]+' nộ</em>':'')+'</span>'
+ // Bùi Khê có tên chiêu riêng, không có tiền tố loại kỹ năng như lính thường.
+ const split=title.indexOf('·')
+ const label=split<0?['Nội tại','Chủ động','Tuyệt chiêu'][i]:title.slice(0,split).trim()
+ const name=split<0?title:title.slice(split+1).trim()
+ const cost=rage?'<em class="rageCost">'+rage[1]+' nộ</em>':''
+ return '<span class="skillTile" tabindex="0" data-tip="'+attr(desc)+'" aria-label="'+attr(desc)+'"><i class="skillIcon">'+skillImage(p,i)+cost+'</i><span>'+attr(label)+'</span>'+(named&&name!==label?'<b>'+attr(name)+'</b>':'')+'</span>'
  }).join('')+'</div>'
 }

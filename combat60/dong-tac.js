@@ -437,41 +437,97 @@ function diverLunge(u,c){
  lunges.set(u,{far,st:u.st,t:u.t});
  return far
 }
-// Lưu các khung bước chân theo ô gốc để hai phe dùng chung.
-const steps=new WeakMap();
-function bowStep(u,A,j,opening,high){
- const tex=A?.tex?.[j];if(!tex||tex.width!==384||tex.height!==384)return false;
- const index=Math.round(cl(opening)*8);
- if(!index)return paintRest(u,A,j);
- let cache=steps.get(tex);if(!cache)steps.set(tex,cache=new Map());
- const id=index+(high?9:0);
- if(!cache.has(id)){
-  // Chân sau mở trước, chân trước bước theo. Giữ nguyên hình bàn chân.
-  const c=document.createElement('canvas');c.width=c.height=384;
-  const g=c.getContext('2d'),im=tex.source.resource,f=tex.frame;
-  const p=index/8,back=sm(0,.64,p),front=sm(.36,1,p);
-  const x0=-(high?39:27)*back,x1=(high?51:37)*front;
-  const lift0=-9*Math.sin(Math.PI*back),lift1=16*front-11*Math.sin(Math.PI*front);
-  const split=190,hip=235,knee=308,ankle=339;
-  g.drawImage(im,f.x,f.y,384,hip,0,0,384,hip);
-  // Dời đầu gối cùng tà áo. Chỉ mở phần giữa hai chân, giữ bề dày hai ống quần.
-  const leftKnee=x0*.61,rightKnee=x1*.61;
-  for(let y=hip;y<knee;y++){
-   const h=sm(hip,knee,y),l=Math.round(leftKnee*h),r=Math.round(rightKnee*h);
-   g.drawImage(im,f.x,f.y+y,172,1,l,y,172,1);
-   g.drawImage(im,f.x+172,f.y+y,34,1,172+l,y,34+r-l,1);
-   g.drawImage(im,f.x+206,f.y+y,178,1,206+r,y,178,1)
-  }
-  for(const [left,right,kx,step,lift] of [[0,split,leftKnee,x0,lift0],[split,384,rightKnee,x1,lift1]]){
-   g.save();g.translate(left+kx,knee);
-   g.transform(1,0,(step-kx)/(ankle-knee),1+lift/(ankle-knee),0,0);
-   g.drawImage(im,f.x+left,f.y+knee,right-left,ankle-knee,0,0,right-left,ankle-knee);
-   g.restore();
-   g.drawImage(im,f.x+left,f.y+ankle,right-left,384-ankle,left+step,ankle+lift,right-left,384-ankle)
-  }
-  cache.set(id,PIXI.Texture.from(c))
+// Cung Thủ dùng trọn một thế từ nâng cung đến hạ cung, kể cả Tên Chỉ Điểm.
+// Bộ attack nạp từ ô 5 đến 29, mũi tên rời dây ở ô gốc 21. Mưa Tên dùng ô 18
+// của bộ ult. Đổi hình theo mốc phát tên của trận, không đổi đồng hồ hay VFX.
+// Tấm gốc cắt cánh trên và dây ở y=0. Mỗi hàng ghi điểm dây, gỗ,
+// hoành độ tai cung và độ cao cần bù (px), theo số ô gốc 384, trước FIX.
+const bowEdges=[
+ {9:[317,328,326,5],10:[291,317,297,16],11:[274,316,284,23],12:[267,315,279,27],
+  13:[256,313,271,28],14:[246,312,264,29],15:[239,309,260,29],16:[236,308,258,30],
+  17:[233,306,257,30],18:[232,306,257,30],19:[232,306,257,30],20:[242,308,263,30],
+  21:[284,313,286,29],22:[284,313,286,29],23:[285,313,288,28],24:[288,307,291,21],25:[294,306,297,12]},
+ {6:[310,316,315,4],7:[272,296,276,17],8:[247,288,252,37],9:[231,285,232,55],
+  10:[216,283,219,69],11:[204,281,212,78],12:[204,281,212,78],13:[192,281,207,82],
+  14:[184,280,204,85],15:[179,279,203,86],16:[178,279,203,86],17:[178,279,203,86],
+  18:[233,279,192,87],19:[233,280,192,87],20:[233,280,192,87],21:[233,280,192,87],
+  22:[233,280,192,87],23:[236,281,210,71],24:[246,283,235,42],25:[279,284,280,11]}
+];
+const bowTips=new WeakMap(),bowLayers=new WeakMap();
+function bowTip(tex,ult){
+ if(!tex||bowTips.has(tex)||tex.width!==384||tex.height!==384)return;
+ const f=tex.frame,n=f.y/384*6+f.x/384,edge=bowEdges[+ult][n];
+ if(!edge)return;
+ const [string,wood,x,h]=edge,y=-h,sy=ult&&n>=18&&n<=21?5:n===9&&!ult?9:2;
+ // Chỉ vẽ phần bên ngoài ô một lần, dùng lại cho hai phe. Không chép cả tấm nhân vật.
+ const canvas=document.createElement('canvas'),left=Math.min(string,x)-9,top=y-8;
+ canvas.width=(ult&&n>=9&&n<=17?424:wood+15)-left;canvas.height=sy+6-top;
+ const d=canvas.getContext('2d');
+ d.translate(-left,-top);d.lineCap='round';d.lineJoin='round';
+ function ink(c,w){d.lineWidth=w;d.strokeStyle=c;d.stroke()}
+ d.beginPath();d.moveTo(string+(string-x)*sy/h,sy);d.lineTo(x,y);
+ ink('#472e20',2.1);
+ const dx=wood-x,bulge=ult ? .19 : .035;
+ d.beginPath();d.moveTo(wood+1,2);
+ d.bezierCurveTo(wood+bulge*dx,y*.56,x+dx*.16,y*.65,x,y);
+ const w=ult&&h>50?10:6.5;
+ ink('#462615',w);
+ const g=d.createLinearGradient(x,y,wood,0);
+ g.addColorStop(0,'#764524');g.addColorStop(.38,'#c1894f');g.addColorStop(1,ult?'#704728':'#623923');
+ ink(g,w*.64);ink('#e0ad72',1.15);
+ d.beginPath();d.moveTo(x+1,y+1);d.lineTo(x-1,y-3);ink('#462918',3.6);
+ // Khi giương lên cao, cán tên cũng vượt qua mép trên trước lúc nhả dây.
+ if(ult&&n>=9&&n<=17){
+  const [ax,angle,len]=[[383,.31,25],[298,.41,92],[282,.47,105],[282,.47,105],
+   [272,.56,108],[270,.59,100],[268,.63,94],[268,.63,94],[268,.63,94]][n-9];
+  d.save();d.translate(ax,0);d.rotate(-angle);d.beginPath();d.moveTo(-3,0);d.lineTo(len,0);
+  ink('#53321e',4.5);ink('#ab7041',2.3);
+  d.beginPath();d.moveTo(len+11,0);d.lineTo(len-3,-4);d.lineTo(len-1,0);d.lineTo(len-3,4);
+  d.closePath();d.fillStyle='#514234';d.fill();d.restore()
  }
- return paintRest(u,{tex:[cache.get(id)],pivot:A.pivot,rel:A.rel},0)
+ const texture=PIXI.Texture.from(canvas);texture.label='cungthu-noicung';
+ bowTips.set(tex,{texture,left,top})
+}
+// Vẽ dưới tranh gốc và đi theo hàng đỉnh trên cùng của lưới khi vai ngả.
+// Chỉ hiện trong đúng lượt render đang dùng ô cung bị cắt.
+const arrangeBow=BQMotion.arrange;
+BQMotion.arrange=function(live,set){
+ // Chừa khe nhỏ cố định trên đầu cung. Nâng thêm khi giương Mưa Tên trước bước xếp HUD.
+ if(!G.skip)for(const u of live){
+  if(u.key!=='cungthu'||u.ghost||!u.bar?.visible||!u.sk)continue;
+  const cast=u.st==='ult'&&starts.get(u);
+  const t=cast?(G.t-cast.t)/cast.rate:0,lift=sm(.09,.42,t)*(1-sm(1.24,1.62,t));
+  set(u.bar,'y',u.bar.y-(16+76*lift)*u.sk*Math.abs(u.c.scale.y))
+ }
+ arrangeBow(live,set);
+ if(G.skip)return;
+ for(const u of live){
+  if(u.key!=='cungthu'||u.ghost||!u.c.visible)continue;
+  const sp=u.spr,tip=sp?.visible&&bowTips.get(sp.texture);
+  if(!tip||sp.parent!==u.c)continue;
+  let layer=bowLayers.get(u);
+  if(!layer||layer.destroyed){
+   layer=new PIXI.Sprite(tip.texture);layer.visible=false;u.c.addChildAt(layer,0);bowLayers.set(u,layer)
+  }
+  const mesh=!sp.renderable&&u.c.children[u.c.getChildIndex(sp)-1];
+  // Lưới 26 × 31 của legs. Lấy cao độ tại cột 18, gần chỗ nối gỗ nhất.
+  const v=mesh?.geometry?.positions;
+  if(!sp.renderable&&(!mesh?.visible||mesh.texture!==sp.texture||!v||v.length<38))continue;
+  const dx=v?v[0]:-384*sp.anchor.x,dy=v?v[37]:-384*sp.anchor.y;
+  layer.texture=tip.texture;layer.tint=sp.tint;layer.alpha=sp.alpha;
+  layer.position.copyFrom(sp.position);layer.scale.copyFrom(sp.scale);
+  layer.pivot.set(-dx-tip.left,-dy-tip.top);
+  layer.rotation=sp.rotation;
+  set(layer,'visible',true)
+ }
+};
+
+function archerPose(u,q,ult){
+ const A=ult?u.S.ult:u.S.attack,release=ult?18:16;
+ if(!A?.tex?.[release])return false;
+ const j=q<1?Math.round((release-1)*q):release+Math.round((A.tex.length-1-release)*sm(1,2,q));
+ bowTip(A.tex[j],ult);
+ return paintRest(u,A,j)
 }
 const joined=new Set(["cungthu","lienchau","tangnhan","songkiem"]);
 const actionPose=new Set(["attack","active","ult","ultVisual"]);
@@ -508,25 +564,14 @@ sprFrame=function(u,dt){
  let frame;
  if(ult){
   frame=ultimate(u,c);
-  // Mở cung bằng bộ khung gốc. Đoạn phát lực vẫn dùng mốc buông dây ô 11.
-  if(u.key==='cungthu'&&frame<4.5&&bowStep(u,u.S.ult,Math.round(frame*2.6),frame/4.4,true))return;
-  if(u.key==='cungthu'&&frame>27&&bowStep(u,u.S.ult,Math.min(29,23+Math.round((frame-27)*2)),(30.5-frame)/3.5,true))return
+  if(u.key==='cungthu'&&archerPose(u,frame<11?frame/11:1+(frame-11)/20,true))return
  }
  else{
   const T=atkLen(u.S,u),h=hitOf(u.S,u);
   const q=u.st==='wind'?cl(u.t/(T*h)):1+cl((u.t/T+(u.st==='recover'?.1:0))/(1-h));
+  if(u.key==='cungthu'&&archerPose(u,q,false))return;
   frame=pose(c,q);
-  if(u.key==='cungthu'){
-   // Hai bộ mới bắt đầu với dây đã kéo. Dùng động tác nâng cung trước khi ngắm.
-   if(q<.58&&bowStep(u,u.S.attack,Math.round(11*sm(.07,.58,q)),q/.58,false))return;
-   if(q<1)frame=c.keys[1]*cl((q-.58)/.42);
-   if(!u.actAnim&&q>1.38&&clips[1]?.frames){
-    // Thu tay từ thế đã nhả dây, tránh kéo cung thêm lần nữa.
-    c=clips[1];frame=lerp(22,31,sm(1.38,1.87,q))
-   }
-   if(u.actAnim&&q>1.58)frame=lerp(22,31,sm(1.58,1.87,q));
-   if(q>1.67&&bowStep(u,u.S.ult,Math.round(25+4*sm(1.67,1.97,q)),(1.97-q)/.30,false))return
-  }else if(u.key==='lienchau'){
+  if(u.key==='lienchau'){
    if(q<.35)frame=c.keys[0]*.35/.65*sm(.12,.35,q);
    if(q>1.57)frame=lerp(pose(c,1.57),u.actAnim?23:24,sm(1.57,1.95,q))
   }
