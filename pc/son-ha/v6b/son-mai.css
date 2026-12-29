@@ -252,6 +252,7 @@ body {font-variant-numeric:tabular-nums}
  filter:drop-shadow(0 0 1px color-mix(in srgb,var(--nen) 80%,transparent))
 }
 /* Bộ hình 384 px chừa lề quanh người: phóng bù để người cao bằng nhau và bàn chân chạm đúng bệ. */
+#game.squad .cell .actor[data-unit=songkiem]{--phong:1.12;--day:.101}
 #game.squad .cell .actor[data-unit=thanco]{--phong:1.12;--day:.062}
 #game.squad .cell .actor[data-unit=thanhdong]{--phong:1.04;--day:.022}
 #game.squad .cell .actor[data-unit=hoaho]{--phong:1.09;--day:.046}

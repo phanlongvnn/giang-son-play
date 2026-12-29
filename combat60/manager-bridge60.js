@@ -521,13 +521,46 @@ async function warmTextures(list,token){
  // (16/12 sau góp ý: chỉ giữ chữ Thắng/Thua + dòng phụ, thẻ Công đầu chuyển sang màn tổng kết) đủ 2 s thì màn mực phủ dần rồi mới gửi BQ60_RESULT. Số liệu chụp ngay lúc G.over nên các nhịp sau không đổi kết quả. Bấm/Enter khi bảng hiện: sang tổng kết ngay.
  function result(){if(reported||!input||!G.over)return;const now=performance.now();
   if(fast){reported=true;send({type:'BQ60_RESULT',result:chupKetQua()});return}
-  if(!endSeq){endSeq={t0:now,snap:chupKetQua(),quick:daBoQua,plate:false,fade:0};if(!endSeq.quick){chopEl.className='';void chopEl.offsetWidth;chopEl.className='on'}}
+  if(!endSeq){
+   const snap=chupKetQua();
+   // Chỉ giữ vị trí sau khi chụp biên nhận, không dừng nhịp idle hay dư chấn. Quân gục vẫn phát hết hoạt ảnh ngã.
+   const standing=G.units.filter(u=>!u.ghost&&u.st!=='dead'&&u.hp>0&&u.spr&&u.S?.idle?.tex?.length)
+    .map(u=>({u,x:u.x,y:u.y,face:u.face,since:u.an==='idle'?u.anT:G.t}));
+   endSeq={t0:now,snap,standing,quick:daBoQua,plate:false,fade:0};
+   drawAll(0);
+   if(!endSeq.quick){chopEl.className='';void chopEl.offsetWidth;chopEl.className='on'}}
   const el=now-endSeq.t0;if(!endSeq.plate&&el>=(endSeq.quick?0:END_PLATE)){endSeq.plate=true;try{showEnd()}catch(e){console.warn(e)}}
   if(!endSeq.fade&&el>=END_WAIT)endSeq.fade=el;if(endSeq.fade){ketMan.className='on';if(el>=endSeq.fade+END_FADE){reported=true;send({type:'BQ60_RESULT',result:endSeq.snap})}}}
  // Iframe nạp sẵn trong #combat-layer[hidden] (display:none) có innerWidth = 0: fit() đặt root.scale = 0, drawAll tính G.cx = 0/0 = NaN,
  // lerp (và bản sao camera riêng của lớp camera tự khung) giữ NaN mãi nên world.pivot = NaN: cả sân (nền + người) không vẽ, chỉ còn HUD ("sân đen").
  // Khi khung chưa có kích thước thì bỏ qua vẽ (lúc đó không có trận nào chạy: trận nạp sẵn đang G.paused, trận quản lý chỉ chạy khi lớp trận hiện) để camera không bao giờ nhận NaN.
- const engineDraw=drawAll;drawAll=function(dt){if(!(innerWidth>0&&innerHeight>0&&root.scale.x>0&&app.screen.width>0))return;return engineDraw(dt)};
+ const engineDraw=drawAll;
+ drawAll=function(dt){
+  if(!(innerWidth>0&&innerHeight>0&&root.scale.x>0&&app.screen.width>0))return;
+  if(!G.over||!endSeq)return engineDraw(dt);
+  for(const {u,x,y,face,since} of endSeq.standing){
+   u.x=x;u.y=y;u.face=face;
+   if(u.st!=='idle')setSt(u,'idle',6);
+   u.jump=u.rot=u.lunge=u.lungeG=u.pz=u.xf=u.flashA=0;
+   u.an='idle';u.anT=since;
+  }
+  engineDraw(dt);
+  // Các chiêu có thể thay sprite sau sprFrame. Giữ đúng vòng idle và bỏ dư ảnh động tác cũ.
+  for(const {u,x,y,face,since} of endSeq.standing){
+   if(u.c.destroyed)continue;
+   const s=u.spr,A=u.S.idle,k=viewScale(y);
+   u.c.position.set(x,y);u.c.scale.set(k*face,k);u.c.rotation=0;
+   u.c.visible=s.visible=s.renderable=true;u.c.alpha=s.alpha=1;
+   u.sp2.alpha=u.sp3.alpha=u.sfl.alpha=0;
+   if(!window.BQKhe?.endPose(u)){
+    const i=Math.floor((G.t-since)*A.n/A.dur)%A.n||0;
+    s.texture=A.tex[i];
+    s.anchor.set(A.ax?.[i]??A.px??A.pivot.x,A.by?.[i]??A.pivot.y);
+    s.scale.set(u.sk*A.rel*(A.rs?.[i]??1));
+   }
+   s.position.set(0,0);s.rotation=0;u.an='idle';
+  }
+ };
  // Nút »/menu "Bỏ qua tới kết quả" đặt G.skip; ×1/×2 đặt G.speed. Mô phỏng luôn chạy bước cố định 1/30 s với G.speed = 1, G.skip = 0
  // (cùng chuỗi ngẫu nhiên runSeeded nên kết quả y như xem thường); cầu nối tự đổi tốc độ thành số bước. Bỏ qua: chạy bước theo ngân sách400ms mỗi khung (150ms ở chế độ đối chiếu)
  // tới khi xong trận (giữ cùng cập nhật lunge/tiêu điểm solo mà điểm ngắm và cinematic của mô phỏng đang đọc), hiện lớp "Đang tính kết quả…". HUD vẽ với tốc độ/bỏ qua người chơi chọn để nút ×2 sáng đúng.

@@ -227,10 +227,10 @@ BQMotion.drawBar=(u,x,y,w)=>{
  BQMotion.gian=(live,set)=>{
   const dt=cl(G.vt-luc,0,.1);luc=G.vt;
   const ds=live.filter(u=>!u.ghost&&u.c.visible&&u.c.alpha>.05).map((u,i)=>{
-   // Giữ độ lệch đã có khi đặt chân. Người đang đi nhường chỗ cho người đứng bắn hoặc húc khiên.
-   const fixed=!!(u.jump||u.air||u.lao||u.apart||u.khoa||u.st==='ult'||u.dm?.vat||u.dm?.bay||u.dm?.sink);
-   const planted=!fixed&&(u.key==='khienmay'||u.key==='cungthu')&&
-     (u.st==='idle'||u.st==='wind'||u.st==='strike'||u.st==='recover')&&u.an!=='move';
+   // Chốt khoảng giãn khi đặt chân. Chỉ người đang đi nhường chỗ trong lúc đồng đội ra đòn.
+   const fixed=!!(u.jump||u.air||u.lao||u.apart||u.khoa||u.dm?.vat||u.dm?.bay||u.dm?.sink);
+   const planted=!fixed&&(u.st==='wind'||u.st==='strike'||u.st==='recover'||u.st==='ult'||
+     (u.st==='idle'&&u.an!=='move'));
    const x=u.c.x+(planted?BQMotion.lech(u):0);
    return {u,i,x0:u.c.x,x,y:u.y,co:fixed||planted}
   });
@@ -243,7 +243,8 @@ BQMotion.drawBar=(u,x,y,w)=>{
    const thieu=can-(b.x-a.x)*ben;if(thieu<=0)continue;
    const pa=a.co?0:b.co?1:.5;a.x-=ben*thieu*pa;b.x+=ben*thieu*(1-pa);
   }
-  const k=1-Math.exp(-9*dt);
+  // Giữ khoảng cách đang thấy khi chốt trận, kể cả khi đồng đội vừa ngã.
+  const k=G.over?0:1-Math.exp(-9*dt);
   for(const q of ds){const cu=lech.get(q.u)||0,moi=lerp(cu,cl(q.x-q.x0,-TRAN,TRAN),k);lech.set(q.u,Math.abs(moi)<.05?0:moi)}
   for(const {u} of ds){const dx=lech.get(u);if(!dx)continue;
    for(const o of [u.c,u.rg,u.sh,u.mark,u.bar,u.stg,u.ov,u.stunC,u.st3,u.bqLop,...Object.values(u.vbFx||{})])if(o&&!o.destroyed)set(o,'x',o.x+dx);
@@ -700,7 +701,7 @@ if(BQMotion.force){
   if(i===0&&u.tgt){
    const old=bash.get(u),goal=j<10||!old?K.contact(u,u.tgt):old.goal;
    const back=heel[j],travel=Math.min(1,back/59);
-   bash.set(u,{goal,back,x:goal.dx*travel,y:goal.dy*travel})
+   bash.set(u,{goal,frame:j,back,x:goal.dx*travel,y:goal.dy*travel})
   }else bash.delete(u);
   for(const o of [u.spr,u.sfl,u.sp2]){o.texture=K.frames[i][j];o.anchor.set(d.x,d.y);o.scale.set(u.sk*d.rel)}
   u.sp2.alpha=0;u.sp3.alpha=0;K.seen[i]++;
@@ -809,10 +810,16 @@ if(BQMotion.force){
   const r=a*Math.max(1-sm(250,328,y),sm(50,140,dx)*(1-sm(290,382,y)));
   return [200+dx*Math.cos(r)-dy*Math.sin(r)-4,225+dx*Math.sin(r)+dy*Math.cos(r)-80]
  }
+ const angles=K.angles=new WeakMap();
  let pose;
  function angled(j,a){
   pose??=GD.rig(K.frames[1][0].source,{frames:Object.values(BQMotion.spearData[1].atlas.frames)},tilt);
-  return pose(j,a)||K.frames[1][j];
+  const tex=pose(j,a);
+  if(!tex)return K.frames[1][j];
+  // GD.rig tái dùng RenderTexture. Cập nhật cả điểm nối mũi giáo khi đổi ô hoặc góc.
+  const old=angles.get(tex);
+  if(!old||old.j!==j||old.a!==a)angles.set(tex,{j,a,tilt});
+  return tex;
  }
  for(let i=0;i<3;i++){
   BQAmThanh.AM['spear'+i]={cach:.025,g:[.56,.77,.86][i],f:B=>{
@@ -1234,6 +1241,7 @@ BQMotion.arrange=function(live,set){
  const t=G.vt,dt=min(.05,max(0,t-last));last=t;
  ground.clear();air.clear();
  for(const u of live){
+ if(G.over)break;
  const s=state(u),c=u.c,d=u.face,q=t*3.9+s.phase,walk=u.st==='move',ranged=rangedKeys.has(u.key);
 
  const dx=u.x-s.x,dist=Math.hypot(dx,u.y-s.y),prevX=s.x,prevY=s.y;
@@ -1354,6 +1362,7 @@ BQMotion.arrange=function(live,set){
  }
  return r
  };
+ const shieldBasis=new PIXI.Matrix();
  // Split the support and stepping feet below the hips. Torso follows the hips with a separate shoulder arc.
  function legs(u,s,sp,id,step,lift,body,brace,pitch,twist,plant,set){
   if(!sp?.visible||!sp.renderable||sp.alpha<.025||sp.parent!==u.c)return;
@@ -1370,18 +1379,44 @@ BQMotion.arrange=function(live,set){
   if(!sx||!sy)return;
   const v=m.geometry.positions;
   const shield=!!plant;
-  // Bù bước lao của thân, chặn độ gập khi mục tiêu ở chéo hàng.
-  const heelX=shield?cl(plant.back*sx-u.face*plant.x,-32*sx,32*sx):0;
-  const heelY=shield?cl(plant.back*(5/59)*sy-plant.y,-24*sy,24*sy):0;
+  // Bù đủ độ lùi trong ô vẽ và bước lao đã giới hạn ở K.contact. Chia độ gập tới hông.
+  const heelX=shield?plant.back*sx-u.face*plant.x:0;
+  const heelY=shield?plant.back*(5/59)*sy-plant.y:0;
+  // Ô 384 × 384 của khienmay_0. Giữ cả ô lưới bao mép khiên, kể cả lúc xoay cạnh.
+  // Khi húc, khiên ở bên phải ảnh gốc trước khi lật phe. Không truyền lực ghì gót vào nan mây.
+  const j=plant?.frame,ram=shield&&tex.label==='km-0-'+j;
+  const rimCol=j>=10&&j<=23?15:j===24?14:j>=8&&j<=25?13:12;
+  const rimRow=j>=5&&j<=25?23:24;
+  const rigidX=body+pitch;
+  const rigidY=brace+Math.min(0,heelY+12*sy);
+  // Khi vừa trúng đòn, người và ảnh có thể xoay khác nhau. Trực chuẩn hóa hai trục
+  // theo chiều ngang thực để mặt khiên chỉ xoay và phóng đều, kể cả khi lật hướng.
+  let shear=0,stretch=0;
+  if(ram){
+   const {a,b,c,d}=sp.getGlobalTransform(shieldBasis),area=Math.abs(a*d-b*c);
+   if(area>1e-6){shear=(a*c+b*d)/area;stretch=(a*a+b*b)/area-1}
+  }
+  // Gót sau làm trụ. Chân trước chạm đất ở ô 10 (gót lùi 37 px).
+  // Khi mục tiêu sát người, đặt chân gần hơn ngay từ lúc chạm đất và giữ đến lúc nhấc.
+  const shortStep=ram?cl(43*sx-u.face*plant.goal.dx,0,44*sx)*sm(0,37,plant.back):0;
   for(let y=0,k=0;y<=30;y++)for(let x=0;x<=25;x++){
    const a=w*x/25-ax,b=h*y/30-ay,X=a*sx,Y=-b*sy;
-   const leg=1-sm(10,106,Y),upper=sm(32,170,Y),lead=sm(-26,26,X);
+   const leg=1-sm(10,shield?145:106,Y),upper=sm(32,170,Y),lead=sm(-26,26,X);
    let plantar=step*(.035+.965*lead),rise=-lift*lead;
-   if(shield&&leg>0){plantar=heelX;rise=heelY}
+   if(shield&&leg>0){
+    plantar=heelX-shortStep*sm(184-plant.back,230,a+ax);
+    rise=heelY
+   }
    const lean=body+pitch*upper;
-   const dx=plantar*leg+lean*(1-leg);
+   let dx=plantar*leg+lean*(1-leg);
    // Rigid torso above the belt. The knee absorbs the change in height.
-   const dy=rise*leg+brace*sm(12,82,Y)+twist*sm(68,124,Y)*X/98;
+   let dy=rise*leg+brace*sm(12,82,Y)+twist*sm(68,124,Y)*X/98;
+   if(ram&&x>rimCol-9&&y<27){
+    const lock=sm(rimCol-9,rimCol,x)*(1-sm(rimRow,27,y)),fromCenter=b+ay-220;
+    // Bù cả độ nén dọc của thân quanh tâm khiên. Hàng 27 trở xuống chỉ do chân điều khiển.
+    dx=lerp(dx,rigidX-fromCenter*shear*sx,lock);
+    dy=lerp(dy,rigidY+fromCenter*stretch*sy,lock);
+   }
    v[k++]=a+dx/sx;v[k++]=b+dy/sy;
   }
   m.geometry.getBuffer('aPosition').update();
@@ -1390,7 +1425,7 @@ BQMotion.arrange=function(live,set){
  const prior=BQMotion.arrange;
  BQMotion.arrange=function(live,set){
  prior(live,set);
- if(G.skip)return;
+ if(G.skip||G.over)return;
  finish(set);
  for(const u of live){
   if(!ok(u)||!u.spr||!u.c.visible)continue;
@@ -1442,4 +1477,144 @@ BQMotion.arrange=function(live,set){
   [u.spr,u.sp2,u.sp3,u.sfl].forEach((sp,i)=>legs(u,s,sp,i,s.step,lift,body,bend,pitch,twist,plant,set));
  }
  }
+})();
+
+// Phần vũ khí vượt mép ô atlas. Tọa độ theo ô gốc, trước khi lật phe, nghiêng giáo và uốn thân.
+// Mỗi mảnh đi từ (x,y) ra ngoài theo (dx,dy). Nằm sau tranh gốc, chồng 3 px tại mối nối.
+(()=>{
+ const poses=new Map(),layers=new WeakMap();
+ function add(key,x,y,dx,dy,len,w,type='blade'){
+  let row=poses.get(key);
+  if(!row)poses.set(key,row=[]);
+  row.push({x,y,dx,dy,len,w,type});
+ }
+ function series(prefix,start,parts){
+  parts.forEach((part,i)=>add(prefix+(i+start),...part));
+ }
+ // Giáo Dài. Đầu gỗ ở phía sau khi lấy đà, mũi thép ở phía trước khi đâm.
+ series('spear-1-',4,[[0,272,-1,.25,9,6,'wood'],[0,249,-1,.14,26,6,'wood'],
+  [0,231,-1,.07,37,7,'wood'],[0,219,-1,.02,25,7,'wood']]);
+ [24,46,61,68,67,63,59,56,54,53,52,51,49,45,34,10].forEach((len,i)=>
+  add('spear-1-'+(8+i),512,i===0?210:i===15?204:208.5,1,i===0?.07:i===15?-.06:0,len,i===15?4:8,'spear'));
+ series('spear-2-',8,[[115,0,-.34,-1,29,7,'wood'],[164,0,.04,-1,53,7,'wood'],
+  [186,0,.18,-1,56,7,'wood'],[230,0,.53,-1,31,7,'wood'],[0,196,-1,.62,20,6,'spear']]);
+ series('spear-2-',14,[[107,0,-1.52,-1,46,7,'spear'],[247,0,-.27,-1,86,7,'spear']]);
+ series('autosp-',37,[[512,299,1,0,10,7,'wood'],[512,342,1,.2,13,8,'wood']]);
+
+ // Nông Binh. Ô còn nguyên cán cần cả lưỡi cuốc; ô đã có lưỡi chỉ nối phần mép sắt.
+ series('farm-0-',9,[[237,0,.4,-1,19,10,'hoe'],[209,0,.24,-1,35,9,'hoe'],
+  [165,0,-.07,-1,30,9,'hoe'],[122,0,-.32,-1,18,18,'edge'],[103,0,-.46,-1,8,21,'edge']]);
+ add('farm-0-23',512,259,1,.08,6,10,'edge');
+ series('farm-1-',5,[[253,0,-.35,-1,30,10,'hoe'],[253,0,-.35,-1,30,10,'hoe'],
+  [186,0,-1.4,-1,27,10,'hoe'],[155,0,-.42,-1,31,18,'edge'],
+  [127,0,-.12,-1,16,26,'edge'],[127,0,-.12,-1,16,26,'edge'],
+  [363,0,.91,-1,10,10,'wood'],[133,0,-.2,-1,13,24,'edge'],
+  [133,0,-.2,-1,13,24,'edge'],[180,0,-2.4,-1,28,13,'edge'],
+  [263,0,-.85,-1,25,9,'hoe'],[364,0,.08,-1,38,11,'hoe']]);
+
+ // Bùi Khê. Lúc lật cổ tay, hai lưỡi qua mép trên ở hai góc khác nhau.
+ series('bk-jump-a-',6,[[384,290,1,.64,17,3],[384,275,1,.55,30,3],
+  [384,245,1,.44,31,3],[384,197,1,.04,28,3],[384,68,.63,-1,32,5]]);
+ series('bk-jump-a-',11,[[322,63,.24,-1,112,6],[320,0,.035,-1,87,6],
+  [303,7,-.36,-1,113,7],[270,2,-1,-.57,117,7],[157,0,-1,-.09,28,5]]);
+ series('bk-jump-a-',11,[[366,0,.26,-1,36,5],[329,0,-.18,-1,67,5],
+  [317,20,-.63,-1,112,6],[288,12,-1,-.39,111,6]]);
+ series('bk-jump-a-',25,[[127,0,-1,-.25,19,7],[222,0,-.82,-1,63,9],[272,0,-.33,-1,48,7]]);
+ [325,297,292,290,290,296].forEach((y,i)=>add('bk-jump-a-'+(33+i),0,y,-1,.76,[6,14,20,22,18,9][i],3));
+ [198,164,134,104].forEach((y,i)=>add('bk-jump-a-'+(42+i),384,y,1,[.12,-.08,-.26,-.48][i],[18,23,19,9][i],6));
+ series('bk-turbo-',4,[[0,269,-1,.92,13,5],[0,240,-1,.96,19,5],[0,208,-1,1,12,5]]);
+ series('bk-turbo-',8,[[384,119,1,-.49,26,6],[384,155,1,-.2,35,6]]);
+ series('bk-turbo-',11,[[163,0,-1,-.36,41,6],[271,0,-.49,-1,48,7],[366,0,.31,-1,11,6]]);
+ [149,205,217,220,222,220,223,236].forEach((y,i)=>
+  add('bk-turbo-'+(14+i),384,y,1,[-.31,.3,.39,.42,.51,.47,.51,.44][i],[60,51,46,45,45,43,36,19][i],7));
+ [66,80,84,86,84,74,66,50,40].forEach((y,i)=>
+  add('bk-turbo-'+(25+i),384,y,1,[-.7,-.57,-.49,-.45,-.49,-.6,-.69,-.83,-.91][i],[48,63,66,67,65,61,53,34,17][i],6));
+ [284,279,282,288].forEach((y,i)=>add('bk-turbo-'+(28+i),0,y,-1,.95,[9,16,14,8][i],4));
+ series('bk-lien-b-',8,[[384,106,1,-.45,28,5],[384,148,1,-.19,36,5]]);
+ series('bk-lien-b-',8,[[0,303,-1,1.26,8,3],[0,297,-1,1.15,11,4]]);
+ series('bk-lien-b-',15,[[384,72,1,-.22,14,4],[384,44,1,-.43,22,5]]);
+
+ // Mỗi mẫu chỉ dựng một lần khi thực nạp. Dùng chung giữa hai phe.
+ function shape({type,len:L,w}){
+  const g=new PIXI.GraphicsContext(),r=w/2;
+  const poly=(points,c)=>g.poly(points).fill(c);
+  if(type==='wood'||type==='hoe'||type==='spear'){
+   const end=type==='spear'?Math.max(0,L-41):L;
+   poly([-3,-r,end,-r,end+2,0,end,r,-3,r],0x563821);
+   poly([-3,-r*.68,end,-r*.65,end,.5*r,-3,.53*r],type==='hoe'?0xcd9054:0xa68259);
+   poly([-3,-r*.7,end,-r*.72,end,-r*.31,-3,-r*.37],0xe4bd83);
+   if(type==='wood')poly([end-4,-r,end,-r,end,r,end-4,r],0x65452a);
+   if(type==='hoe'){
+    poly([L-10,-3,L+6,-4,L+7,14,L-10,14],0x503627);
+    poly([L-9,1,L+4,0,L+13,48,L-16,50,L-14,24],0x493629);
+    poly([L-7,5,L+3,4,L+10,43,L-13,46,L-11,24],0x89573d);
+    poly([L-6,8,L+1,9,L+6,42,L-5,44],0xab704c);
+    poly([L-13,42,L+10,39,L+12,47,L-15,49],0xa69a7f);
+    poly([L-15,47,L+12,45,L+12,48,L-15,50],0xddd1b0);
+   }
+   if(type==='spear'){
+    const x=end-3,h=Math.min(7,L*.22);
+    poly([x,-r,x+10,-h,L,0,x+10,h,x,r],0x574d3b);
+    poly([x,-r*.6,x+10,-h*.76,L,0,x,1],0xffefc3);
+    poly([x,1,L,0,x+10,h*.75,x,r*.6],0xadaea2);
+    if(end>4)poly([x-3,-r-1,x+1,-r-1,x+1,r+1,x-3,r+1],0xddaf60);
+   }
+  }else if(type==='edge'){
+   poly([-3,-r,L-1,-r*.96,L,r*.9,-3,r],0x4e392a);
+   poly([-3,-r*.86,L-4,-r*.86,L-3,r*.82,-3,r*.84],0x88654d);
+   poly([L-5,-r,L,-r,L,r,L-4,r],0xd2c4aa);
+  }else{
+   poly([-3,-r,L*.84,-r*.64,L,0,L*.84,r*.64,-3,r],0x725b51);
+   poly([-3,-r*.84,L*.85,-r*.52,L,0,-3,.35],0xfff6dc);
+   poly([-3,.35,L,0,L*.84,r*.53,-3,r*.84],0xb5aaa0);
+  }
+  return g;
+ }
+ // Lấy điểm nối theo đúng lưới 26 × 31 của legs khi thân nghiêng.
+ function joint(sp,v,x,y){
+  const w=sp.texture.width,h=sp.texture.height;
+  if(!v)return [x-sp.anchor.x*w,y-sp.anchor.y*h];
+  const gx=cl(x/w)*25,gy=cl(y/h)*30,i=Math.min(24,Math.floor(gx)),j=Math.min(29,Math.floor(gy));
+  const k=2*(26*j+i),fx=gx-i,fy=gy-j;
+  const at=n=>lerp(lerp(v[n],v[n+2],fx),lerp(v[n+52],v[n+54],fx),fy);
+  return [at(k),at(k+1)];
+ }
+ const prior=BQMotion.arrange;
+ BQMotion.arrange=function(live,set){
+  // Chừa chỗ cho lưỡi cuốc ngay từ lúc đứng, tránh đẩy thanh máu lên xuống theo từng ô.
+  if(!G.skip)for(const u of live)if(u.key==='nongbinh'&&u.bar?.visible&&u.sk)
+   set(u.bar,'y',u.bar.y-32*u.sk*Math.abs(u.c.scale.y));
+  prior(live,set);
+  if(G.skip)return;
+  for(const u of live){
+   const sp=u.spr;
+   if(!u.c.visible||!sp?.visible||sp.parent!==u.c||sp.alpha<.025)continue;
+   const tex=sp.texture,angle=u.key==='giaodai'&&BQMotion.spear.angles.get(tex);
+   const row=poses.get(angle?'spear-1-'+angle.j:tex.label);
+   if(!row||tex.label?.startsWith('autosp-')&&u.key!=='tangnhan')continue;
+   const mesh=!sp.renderable&&u.c.children[u.c.getChildIndex(sp)-1],v=mesh?.geometry?.positions;
+   if(!sp.renderable&&(!mesh?.visible||mesh.texture!==tex||v?.length!==1612))continue;
+   let layer=layers.get(u);
+   if(!layer||layer.destroyed){
+    layer=new PIXI.Container();layer.label='noi-vu-khi';layer.visible=false;
+    u.c.addChildAt(layer,0);layers.set(u,layer);
+   }
+   layer.position.copyFrom(sp.position);layer.scale.copyFrom(sp.scale);layer.skew.copyFrom(sp.skew);
+   layer.rotation=sp.rotation;layer.alpha=sp.alpha;layer.tint=sp.tint;
+   for(const child of layer.children)child.visible=false;
+   for(let i=0;i<row.length;i++){
+    const p=row[i];
+    let {x,y,dx,dy}=p;
+    if(angle){
+     const {tilt,j,a}=angle,[tx,ty]=tilt(x,y,j,a),[sx,sy]=tilt(x-10*dx,y-10*dy,j,a);
+     dx=tx-sx;dy=ty-sy;x=tx+20;y=ty+60;
+    }
+    const [ax,ay]=joint(sp,v,x,y);
+    p.ink??=shape(p);
+    const g=layer.children[i]||layer.addChild(new PIXI.Graphics(p.ink));
+    g.context=p.ink;g.visible=true;g.position.set(ax,ay);g.rotation=Math.atan2(dy,dx);
+   }
+   set(layer,'visible',true);
+  }
+ };
 })();

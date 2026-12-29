@@ -159,7 +159,7 @@ function arenaReady(){
 function makeArena(can){
  arenaFrame=document.createElement('iframe')
  arenaFrame.title='Trận đấu'+(game?' · '+game.name:'')
- arenaFrame.src='../../../combat60/index.html?v=6fabd16f&intro=0&manager=1&mix=B&can='+can
+ arenaFrame.src='../../../combat60/index.html?v=be77ed20&intro=0&manager=1&mix=B&can='+can
  // Render only in the V6B arena. The shared engine and bridge stay untouched.
  arenaFrame.v6Art=Object.fromEntries(Q.D.catalog.map(({unitTypeId:key})=>{
   const prefix=(dossiers[key]?'':'gs-')+'skill-'+key+'-'

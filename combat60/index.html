@@ -488,7 +488,12 @@ function unitTick(u,dt){const d=u.d,hs=haste(u);
   if(u.stun>0){u.stun-=dt;return}
   if(u.st==='ult'){u.t+=dt;return}
   u.cd-=dt*hs*(window.BQCombo?.rate(u)??1);u.t+=dt*hs;if(!u.tgt||u.tgt.st==='dead'||(G.mark[u.side]&&G.mark[u.side]!==u.tgt))u.tgt=pickTgt(u);const t=u.tgt;
-  if(!t){if(window.BQTactics?.motion(u,dt,hs))return;if(u.st!=='idle')setSt(u,'idle',6);return}
+  if(!t){
+    // Sau đòn cuối, bước về vị trí cũ sẽ luân phiên bật tư thế lấy đà và đứng yên.
+    if(!G.over&&window.BQTactics?.motion(u,dt,hs))return;
+    if(u.st!=='idle')setSt(u,'idle',6);
+    return
+  }
   // A few pixels around the same x must not mirror the sprite every frame.
   if(u.st!=='wind'&&u.st!=='strike'&&u.st!=='recover'&&Math.abs(t.x-u.x)>16)u.face=Math.sign(t.x-u.x);
   const dd=dist(u,t),k=d.kind,AT=u.S?atkLen(u.S,u):0,W0=AT?AT*hitOf(u.S,u):k==='melee'?.24:k==='ranged'?.42:.5,S0=AT?AT*.1:k==='melee'?.09:.1,R0=AT?AT-W0-S0:.3;
@@ -16586,7 +16591,7 @@ const impactTimes=[];
 </script>
 <script src="chan-bong.js"></script>
 <script src="dien-hoat-data.js"></script>
-<script src="dien-hoat.js?v=6fabd16f"></script>
+<script src="dien-hoat.js?v=be77ed20"></script>
 <script>/* Clip chiêu nặng: chỉ nạp loại quân của trận (?can), loại khác nạp khi BQArt.ensure gọi. */(()=>{const files=["thanhdong","thaythuoc","trongtran","dovat","hoaho","thanco","nguoinhai","lienchau","codong","cungthu"],need=window.BQArt?.need;window.BQClips=window.BQClips||{};window.BQClipFiles=files;for(const k of files)if(!need||need.has(k))document.write('<script src="dong-tac-'+k+'.js"><\/script>')})()</script>
 <script src="dong-tac.js?v=6fabd16f"></script>
 <script>
@@ -18159,4 +18164,4 @@ window.BQ16Ready=Promise.all([
 })();
 
 </script>
-<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=w5"></script><script src="tuyet-hoc.js?v=w5"></script><script src="khe.js?v=w5"></script></body></html>
+<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=be77ed20"></script><script src="tuyet-hoc.js?v=w5"></script><script src="khe.js?v=be77ed20"></script></body></html>

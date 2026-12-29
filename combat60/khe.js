@@ -44,6 +44,8 @@ for(const [k,im] of imgs){
    const ctx=art.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
    for(const [i,{x,y,w,h}] of Object.values(sheets[k]).entries()){
     if(k==='lien-b'&&(i<12||i>34))continue;
+    // Hai ô chém có quạt sáng rộng. Ở các ô khác, vùng màu bạc là chính lưỡi kiếm.
+    if(k==='jump-a'&&i!==29&&i!==30)continue;
     const p=ctx.getImageData(x,y,w,h),d=p.data;
     for(let j=0;j<d.length;j+=4){
      const r=d[j],g=d[j+1],b=d[j+2];
@@ -103,6 +105,7 @@ window.BQKhe={load,noAccent:false,active:()=>actors.length>0,
   tick(dt)
   for(const a of actors)a.afterTick()
  },
+ endPose(u){return actors.some(a=>a.endPose(u))},
  render(set){for(const a of actors)a.render(set)}
 }
 function actor(h,cards,all){
@@ -1262,7 +1265,15 @@ function before(){
  if(s)play()
  if(s){G.stop=0;G.slow=1/30}
 }
-return {before,afterTick(){decorate();f++},render(set){drawFx?.(set)},dispose(){
+return {before,afterTick(){decorate();f++},render(set){drawFx?.(set)},endPose(u){
+ if(u!==h||!opt.clips?.idle)return false;
+ const c=opt.clips.idle;
+ KheArt=null;drawFx=null;shade.alpha=0;
+ const i=Math.round(lerp(c.lo,c.hi,(G.t%c.duration)/c.duration));
+ footPose(u,c.sheet,i,c.scale,359,216,22);
+ u.bar.pivot.set(0,0);
+ return true
+},dispose(){
  sprFrame=raw;hurt=oldHurt;cleanse=oldClean;castAct=cast0;unitTick=tick0;ULT.songkiem=baseUlt;window.cineSlow=slow;
  BQSongKiemUltArt.frame=oldFrame;cutIn=oldCut;tryUlt=oldTry;addSt=oldAdd
  Object.assign(BQBladeFX,bladeFns)

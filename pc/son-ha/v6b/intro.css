@@ -112,6 +112,8 @@ dialog.guide .actions button{padding-inline:.72em}
 .practice .practiceCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;padding:.75em .45em;position:relative;min-width:0;min-height:0}
 .practice .practiceCard b{font:700 var(--c4) var(--serif)}
 .practiceArt{width:100%;height:55%;min-height:0;position:relative;background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--dong) 22%,transparent),transparent 72%)}
+.practiceArt:has(.actor[data-unit=songkiem]){container-type:size}
+.practiceArt .actor[data-unit=songkiem]{height:min(110%,100cqw);bottom:max(-10%,-9cqw)}
 .practiceCard > i{display:none}
 .practice .practiceCard.picked{background:linear-gradient(var(--nga),var(--giay-3));outline:3px solid var(--ngoc);outline-offset:-3px;box-shadow:none}
 .practice .practiceCard.picked > i{position:absolute;display:grid;place-items:center;top:.5em;right:.5em;background:var(--ngoc);color:var(--nga);border-radius:50%;height:1.7em;width:1.7em;font-size:var(--c4)}
