@@ -23,7 +23,21 @@ const GSRank=(()=>{
  const level=u=>u.level??Q.level(u)
  const avg=t=>(t.units.reduce((n,u)=>n+level(u),0)/t.units.length).toLocaleString('vi-VN',{maximumFractionDigits:1})
  const strip=t=>'<div class="facesP n'+t.units.length+'">'+t.units.map(u=>'<div class="oneP">'+face(u.key)+'<b>'+level(u)+'</b></div>').join('')+'</div>'
- const place=x=>x?.games?'Hạng '+x.pos:'Chưa xếp hạng'
+  const leagues=['Đồng','Bạc','Vàng','Bạch Kim','Kim Cương','Cao Thủ','Bá Chủ']
+ const division=score=>Math.min(6,Math.max(0,Math.floor((score-1000)/100)))
+ const league=score=>leagues[division(score)]
+ function progress(score){
+  const i=division(score),next=1100+100*i
+  if(i===6)return ''
+  return '<div class="climbP"><div><i style="width:'+Math.max(0,score-next+100)+'%"></i></div>Còn '+(next-score)+' điểm lên '+leagues[i+1]+'</div>'
+ }
+ function change(old,points){
+  if(!old)return ''
+  const i=division(old.score),j=division(old.score+points)
+  if(i===j)return label(leagues[j])
+  return '<div class="tierShiftP '+(j<i?'down':'')+'">'+(j>i?'Thăng bậc':'Xuống bậc')+' · '+leagues[j]+'</div>'
+ }
+ const place=x=>x?.games||x?.cpu?'Hạng '+x.pos:'Chưa xếp hạng'
  function nav(){
   const locked=game.season<4
   return b('<span class="rankIcon" aria-hidden="true">⚔</span>PvP'+(locked?'<img src="gs-lock.webp" alt="Đã khóa" width="15">':GSPhim.kbd('pvp')),'GSRank.open()','rankNav',locked?'Mở từ mùa 4':'Đấu xếp hạng')
@@ -86,9 +100,9 @@ const GSRank=(()=>{
  const accountLink=()=>GSCloud.active?'':btn('Đăng xuất','logout()','rankExit')
  const findBtn=()=>board.locked?'':btn(board.remaining?'Tìm trận':'Hết lượt hôm nay',board.remaining?'find()':'','red')
  function ranks(data,limit){
-  return '<div class="ladderP"><div class="lrP columns"><span>Hạng</span><span>Phủ</span><span>Thắng</span><span>Điểm</span></div>'+data.players.slice(0,limit).map((x,i)=>{
+  return '<div class="ladderP"><div class="lrP columns"><span>Hạng</span><span>Phủ</span><span>Bậc</span><span>Điểm</span></div>'+data.players.slice(0,limit).map((x,i)=>{
    const own=x.pid===board.pid
-   return '<div role="button" tabindex="0" class="lrP '+(own?'my':'')+'" data-player="'+i+'"><div><b class="placeP '+(x.games?'pl'+(x.pos-1):'')+'">'+(x.games?x.pos:'—')+'</b></div><div>'+seal(own?0:mark(x.name))+'<span>'+attr(x.name)+'</span>'+(own?'<small>Bạn</small>':'')+'</div><span>'+x.wins+'</span><strong>'+fmt(x.score)+'</strong></div>'
+   return '<div role="button" tabindex="0" class="lrP '+(own?'my':'')+'" data-player="'+i+'"><div><b class="placeP '+(x.cpu||x.games?'pl'+(x.pos-1):'')+'">'+(x.cpu||x.games?x.pos:'—')+'</b></div><div>'+seal(own?0:mark(x.name))+'<span>'+attr(x.name)+'</span>'+(own?'<small>Bạn</small>':x.cpu?'<small>Máy</small>':'')+'</div><span class="tierP t'+division(x.score)+'">'+league(x.score)+'</span><strong>'+fmt(x.score)+'</strong></div>'
   }).join('')+'</div>'
  }
  function bindRows(fn){
@@ -99,24 +113,28 @@ const GSRank=(()=>{
   if(!t&&!locked)return entry()
   const team=locked?note('Tuần này bạn đã đăng đội từ phủ khác.'):club(t.name,plans[t.plan])+strip(t)+'<div class="powerP">'+label('Lực chiến')+'<strong>'+fmt(t.power)+'</strong></div>'
   const claim='<div class="claimP">'+chest(false)+'<div><strong>'+(due!=null?'Rương hạng '+prizePos:'Rương tuần')+'</strong><span>'+(due!=null?'Chưa nhận':'Chốt 0h thứ Hai')+'</span></div>'+btn('Thưởng tuần','tiers()','tiersUX')+(due!=null?btn('Nhận','claim()','jade'):'')+'</div>'
-  screen(2,'<div class="duoP">'+hero('<div class="heroCopy">'+label('XẾP HẠNG TUẦN　 /　 '+n+'v'+n)+'<div class="huge">'+place(me)+'</div><div class="valueP">'+fmt(me?.score)+' <span>điểm</span></div></div><div class="bottomP"><div><b>'+left+' / 5</b> lượt hôm nay</div><div class="ticksP">'+Array.from({length:5},(_,i)=>'<i class="'+(i<left?'on':'')+'"></i>').join('')+'</div></div>','arenaP')+paper('<div class="squadP">'+team+'</div>','lowP')+'</div>'+paper(head('BXH tuần',btn('Xem BXH ›','ladder()'))+ranks(board,5)+claim,'highP'),
+  screen(2,'<div class="duoP">'+hero('<div class="heroCopy">'+label(place(me)+'　 /　 '+n+'v'+n)+'<div class="huge">'+league(me.score)+'</div><div class="valueP">'+fmt(me.score)+' <span>điểm</span></div>'+progress(me.score)+'</div><div class="bottomP"><div><b>'+left+' / 5</b> lượt hôm nay</div><div class="ticksP">'+Array.from({length:5},(_,i)=>'<i class="'+(i<left?'on':'')+'"></i>').join('')+'</div></div>','arenaP')+paper('<div class="squadP">'+team+'</div>','lowP')+'</div>'+paper(head('BXH tuần',btn('Xem BXH ›','ladder()'))+ranks(board,5)+claim,'highP'),
     (locked?'':btn('Cập nhật đội','entry()'))+(board.last?btn('Trận gần nhất','recent()'):'')+accountLink(),findBtn())
   if(!locked)root.querySelector('.squadP').onclick=entry
   bindRows(i=>showPage(board,i))
  }
  function ladder(page=0){perform(async current=>{
-  const data=await post('board',{page})
-  if(current())showPage(data,0)
+  const data=await post('board',{page:page===-1?'mine':page})
+  if(current())showPage(data,page===-1?Math.max(0,data.players.findIndex(x=>x.pid===data.pid)):0)
  })}
  function showPage(data,i){
   const pages=Math.max(1,Math.ceil(data.total/6))
-  const pager='<div class="pagerP">'+btn('‹',data.page?'ladder('+(data.page-1)+')':'')+' '+(data.page+1)+' / '+pages+' '+btn('›',data.more?'ladder('+(data.page+1)+')':'')+'</div>'
+  const pager='<div class="pagerP">'+btn('Đầu bảng',data.page?'ladder()':'')+
+   btn('‹',data.page?'ladder('+(data.page-1)+')':'')+
+   '<select aria-label="Trang xếp hạng">'+Array.from({length:pages},(_,j)=>'<option value="'+j+'" '+(j===data.page?'selected':'')+'>'+(j+1)+' / '+pages+'</option>').join('')+'</select>'+
+   btn('›',data.more?'ladder('+(data.page+1)+')':'')+btn('Hạng của tôi',data.me?'ladder(-1)':'','jade')+'</div>'
   screen(6,paper(head('BXH tuần',data.n+'v'+data.n+' · '+data.total+' phủ')+ranks(data,6)+pager,'boardP')+hero('','rivalP'),back()+btn('Thưởng tuần','tiers()'),findBtn())
+  root.querySelector('.pagerP select').onchange=e=>ladder(Number(e.target.value))
   function select(index){
    const x=data.players[index]
    if(!x)return
    all('[data-player]').forEach(el=>el.classList.toggle('chosen',+el.dataset.player===index))
-   root.querySelector('.rivalP').innerHTML='<div class="crestTop">'+flag(x.pid===board.pid?0:mark(x.name))+label(place(x)+'　 /　 '+fmt(x.score)+' điểm')+'<div class="bigName">'+attr(x.name)+'</div></div><div class="slateP">'+strip(x.team)+stats([['Thắng',x.wins],['Hòa',x.draws],['Thua',x.games-x.draws-x.wins]])+line('Lực chiến',fmt(x.power))+'</div>'
+   root.querySelector('.rivalP').innerHTML='<div class="crestTop">'+flag(x.pid===board.pid?0:mark(x.name))+label(place(x)+' · '+league(x.score)+' · '+fmt(x.score)+' điểm')+'<div class="bigName">'+attr(x.name)+'</div></div><div class="slateP">'+strip(x.team)+(x.cpu?line('Đối thủ','Đội máy'):stats([['Thắng',x.wins],['Hòa',x.draws],['Thua',x.games-x.draws-x.wins]]))+line('Lực chiến',fmt(x.power))+'</div>'
   }
   bindRows(select);select(i)
  }
@@ -217,7 +235,7 @@ const GSRank=(()=>{
   match=x
   const wings=[x.own,x.team].map((t,i)=>{
    const u=t.units.find(v=>v.captain)||t.units[0]
-   return '<div class="wing wing'+i+'">'+face(u.key,'champ')+'<div class="introP">'+seal(i?mark(x.name):0)+'<div class="bigName">'+attr(i?x.name:board.mine.name)+'</div><div class="tagP">'+(i?x.cpu?'Đội máy':'Người chơi':place(board.me)+' · '+fmt(board.me.score)+' điểm')+'</div><div class="strengthP"><span>Lực chiến</span><b>'+fmt(x.values[i])+'</b></div></div></div>'
+   return '<div class="wing wing'+i+'">'+face(u.key,'champ')+'<div class="introP">'+seal(i?mark(x.name):0)+'<div class="bigName">'+attr(i?x.name:board.mine.name)+'</div><div class="tagP">'+(i?(x.cpu?'Đội máy':'Người chơi')+(x.score!=null?' · '+league(x.score)+' · '+fmt(x.score):''):league(board.me.score)+' · '+fmt(board.me.score)+' điểm')+'</div><div class="strengthP"><span>Lực chiến</span><b>'+fmt(x.values[i])+'</b></div></div></div>'
   }).join('')
   const sides=[x.own,x.team].map(t=>'<div>'+strip(t)+'<div class="planP">'+plans[t.plan]+'　·　Cấp TB '+avg(t)+'</div></div>').join('')
   sound('air')
@@ -246,7 +264,7 @@ const GSRank=(()=>{
   const outcome=r.outcome||(r.points>5?'win':r.points===5?'draw':'lose')
   const old=r.before,score=old?fmt(old.score)+' → '+fmt(old.score+r.points):fmt(board.me?.score)
   const title={win:'Chiến thắng',lose:'Thất bại',draw:'Hòa'}[outcome]
-  screen(5,hero('<div class="winP"><div class="huge">'+title+'</div><div class="valueP">'+(r.points>0?'+':'')+r.points+' điểm</div></div><div class="slateP">'+line('Điểm tuần',score)+line('Thứ hạng',(old?.games?old.pos+' → ':'')+place(board.me))+'</div>','resultP '+(outcome==='win'?'':outcome==='draw'?'drawUX':'other'))+
+  screen(5,hero('<div class="winP">'+change(old,r.points)+'<div class="huge">'+title+'</div><div class="valueP">'+(r.points>0?'+':'')+r.points+' điểm</div></div><div class="slateP">'+line('Điểm tuần',score)+line('Thứ hạng',(old?.games?old.pos+' → ':'')+place(board.me))+'</div>','resultP '+(outcome==='win'?'':outcome==='draw'?'drawUX':'other'))+
    paper(head('Diễn biến',r.log.length+' lượt')+'<div class="winnerP">'+r.names.map((n,i)=>'<div>'+seal(i?mark(n):0)+attr(n)+'<b>'+end[i][0]+' quân</b></div>').join('')+'</div>'+label('Tổng máu còn lại')+graph+'<div class="summaryP">'+strip(r.own||board.mine)+'<div><b>'+attr(r.names[0])+'</b><br>'+fmt(end[0][1])+' máu còn lại</div></div>','chartP'),
    btn('Nhật ký trận','log()'),'<span>Còn '+board.remaining+' / 5 lượt</span>'+btn('Về PvP','open()','red'))
  }
@@ -259,7 +277,7 @@ const GSRank=(()=>{
   const t=Q.rankTiers.find(t=>pos&&pos<=t.top)
   const count=(v,i)=>v.count+Q.rankBonus(i).length
   const table=Q.rankTiers.map((v,i)=>'<div class="prP '+(v===t?'chosen':'')+'"><div>'+['1','2','3','4 – 10','11 – 50','51 trở đi'][i]+'</div><b>'+fmt(v.silver)+'</b><span>'+count(v,[1,2,3,4,11,51][i])+' món</span><strong>'+(v.grade||'—')+'</strong></div>').join('')
-  screen(7,paper(head('Thưởng tuần','Chốt 0h thứ Hai')+'<div class="tableP"><div class="prP columns"><span>Hạng</span><span>Bạc</span><span>Vật phẩm</span><span>Tướng</span></div>'+table+'</div><div class="hintP">Top 10 có Bùa Đổi Mệnh, Bình Tiềm Năng II và Lệnh Chiêu Hiền. Top 3 có thêm Bùa Hộ Mệnh.</div>')+hero('<div class="treasureP">'+label(board.due!=null?'CHỜ NHẬN':'DỰ KIẾN TUẦN NÀY')+'<div class="bigName">'+(pos?'Rương hạng '+pos:'Chưa xếp hạng')+'</div>'+chest(false)+'</div><div class="slateP">'+(t?stats([['Bạc',fmt(t.silver)],['Vật phẩm',count(t,pos)+' món'],['Tướng',t.grade||'—']]):'Thi đấu để nhận thưởng tuần.')+'</div>','rewardP'),
+  screen(7,paper(head('Thưởng tuần','Chốt 0h thứ Hai')+'<div class="tableP"><div class="prP columns"><span>Hạng</span><span>Bạc</span><span>Vật phẩm</span><span>Tướng</span></div>'+table+'</div><div class="hintP">Máy giữ hạng nhưng không nhận thưởng. Sang tuần giữ 50% điểm vượt 1.000. Top 10 có thêm 3 vật phẩm, Top 3 thêm Bùa Hộ Mệnh.</div>')+hero('<div class="treasureP">'+label(board.due!=null?'CHỜ NHẬN':'DỰ KIẾN TUẦN NÀY')+'<div class="bigName">'+(pos?'Rương hạng '+pos:'Chưa xếp hạng')+'</div>'+chest(false)+'</div><div class="slateP">'+(t?stats([['Bạc',fmt(t.silver)],['Vật phẩm',count(t,pos)+' món'],['Tướng',t.grade||'—']]):'Thi đấu để nhận thưởng tuần.')+'</div>','rewardP'),
    back(),board.due!=null?btn('Mở rương','claim()','red'):findBtn())
  }
  function claim(){perform(async current=>{

@@ -366,3 +366,21 @@ dialog.searchUX button,.clashUX button{font:600 16px "Be Vietnam Pro",sans-serif
 #game.pvpV2 .claimP:not(:has(.jade)) .boxP{opacity:.6}
 #game.pvpV2 .claimP:not(:has(.jade)) .tiersUX{opacity:1;filter:none}
 #game.pvpV2 .bigName{max-width:14em}
+.pvpV2 .climbP{margin-top:.6em;color:#fff2ce;font-size:.95em;text-shadow:0 1px 4px #170d05}
+.pvpV2 .climbP>div{width:15em;background:#191409ac;border:1px solid #f6db9366;height:.52em;margin-bottom:.5em}
+.pvpV2 .climbP i{display:block;height:100%;background:linear-gradient(90deg,#b7792f,#ffe6a5)}
+#game.pvpV2 .arenaP .huge{font-size:clamp(2em,4.75vw,4.2em)}
+#game.pvpV2 .lrP>div:nth-child(2){min-width:0;overflow:hidden}
+#game.pvpV2 .lrP>div:nth-child(2)>span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#game.pvpV2 .lrP :is(small,.sealP){flex-shrink:0}
+#game.pvpV2 .lrP small{opacity:.8}
+.pvpV2 .tierP{font-weight:bold;font-size:.88em;color:#874521}
+.pvpV2 .tierP.t1{color:#46576a}.pvpV2 .tierP.t2{color:#865800}.pvpV2 .tierP.t3{color:#28644c}
+.pvpV2 .tierP.t4{color:#125b83}.pvpV2 .tierP.t5{color:#643982}.pvpV2 .tierP.t6{color:#a12f14}
+#game.pvpV2 .pagerP{gap:.55em}
+.pvpV2 .pagerP select{font:inherit;color:inherit;border:0;border-bottom:1px solid #a18157;background:transparent;padding:.35em;cursor:pointer}
+.pvpV2 .tierShiftP{color:#ffe09b;font:bold 1.4em var(--serif);animation:rankClimb .55s ease-out}
+.pvpV2 .tierShiftP.down{color:#ffb196;animation-name:rankFall}
+@keyframes rankClimb{from{opacity:0;transform:translateY(.8em)}}
+@keyframes rankFall{from{opacity:0;transform:translateY(-.8em)}}
+@media(prefers-reduced-motion:reduce){.pvpV2 .tierShiftP{animation:none}}

@@ -256,44 +256,84 @@ export function stakes(mine,theirs){
 }
 function preview(ticket){
  const {id,enemy,ours,values}=ticket
- return {ticket:id,name:enemy.name,pid:enemy.pid,cpu:enemy.pid.startsWith('cpu-'),team:publicTeam(enemy.team),
+ return {ticket:id,score:enemy.score,name:enemy.name,pid:enemy.pid,cpu:enemy.pid.startsWith('cpu-'),team:publicTeam(enemy.team),
   own:publicTeam(ours),values,stakes:stakes(...values)}
 }
 async function assign(q,own,n,uid,w,day,played,random){
- const ours=JSON.parse(own.team);delete ours.power
+ const ours=JSON.parse(own.team);delete ours.power;delete ours.startScore
  const mine=force(deploy(ours))
- const rows=await q(`SELECT pid,name,team FROM gs_teams
- WHERE w=? AND n=? AND uid<>? AND json_extract(team,'$.version')=2
- AND NOT EXISTS(SELECT 1 FROM gs_battles b WHERE b.day=? AND b.uid=? AND b.target=gs_teams.pid)
- ORDER BY abs(coalesce(json_extract(team,'$.power'),?)-?),random() LIMIT 12`,w,n,uid,day,uid,mine,mine).all()
+ const {score}=await q(humans+'SELECT score FROM scores WHERE uid=?',w,n,uid).first()
+ const tier=division(score)
+ const rows=await q(humans+`SELECT s.pid,s.name,t.team,s.score FROM scores s JOIN gs_teams t ON t.pid=s.pid
+ WHERE s.uid<>? AND json_extract(t.team,'$.version')=2 AND s.score BETWEEN ? AND ?
+ AND NOT EXISTS(SELECT 1 FROM gs_battles b WHERE b.day=? AND b.uid=? AND b.target=s.pid)
+ ORDER BY abs(json_extract(t.team,'$.power')-?),abs(s.score-?),random() LIMIT 12`,
+ w,n,uid,tier?1000+tier*100:0,tier===6?999999:1099+tier*100,day,uid,mine,score).all()
  let enemy,best=Infinity
  for(const row of rows.results){
   const raw=JSON.parse(row.team)
-  delete raw.power
+  delete raw.power;delete raw.startScore
   const power=force(deploy(raw)),gap=Math.abs(Math.log(power/mine))
   if(gap<=Math.log(1.3)&&gap<best){
-   best=gap;enemy={pid:row.pid,name:row.name,team:raw,power}
+   best=gap;enemy={pid:row.pid,name:row.name,team:raw,power,score:row.score}
   }
  }
  if(!enemy){
-  const pool=catalogue[n],used=new Set(played.map(x=>x.target))
-  let at=pool.findIndex(([power])=>power>=mine)
-  if(at<0)at=pool.length-1
-  const start=Math.max(0,Math.min(pool.length-90,at-45))
-  const candidates=pool.slice(start,start+90).filter(([,index])=>!used.has('cpu-'+index))
-  const [,index]=pick(candidates),cpu=opponent(index,n)
-  enemy={...cpu,name:cpu.name+' · Máy',power:force(deploy(cpu.team))}
+  const used=new Set(played.map(x=>x.target)),pool=catalogue[n]
+  const first=sizes.slice(0,tier).reduce((a,b)=>a+b,0)
+  const candidates=[]
+  for(let i=first;i<first+sizes[tier];i++){
+   const [power,id]=pool[i]
+   if(!used.has('cpu-'+id))candidates.push({id,score:botScores[i],
+    distance:Math.abs(botScores[i]-score)+80*Math.abs(Math.log(power/mine))})
+  }
+  candidates.sort((a,b)=>a.distance-b.distance)
+  const chosen=pick(candidates.slice(0,12)),cpu=opponent(chosen.id,n)
+  enemy={...cpu,name:cpu.name+' · Máy',score:chosen.score,power:force(deploy(cpu.team))}
  }
  return {id:random(16),ours,enemy,values:[mine,enemy.power]}
 }
 
 
-const standings=`WITH scores AS (
- SELECT t.w,t.uid,t.pid,t.name,t.n,t.team,count(b.id) games,1000+coalesce(sum(b.points),0) score,
+// One fixed ladder per format. The catalogue is sorted by power, weakest first.
+// Only materialize fighters for the visible rows or the selected opponent.
+const launchWeek=weekOf(Date.UTC(2026,11,30))
+const sizes=[300,250,200,150,75,20,5]
+const botScores=sizes.flatMap((count,i)=>Array.from({length:count},(_,j)=>1000+100*i+Math.floor(100*j/count)))
+const botJSON=JSON.stringify(botScores)
+const division=score=>Math.min(6,Math.max(0,Math.floor((score-1000)/100)))
+const humans=`WITH scores AS (
+ SELECT t.uid,t.pid,t.name,count(b.id) games,
+ coalesce(json_extract(t.team,'$.startScore'),1000)+coalesce(sum(b.points),0) score,
  sum(case when b.points=5 then 1 else 0 end) draws,sum(case when b.points>5 then 1 else 0 end) wins,max(b.at) last
  FROM gs_teams t LEFT JOIN gs_battles b ON t.w=b.w AND t.uid=b.uid
- WHERE t.w=? GROUP BY t.uid
-), ranked AS (SELECT *,row_number() OVER(PARTITION BY n ORDER BY (games>0) DESC,score DESC,wins DESC,last,pid) pos FROM scores) `
+ WHERE t.w=? AND t.n=? GROUP BY t.uid
+) `
+// Unplayed teams are visible but cannot displace an eligible club. A played
+// human wins ties against a fixed bot. Closed pre-launch weeks stay unchanged.
+function standings(q,w,n,sql,...args){
+ return q(humans+`, entries AS (
+ SELECT *,NULL bot FROM scores
+ UNION ALL SELECT NULL,NULL,NULL,0,value,0,0,NULL,key FROM json_each(?)
+ ), ranked AS (
+ SELECT *,row_number() OVER(ORDER BY (games>0 OR bot IS NOT NULL) DESC,
+ score DESC,(bot IS NULL) DESC,wins DESC,last,pid,bot DESC) pos FROM entries
+ ) `+sql,w,n,w>=launchWeek?botJSON:'[]',...args)
+}
+function publicRow({bot,team,...row},n){
+ if(bot==null){
+  const t=JSON.parse(team)
+  return {...row,cpu:false,power:t.power,team:publicTeam(t)}
+ }
+ const [power,id]=catalogue[n][bot],cpu=opponent(id,n)
+ return {...row,pid:cpu.pid,name:cpu.name,cpu:true,power,team:publicTeam(cpu.team)}
+}
+async function openingScore(q,w,n,uid){
+ const prev=await q(`SELECT t.w,coalesce(json_extract(t.team,'$.startScore'),1000)+sum(b.points) score
+ FROM gs_teams t JOIN gs_battles b ON t.w=b.w AND t.uid=b.uid
+ WHERE t.uid=? AND t.w<? AND t.n=? GROUP BY t.w ORDER BY t.w DESC LIMIT 1`,uid,w,n).first()
+ return prev?1000+Math.floor(Math.max(0,prev.score-1000)/2**(w-prev.w)):1000
+}
 export async function rank({q,u,d,now,db,random,digest,sid,stale}){
  const w=weekOf(now),day=Math.floor((now+OFFSET)/DAY),uid=u.uid
  const slot=d.online===true?'online':await digest('save:'+d.slot)
@@ -304,26 +344,29 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
  const valid='EXISTS(SELECT 1 FROM gs_sessions WHERE hash=? AND uid=? AND epoch=? AND expires>?)'
  const auth=[sid,uid,u.epoch,now]
  if(d.action==='board'){
-  const page=Number.isSafeInteger(d.page)&&d.page>=0&&d.page<=100000?d.page:0
-  const list=await q(standings+'SELECT pid,name,games,score,wins,draws,pos,team,count(*) OVER() total FROM ranked WHERE n=? ORDER BY pos LIMIT 7 OFFSET ?',w,n,page*6).all()
-  const me=await q(standings+'SELECT games,pos,score,wins FROM ranked WHERE uid=?',w,uid).first()
+  const me=await standings(q,w,n,'SELECT games,pos,score,wins FROM ranked WHERE uid=?',uid).first()
+  const page=d.page==='mine'&&me?Math.floor((me.pos-1)/6):Number.isSafeInteger(d.page)&&d.page>=0&&d.page<=100000?d.page:0
+  const list=await standings(q,w,n,`SELECT p.*,t.team FROM (
+   SELECT pid,name,games,score,wins,draws,pos,bot,count(*) OVER() total
+   FROM ranked ORDER BY pos LIMIT 7 OFFSET ?
+  ) p LEFT JOIN gs_teams t ON t.pid=p.pid ORDER BY p.pos`,page*6).all()
   const today=(await q('SELECT target,report FROM gs_battles WHERE uid=? AND day=? ORDER BY at DESC',uid,day).all()).results
-  const due=await q('SELECT t.w FROM gs_teams t LEFT JOIN gs_prizes p ON t.w=p.w AND t.uid=p.uid WHERE t.uid=? AND t.slot=? AND t.w<? AND coalesce(p.done,0)=0 AND EXISTS(SELECT 1 FROM gs_battles b WHERE b.w=t.w AND b.uid=t.uid) ORDER BY t.w LIMIT 1',uid,slot,w).first()
+  const due=await q('SELECT t.w,t.n FROM gs_teams t LEFT JOIN gs_prizes p ON t.w=p.w AND t.uid=p.uid WHERE t.uid=? AND t.slot=? AND t.w<? AND coalesce(p.done,0)=0 AND EXISTS(SELECT 1 FROM gs_battles b WHERE b.w=t.w AND b.uid=t.uid) ORDER BY t.w LIMIT 1',uid,slot,w).first()
   const saved=own&&JSON.parse(own.team)
   const mine=saved?.version===2&&own.slot===slot?{...publicTeam(saved),name:own.name,power:saved.power,
    orders:saved.units.map(({source,tactic})=>({source,tactic}))}:null
-  const prize=due?await q(standings+'SELECT pos FROM ranked WHERE uid=? AND games>0',due.w,uid).first():null
-  return {user:u.name,n,w,page,me,mine,prizePos:prize?.pos,total:list.results[0]?.total||0,remaining:DAILY-today.length,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,power:JSON.parse(x.team).power,team:publicTeam(JSON.parse(x.team))})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
+  const prize=due?await standings(q,due.w,due.n,'SELECT pos FROM ranked WHERE uid=? AND games>0',uid).first():null
+  return {user:u.name,n,w,page,me,mine,prizePos:prize?.pos,total:list.results[0]?.total||0,remaining:DAILY-today.length,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>publicRow(x,n)),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
  }
  if(d.action==='claim'||d.action==='ack'){
   check(Number.isInteger(d.w)&&d.w<w,'Tuần chưa kết thúc.')
-  const team=await q('SELECT slot FROM gs_teams WHERE w=? AND uid=?',d.w,uid).first()
+  const team=await q('SELECT slot,n FROM gs_teams WHERE w=? AND uid=?',d.w,uid).first()
   check(team?.slot===slot,'Mở đúng phủ đã đăng đội.')
   if(d.action==='ack'&&slot!=='online'){
    await q('UPDATE gs_prizes SET done=1 WHERE uid=? AND w=? AND done=0',uid,d.w).run()
    return {}
   }
-  const place=await q(standings+'SELECT pos FROM ranked WHERE uid=? AND games>0',d.w,uid).first()
+  const place=await standings(q,d.w,team.n,'SELECT pos FROM ranked WHERE uid=? AND games>0',uid).first()
   check(place,'Chưa đấu xếp hạng tuần này.')
   const tier=Q.rankTiers.find(x=>place.pos<=x.top)
   const T=globalThis.GSVanDuData.P.thuoc,pool=Object.keys({...T.thuong,...T.quy}).filter(x=>x!=='phongan')
@@ -364,7 +407,8 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
   const power=force(deploy(team,game?.season??d.season))
   if(d.action==='estimate')return {power}
   check(team.units.length===n&&typeof d.club==='string'&&/^[-\p{L}\p{M}\d ._]{1,22}$/u.test(d.club)&&d.club.trim(),'Kiểm tra tên phủ và số quân trong bảng.')
-  const result=await q('INSERT INTO gs_teams SELECT ?,?,?,?,?,?,?,? WHERE '+valid+' ON CONFLICT(w,uid) DO UPDATE SET team=excluded.team,stamp=excluded.stamp WHERE gs_teams.slot=excluded.slot AND gs_teams.n=excluded.n',w,uid,random(12),slot,d.club,n,JSON.stringify({...team,power}),random(12),...auth).run()
+  const startScore=own?(JSON.parse(own.team).startScore??1000):await openingScore(q,w,n,uid)
+  const result=await q('INSERT INTO gs_teams SELECT ?,?,?,?,?,?,?,? WHERE '+valid+' ON CONFLICT(w,uid) DO UPDATE SET team=excluded.team,stamp=excluded.stamp WHERE gs_teams.slot=excluded.slot AND gs_teams.n=excluded.n',w,uid,random(12),slot,d.club,n,JSON.stringify({...team,power,startScore}),random(12),...auth).run()
   if(!result.meta.changes)stale()
   return {}
  }
@@ -392,7 +436,7 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
  const ticket=JSON.parse(slotData.payload),foe=ticket.enemy
  check(ticket.id===d.ticket&&foe.pid===d.pid&&d.pid!==own.pid,'Trận đã thay đổi. Hãy mở lại PvP.')
  const report=duel(ticket.ours,foe.team)
- const before=await q(standings+'SELECT pos,games,score FROM ranked WHERE uid=?',w,uid).first()
+ const before=await standings(q,w,n,'SELECT pos,games,score FROM ranked WHERE uid=?',uid).first()
  report.before=before
  report.own=publicTeam(ticket.ours)
  report.cpu=foe.pid.startsWith('cpu-')
