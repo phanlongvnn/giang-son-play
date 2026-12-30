@@ -6,13 +6,27 @@ export const count=prefixes.length*suffixes.length
 const front=['khienmay','phuthuyen','tangnhan','dovat'],melee=['giaodai','songkiem','nguoinhai','nongbinh']
 const range=['cungthu','lienchau'],magic=['codong','hoaho','thanco'],support=['trongtran','thaythuoc','thanhdong']
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
+// Player stat offers contain three distinct stats with independent rarity rolls.
+// The highest rarity has CDF F(x)^3. One roll preserves the club's other draws.
+function bestRarity(config,roll){
+ let cumulative=0
+ for(const [i,key] of config.rarities.entries()){
+  cumulative+=config.rarityProbabilities[key]
+  if(roll<cumulative**3)return i
+ }
+ return config.rarities.length-1
+}
 export function opponent(index,n){
  if(!Number.isInteger(index)||index<0||index>=count||![5,7].includes(n))throw RangeError('Invalid opponent')
  const Q=globalThis.BQGame60,D=Q.D,P=globalThis.GSVanDuData.P
  let seed=Math.imul(index+11,2654435761)>>>0
- const int=max=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*max)}
+ const roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const int=max=>Math.floor(roll()*max)
  const pick=xs=>xs[int(xs.length)]
  const difficulty=index/(count-1),level=1+Math.round(difficulty*59)
+ // Keep early opponents' spread. At the top, roll around +6% with ±4 points.
+ const baseline=Math.min(6,Math.round(difficulty*28)-14)
+ const spread=baseline===6?4:6
  const nameId=index*317%count,prefix=prefixes[Math.floor(nameId/25)],suffix=suffixes[nameId%25]
  const name=prefix+' '+(suffix===prefix?'Quan':suffix)
  const pools=n===5?[front,melee,range,support,magic]:[front,melee,front,range,support,magic,melee]
@@ -22,7 +36,7 @@ export function opponent(index,n){
   const key=pick(pool.filter(k=>!used.has(k)));used.add(key)
   const [row,col]=cells[i],lv=limit(level+int(5)-2,1,60)
   const growth=Object.fromEntries(['THE','LUC','THU','TOC'].map(k=>[k,D.rankNames[limit(Math.round(difficulty*4)+(int(4)===0?int(3)-1:0),0,4)]]))
-  const baseDelta=Object.fromEntries(Object.keys(D.units[key].baseStats).map(k=>[k,limit(Math.round(difficulty*28)-14+int(13)-6,-20,20)]))
+  const baseDelta=Object.fromEntries(Object.keys(D.units[key].baseStats).map(k=>[k,baseline+Math.round((int(13)-6)*spread/6)]))
   const tier=1+Math.floor(difficulty*2.99)
   const talent=pick(['gan_cot','ben_bi','nhiet_huyet','phong_than','quat_cuong'])+tier
   const talent2=pick(['tp85_','tp86_','tp87_','tp88_','tp89_'])+tier
@@ -31,7 +45,7 @@ export function opponent(index,n){
    if(+l>lv)continue
    if(kind==='stat'){
     const [stat,code]=pick([['hp','THE'],['luc','LUC'],['armor','THU'],['attackRate','TOC']])
-    const rarity=limit(Math.round(difficulty*3)-int(2),0,3)
+    const rarity=bestRarity(D.config.approved.statCards,roll())
     stats.push({stat,rarity,value:D.config.proposed.statCards.values[code][rarity]})
     continue
    }
