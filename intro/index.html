@@ -16,7 +16,21 @@
 }
 </style>
 <link rel="modulepreload" href="opening-audio.js">
-<script type="module" src="start.js?v=load2"></script></head>
+<script type="module" src="start.js?v=load2"></script><style>
+#title-screen #settings{position:absolute;z-index:6;right:max(3vw,18px);top:max(4dvh,16px);display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;min-height:44px;background:#fff8e6;color:#174335;border:1px solid #967238;box-shadow:0 2px 8px #30220d33;font:600 15px var(--sans);cursor:pointer}
+#title-screen #settings:hover{background:#f5e6be}
+#title-screen #settings:focus-visible{outline:3px solid #b02e18}
+#title-screen #opening-language{top:max(4dvh,16px);right:calc(max(3vw,18px) + 132px);transform:none}
+#title-screen #install-game{right:max(3vw,18px)!important;top:calc(max(4dvh,16px) + 60px)!important}
+@media(max-width:1050px),(max-height:600px){
+ html[lang=en] #title-screen .brand-subtitle{font-size:clamp(12px,1.85vw,16px);letter-spacing:.01em}
+ #title-screen #settings{width:44px;padding:0;border-radius:50%}
+ #title-screen #settings span{display:none}
+ #title-screen #opening-language{right:calc(max(3vw,18px) + 54px)}
+ #title-screen #opening-language button{padding:.35em .65em}
+ #title-screen #install-game{top:calc(max(4dvh,16px) + 52px)!important}
+}
+</style></head>
 <body><main id="opening" data-mode="loading">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -35,6 +49,7 @@
     <button type="button" data-gs-lang="vi" lang="vi">Tiếng Việt</button>
     <button type="button" data-gs-lang="en" lang="en">English</button>
   </div>
+  <button id="settings" type="button" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9.6 2.5 10 1h4l.6 3 2 .9 2.7-1.3 2.2 3.8-2.3 2 .2 2.5 2.6 1.8-1.8 4-3-.9-2.1 1.4-.5 3.1h-4.3l-.6-3-2.2-1.4-3 .9-1.8-4 2.5-1.9.2-2.5-2.2-2 2.2-3.8L8 4.9 9.6 4Z"/><circle cx="12" cy="12" r="3.7"/></svg><span>Cài đặt</span></button>
   <div class="title-copy">
     <img class="crest" src="assets/crest-final-red-v5.webp" alt="">
     <h1 id="brand-title" aria-label="Giang Sơn">
@@ -49,7 +64,7 @@
       <button id="new-journey" class="text-button" hidden>Khởi đầu mới</button>
       <div class="quiet-actions">
         <button id="replay" class="text-button">Xem dẫn truyện</button>
-        <button id="settings" class="text-button">Cài đặt</button>
+
       </div>
     </div>
   </div>

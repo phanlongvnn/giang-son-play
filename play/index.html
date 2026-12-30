@@ -3,7 +3,8 @@
 <script>
 const query=new URLSearchParams(location.search)
 if(!query.has('fromOpening') && query.get('entry')!=='founding' && query.get('demo')!=='combat') query.set('opening','1')
-const page=location.hostname.endsWith('.pages.dev')?'season':'season.html'
+const mobile=navigator.maxTouchPoints&&matchMedia('(pointer:coarse) and (hover:none)').matches&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+const page=mobile?(location.hostname.endsWith('.pages.dev')?'mobile':'mobile.html'):location.hostname.endsWith('.pages.dev')?'season':'season.html'
 location.replace('../pc/son-ha/v6b/'+page+'?'+query+location.hash)
 </script>
 </html>

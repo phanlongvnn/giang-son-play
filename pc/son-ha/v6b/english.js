@@ -6,6 +6,9 @@ try{lang=localStorage.getItem(key)}catch{}
 let en=lang==='en'
 const messages=new Map()
 for(const row of `
+Cài game|Install game
+Đang tải giao diện…|Loading interface…
+Đang chuẩn bị sân đấu…|Preparing the arena…
 Cài đặt mở đầu|Opening settings
 Tắt âm thanh mở đầu|Mute intro
 Đóng cài đặt|Close settings

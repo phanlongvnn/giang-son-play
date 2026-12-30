@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c2624">
+<link rel="manifest" href="bat-quoc.webmanifest">
+<title>Giang Sơn</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#0c2624}
+iframe{position:fixed;inset:0;border:0;width:100vw;height:100vh;height:100dvh;transform-origin:0 0}
+@media (orientation:portrait){
+ iframe{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg)}
+}
+</style>
+<body>
+<iframe id="gs-landscape" title="Giang Sơn" allowfullscreen></iframe>
+<script>
+// Keep the game viewport landscape even when the browser declines rotation.
+const gameFrame=document.querySelector('iframe')
+
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault()
+ window.gsInstall=event
+ gameFrame.contentWindow.syncGameInstall?.()
+})
+window.addEventListener('appinstalled',()=>{
+ window.gsInstall=null
+ gameFrame.contentWindow.syncGameInstall?.()
+})
+const route=location.hostname.endsWith('.pages.dev')?'season':'season.html'
+gameFrame.src=route+location.search+location.hash
+</script>
+</body></html>
+

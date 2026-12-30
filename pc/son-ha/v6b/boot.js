@@ -195,6 +195,7 @@ async function bootLoad(open,menu=null){
   if(local)warmRest(new URL('../../../__v6b/resources.json',location.href),urls).catch(error=>console.warn('Nạp ngầm ảnh giao diện dừng',error))
  }finally{
   removeEventListener('keydown',hush,true)
+  try{localStorage.setItem("gs.firstLoadComplete.v1","1")}catch{}
   bootDone()
  }
 }
