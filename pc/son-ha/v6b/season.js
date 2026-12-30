@@ -380,21 +380,11 @@ function pickCard(index,id){
 function extendCareer(id){
  ask('Giữ thêm một mùa?',row(me(id).name,money(4*me(id).wage)),'Gia hạn',"dispatch({type:'extend',fid:fid("+id+")},view,'Đã gia hạn')")
 }
-function specialTalent(id,index){
- const f=me(id).source,t=Q.D.talents[f.talentOffers?.[index]]
- if(!t)return
- pop(t.name,note(t.description)+row('Thay thiên phú chính',talentTag(me(id).sheet.innateTalent)),
-  act('Quay lại','dossier('+id+',3)')+green('Nhận <span class="tp-color tp-r5">'+attr(t.name)+'</span>','takeTalent('+id+','+index+')'))
-}
-function takeTalent(id,index){
- const f=me(id).source
- if(dispatch({type:'special-talent',fid:f.id,talent:f.talentOffers[index],confirmed:true},view,'Đã đổi thiên phú'))dossier(id)
-}
 function careerButtons(p){
  const can=removable(p),f=asFighter(p),wait=Q.saleWait(game,f),hold=f.retirement&&!f.retirement.extended
  const heir=game.roster.find(x=>x.id===f.retirement?.successorId)
  const nominate=p.retiring&&game.phase==='season'?act(heir?'Kế tục · '+attr(heir.name):'Chọn người kế tục',dirty()||game.series&&!game.series.settled?'':'GSRetirement.nominate('+p.id+')'):''
- return '<div class="line nh-tools">'+(f.talentOffers||[]).map((t,i)=>act('<span class="tp-color tp-r5">'+attr(Q.D.talents[t].name)+'</span>','specialTalent('+p.id+','+i+')')).join('')+nominate+(game.retired.length?act('Sổ danh dự','GSRetirement.album()'):'')+'</div>'+(f.foundingVeteran?note('Công thần đời Phủ chủ trước'+(f.retirement?' · Giải nghệ cuối mùa '+f.retirement.finalSeason:'')):'')+honors(f)+row('Sự nghiệp · Hạ đối thủ',f.careerKills||0)+row('Số ván trong mùa / cả sự nghiệp',(f.seasonApps||0)+' / '+f.apps)+
+ return '<div class="line nh-tools">'+nominate+(game.retired.length?act('Sổ danh dự','GSRetirement.album()'):'')+'</div>'+(f.foundingVeteran?note('Công thần đời Phủ chủ trước'+(f.retirement?' · Giải nghệ cuối mùa '+f.retirement.finalSeason:'')):'')+honors(f)+row('Sự nghiệp · Hạ đối thủ',f.careerKills||0)+row('Số ván trong mùa / cả sự nghiệp',(f.seasonApps||0)+' / '+f.apps)+
  (hold?act('Gia hạn · '+money(4*p.wage),'extendCareer('+p.id+')'):'')+
  '<div class="line careerOps">'+act(ink('transfer')+(wait?' '+Q.saleWaitText(game,f):' Bán nhanh'),can&&!wait&&game.progress.firstMatch?'sale('+p.id+')':'')+act(ink('inheritance')+(Q.canTeach(game,f)?' Truyền nghề':' Truyền nghề · '+Q.serviceYears(game,f)+ '/' +Q.marketRules.serviceSeasons+' mùa'),can&&Q.canTeach(game,f)?'lesson('+p.id+')':'')+'</div>'+
  note(!can?(dirty()?'Cần xử lý nháp đội hình.':game.roster.length<=target()?'Cần giữ ít nhất '+target()+' đấu sĩ.':'Hoàn tất trận trước khi chuyển người.'):Q.canTeach(game,f)?'Truyền nghề sẽ khiến người thầy rời phủ.':'Cần đủ '+Q.marketRules.serviceSeasons+' mùa trọn tại phủ để truyền nghề và để lại XP.')

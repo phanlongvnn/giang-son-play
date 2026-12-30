@@ -101,6 +101,28 @@
 ;(()=>{
  const tr=window.parent.gsLocale?.text||(s=>s)
  if(!window.v6HudMounted)return
+ // Translate before PIXI measures the floating skill label.
+ const english=()=>window.parent.document.documentElement.lang==='en'
+ const teamName=sd=>sd&&/^(Phủ |Võ đường )/.test(PHU[sd])?tr(PHU[sd]):PHU[sd]
+ const statusLabels=new Map(Object.entries({
+  'CHOÁNG':'STUN','KHIÊN':'SHIELD','CHÁY':'BURN','CHẬM':'SLOW','YẾU':'WEAKEN',
+  'PHÁ GIÁP −30':'ARMOR −30','HĂNG':'FURY','HỒI':'REGEN','KHIÊU KHÍCH':'TAUNT',
+  'ĐÁNH DẤU':'MARKED','GHIM':'PINNED','LỘC':'BLESSING','ĐỠ GẠT':'PARRY',
+  'CHẮN TÊN':'ARROW BLOCK','BÙA YẾU':'HEX','CẢN BƯỚC':'HINDERED',
+  'DẤU SÓNG':'WAVE MARK','GIỮ CHÂN':'ROOTED','QUYẾT TỬ':'LAST STAND'
+ }))
+ const drawNumber=num
+ num=(x,y,value,options)=>drawNumber(x,y,statusLabels.has(value)&&english()?statusLabels.get(value):value,options)
+ const exhaustion=sdBanner
+ sdBanner=()=>{
+  exhaustion()
+  if(english()){
+   const caption=HUD.top.children.at(-1)?.children?.find(t=>t.text==='KIỆT SỨC')
+   if(caption)caption.text='EXHAUSTION'
+  }
+ }
+ const drawCast=tenChan
+ tenChan=(u,name,color)=>drawCast(u,tr(name),color)
  const pine=0x0e2426,ink=0x302419,brass=0xc99c59,pale=0xffdf9e,paper=0xf8eacd
  const colors=[0x58d9b6,0xff8970]
  const center=W/2
@@ -121,7 +143,9 @@
  }
  function fieldText(){
   for(const t of L.txt.children){
-   if(t instanceof PIXI.Text&&t.style.fontFamily===FONT)type(t,/\d/.test(t.text))
+   if(t instanceof PIXI.Text&&t.style.fontFamily===FONT){
+    type(t,/\d/.test(t.text))
+   }
   }
  }
  function label(parent,title,size,x,y,color=pale,max=Infinity,numeric=/\d/.test(title)){
@@ -208,7 +232,7 @@
    }
    img.src=badge.src
   }
-  label(c,sd && /^Phủ /.test(PHU[sd]) ? tr(PHU[sd]) : PHU[sd],31,x-114*mirror,46,paper,188)
+  label(c,teamName(sd),31,x-114*mirror,46,paper,188)
   const gauge=graphics(c),status=label(c,'',24,x+147*mirror,30,paper,Infinity,true)
   const left=x+147*mirror-122
   let prev
@@ -339,6 +363,14 @@
   if(floor instanceof PIXI.Sprite&&floor.texture.source.resource===window.BQSanThi?.anh())floor.tint=0xcedce3
   portraitRails()
   // Remove only the fighter role plates, keeping team power and countdown.
+  if(english())for(const item of HUD.bangDau||[]){
+   const tag=item.o
+   if(/^Lực [0-9]/.test(tag.text))tag.text=tag.text.replace('Lực ','Power ')
+   else if(tag.x>center&&tag.text===PHU[1]){
+    tag.text=teamName(1)
+    item.sx=Math.min(1,370/Math.max(1,tag.getLocalBounds().width))
+   }
+  }
   const roles=new Set(Object.values(VAI))
   for(const tag of [...(HUD.intro?.children||[])]){
    if(tag.children?.some(child=>roles.has(child.text)))HUD.intro.removeChild(tag)
@@ -409,11 +441,13 @@
   tile(g,center-419,116,838,251,paper)
   for(const sign of [-1,1])filigree(g,center+sign*301,260,68)
   const artKey=win?'c_thang':'c_thua'
-  if(!draw&&UIT[artKey])c.addChild(art(artKey,center,206,win?397:355))
+  if(english())label(c,draw?'DRAW':win?'VICTORY':'DEFEAT',98,center,205,tone,540)
+  else if(!draw&&UIT[artKey])c.addChild(art(artKey,center,206,win?397:355))
   else label(c,draw?'HÒA':win?'THẮNG':'THUA',108,center,205,tone)
   if(UIT.c_an)c.addChild(art('c_an',center+310,201,70))
   tile(g,center-419,294,838,73,tone)
-  label(c,subtitle?.text||mmss(G.clock),32,center,330,pale,755)
+  const result=english()?(draw?'Draw':teamName(win?0:1)+' wins')+' · '+mmss(G.clock)+(G.timeUp?' · Time up':''):subtitle?.text
+  label(c,result||mmss(G.clock),32,center,330,pale,755)
 
  }
  addEventListener('pointermove',e=>{

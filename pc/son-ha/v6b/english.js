@@ -522,11 +522,58 @@ function extended(t){
 }
 
 function lookup(s){
+ if(s.trim()==='Kỹ năng')return 'Skills'
  const t=s.trim(), m=messages.get(t.toLowerCase())
  if(m)return t===t.toUpperCase()?m.toUpperCase():m
  const lower=t.toLowerCase()
  const exact=additional.get(lower)
  if(exact)return exact
+ // Fighter profile. Skill cooldowns and rage costs are separate highlighted nodes.
+
+ const heading=t.match(/^(Nội tại|Chủ động|Tuyệt chiêu) · (.+?) \($/)
+ if(heading)return lookup(heading[1])+' · '+(lookup(heading[2])||heading[2])+' ('
+ const quantity=(n,unit,plural=unit+'s')=>n+' '+(n==='1'?unit:plural)
+ for(const [pattern,render] of [
+  [/^Cần đủ (\d+) mùa trọn tại phủ để truyền nghề và để lại XP\.$/,(_,n)=>'A fighter must spend '+quantity(n,'full season')+' with this House to mentor another fighter and pass on XP.'],
+  [/^Truyền nghề · (\d+)\/(\d+) mùa$/,(_,n,total)=>'Mentorship · '+n+'/'+quantity(total,'season')],
+  [/^Cần giữ ít nhất (\d+) đấu sĩ\.$/,(_,n)=>'Keep at least '+quantity(n,'fighter')+' in your House.'],
+  [/^Bán được sau (\d+) tuần$/,(_,n)=>'Can sell in '+quantity(n,'week')],
+  [/^(\d+) ván tuần này$/,(_,n)=>quantity(n,'round')+' this week'],
+  [/^Mốc thẻ cấp (\d+)$/,'Next card at Lv. $1'],
+  [/^Luyện \+([\d.,]+) XP ≤ tuần (\d+)$/,'Training +$1 XP by week $2'],
+  [/^(\d+) trận · (\d+) ván · (\d+) Công đầu$/,(_,m,r,n)=>quantity(m,'match','matches')+' · '+quantity(r,'round')+' · '+quantity(n,'MVP award')],
+  [/^(\d+) mùa · (\d+) lần lên hạng · (\d+) cúp(.*)$/,(_,s,p,c,rest)=>quantity(s,'season')+' · '+quantity(p,'promotion')+' · '+quantity(c,'cup')+rest.split(' · ').map(x=>x?(lookup(x)||x):'').join(' · ')],
+  [/^Kế tục · (.+)$/,'Successor · $1']
+ ])if(pattern.test(t))return t.replace(pattern,render)
+ const upgrade=t.match(/^Sau khi giữ lương, còn đủ bạc nâng (.+?) lên cấp (\d+)\.$/)
+ if(upgrade)return 'After wages, you can afford to upgrade '+(upgrade[1]==='Thám Báo'?'':'the ')+(lookup(upgrade[1])||upgrade[1])+' to Lv. '+upgrade[2]+'.'
+ const pick=t.match(/^Bấm nút Chọn thẻ ở thanh đáy Phủ \(hoặc chấm đỏ ở Đội hình\) để chọn cho (.+)\.$/)
+ if(pick)return 'To pick a card for '+pick[1]+', select Choose card at the bottom of the House screen or the red dot in Lineup.'
+ const offer=t.match(/^Giá thị trường ([\d.,]+) bạc$/)
+ if(offer)return 'Market value: '+offer[1].replaceAll('.',',')+' silver'
+ const premium=t.match(/^(Cao hơn|Thấp hơn) (\d+%)$/)
+ if(premium)return premium[2]+(premium[1]==='Cao hơn'?' above market':' below market')
+ const recruit=t.match(/^Tuyển đủ (\d+) người$/)
+ if(recruit)return 'Recruit a team of '+recruit[1]
+ const rescue=t.match(/^Bấm để nhận ([\d.,]+) bạc tiền tích góp của quân sư\.$/)
+ if(rescue)return 'Click to receive '+rescue[1].replaceAll('.',',')+' silver from the Advisor’s savings.'
+ const lineup=t.match(/^Đội hình (\d+\s*\/\s*\d+)$/i)
+ if(lineup)return 'Lineup '+lineup[1]
+ const match=t.match(/^Trận( tập)? (\d+(?:\/\d+)?)$/i)
+ if(match)return (match[1]?'Practice match ':'Match ')+match[2]
+ const unit=name=>lookup(name)||name
+ const range=t.match(/^(.+?) (?:đánh được từ xa|là người đánh xa)\. Ván sau thử đặt phía sau\.$/)
+ if(range)return 'The '+unit(range[1])+' can attack from range. Try placing them in the back row next round.'
+ const hits=t.match(/^(.+?) đã đánh được (\d+) đòn trước lần đầu bị đánh\.$/)
+ if(hits)return 'The '+unit(hits[1])+' landed '+hits[2]+(hits[2]==='1'?' hit':' hits')+' before taking damage.'
+ const swap=t.match(/^Đổi (.+?) với (.+?)\.(?: Hai người sẽ đổi chỗ\.)?$/)
+ if(swap)return 'Swap the '+unit(swap[1])+' with the '+unit(swap[2])+'.'
+ const back=t.match(/^Đưa (.+?) về hàng sau\.$/)
+ if(back)return 'Move the '+unit(back[1])+' to the back row.'
+ const next=t.match(/^(.+?) cũng cần đứng sau\. Chọn một ô (trống )?ở hàng sau\.( Hai người sẽ đổi chỗ\.)?$/)
+ if(next)return 'The '+unit(next[1])+' also needs cover. Choose '+(next[2]?'an empty':'a')+' back-row slot.'+(next[3]?' They will swap places.':'')
+ const unlocked=t.match(/^Đã mở (.+) cho lần lập phủ sau\.$/)
+ if(unlocked)return unit(unlocked[1])+' unlocked for your next House.'
  const outcome=travel.get(lower.replace(/^\S+/, '{a}'))
  if(outcome)return outcome.replaceAll('{a}',()=>t.split(' ')[0])
  const candidates=travelInside.get(lower.split(' ')[0])
@@ -694,6 +741,8 @@ function lookup(s){
  [/^Giảm (\d+%) thời gian hồi$/,'Cooldown −$1'],
  [/^Hoàn (\d+) nộ$/,'Restore $1 rage'],
  [/^(\d+%) HP tối đa$/,'$1 max HP'],
+ [/^Làn (\d+)$/,'Lane $1'],
+ [/^Còn thiếu (\d+) người\. Chọn đủ ba người\.$/,'Choose $1 more to field three fighters.'],
  [/^(\d+%) công$/i,'$1 ATK'],
  [/^(\d+) nộ$/,'$1 rage'],
  [/^(\d+) bạc$/,'$1 silver'],
