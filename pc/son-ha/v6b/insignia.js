@@ -156,6 +156,30 @@ function trainingXp(z,t){
  const part=Q.D.config.approved.xp.reserveTraining.fraction,xp=t.value*part/(1-part)
  return (game.roster.find(f=>f.id===t.id)?.reserveTraining?.xp||0)>=xp-1e-6?xp:0
 }
+function showMissionRewards(tasks){
+ if(!tasks?.length)return
+ const el=modal.querySelector('.settlement')
+ if(!el)return
+ const gifts=tasks.flatMap(t=>t.gifts)
+ const coins=tasks.reduce((a,b)=>a+b.reward,0)
+ const names=[...new Set(gifts)].map(k=>{
+  const n=gifts.filter(x=>x===k).length,name=GSKho.ten(k)
+  return '<span class="treasure" tabindex="0" aria-label="'+attr(name)+' × '+n+'"><span class="token">'+GSKho.hinh(k,false)+'<b>×'+n+'</b></span><span class="itemName">'+attr(name)+'</span><span role="tooltip" class="rewardTip"><strong>'+attr(name)+' · <span>Đã vào kho</span></strong>'+GSKho.congDung(k)+'</span></span>'
+ }).join('')
+ const check='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="8.6"/><path d="m5.4 10 3.2 3.2 6-6.2"/></svg>'
+ const title=tasks.length===1?tasks[0].title:tasks.length+' nhiệm vụ'
+ el.classList.add('withLoot')
+ const match=document.createElement('div')
+ match.className='matchSum'
+ match.append(...el.childNodes)
+ el.append(match)
+ el.insertAdjacentHTML('beforeend','<div class="taskSum"><div class="taskText"><span>'+check+'Thưởng nhiệm vụ</span>'+attr(title)+'</div><div class="paid">'+stamp('purse')+'+'+money(coins)+'</div>'+names+'</div>')
+ if(names&&el.querySelectorAll('.treasure').length>2)el.classList.add('manyGifts')
+ for(const item of el.querySelectorAll('.treasure')){
+  for(const ev of ['pointerenter','focus'])item.addEventListener(ev,()=>item.classList.remove('dismissed'))
+  item.addEventListener('keydown',e=>{if(e.key==='Escape'&&!item.classList.contains('dismissed')){e.preventDefault();e.stopPropagation();item.classList.add('dismissed')}})
+ }
+}
 function report(i=game.series.results.length-1,tab=0){
  const z=game.series,r=z.results[i],x=z.receipt
  const m=r?.units.find(u=>u.fighterId===r.mvpFighterId),p=m&&profileOf(r,m.fighterId)
@@ -175,6 +199,7 @@ function report(i=game.series.results.length-1,tab=0){
  // Thua cúp xong thì competition() đã là tuần nghỉ, nên trận cúp tự lấy tên vòng.
  const round=z.kind==='cup'?['Tứ kết','Bán kết','Chung kết'][s.week-18]:competition()
  pop((x?x.result:'Giữa trận')+' · '+round,scoreBand(z,x)+head+star+'<div class="resultRows">'+stats+'</div>'+total,act(Q.sideOpen(game)?'Nhánh đấu':'Về Phủ','dismiss()')+(!x?act('Đội hình',"go('squad')"):'')+progress(),'wide report')
+ showMissionRewards(x?.missionRewards)
  // Sau ván chỉ báo luật giải và mốc mở bộ; Quân Sư phân tích khi được gọi.
  const lines=[]
  if(x&&z.kind==='league'&&s.season===1&&Q.leagueRound(game)===1){

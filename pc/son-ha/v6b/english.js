@@ -665,6 +665,8 @@ function lookup(s){
  [/^Cách hồi nhanh: Cho dự bị nghỉ (\d+) tuần hoặc nâng Y Quán\.$/,'For faster recovery, rest on the bench for $1 weeks or upgrade the Infirmary.'],
  [/^(\d+) mạng$/,'$1 kills'],[/^([+−-]\d+%) tổng chỉ số$/,'All stats $1'],
  [/^(Máu|Công|Giáp|Tốc đánh|Chí mạng|Phản đòn|Nguy cơ chấn thương|Vé sân nhà|Giá trị) ([+−-]?[\d.,]+%?)$/,(_,k,n)=>lookup(k)+' '+n.replace(',','.')],
+ [/^Tăng (\d+) XP cho một đấu sĩ, tối đa cấp 60$/,'Grants one fighter $1 XP, up to level 60.'],
+ [/^(\d+) nhiệm vụ$/,'$1 quests'],
  [/^Sách XP ([IVX]+) \+ Bình Tiềm Năng ([IVX]+)$/,'XP Manual $1 + Potential Potion $2'],
  [/^Túi bạc ([IVX]+) \+ Lệnh Thám Báo$/,'Silver Pouch $1 + Scouting Order'],
  [/^([+−-][\d.]+) bạc$/,(_,n)=>n.replaceAll('.',',')+' silver'],

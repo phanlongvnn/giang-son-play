@@ -2737,7 +2737,13 @@ function progressGoals(s,action,prev,closing=false){
   }
   if(item.progress>=item.target){
    item.progress=item.target;item.paid=true;item.paidWeek=s.week;
-   for(const gift of VD.missionGifts(s,item))s.vd.items[gift]=(s.vd.items[gift]||0)+1
+   const gifts=VD.missionGifts(s,item)
+   if(receipt){
+    const entry={title:item.title,reward:item.reward,gifts}
+    ;(receipt.missionRewards??=[]).push(entry)
+    if(s.history[0]?.id===receipt.id)s.history[0].missionRewards=clone(receipt.missionRewards)
+   }
+   for(const gift of gifts)s.vd.items[gift]=(s.vd.items[gift]||0)+1
    s.silver+=item.reward;logEntry(s,'Nhiệm vụ · '+item.title,item.reward);
   }
  }

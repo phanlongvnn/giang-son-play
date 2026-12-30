@@ -313,3 +313,47 @@ dialog.bidDialog .body{gap:.65em}
 }
 #giftForm input{width:100%;box-sizing:border-box;font:inherit;padding:.65em .8em;color:var(--muc);background:#fffaf0;border:1px solid #997442;border-radius:.25em}
 #giftForm input:focus{outline:2px solid var(--ngoc);outline-offset:2px}
+
+/* Thưởng nhiệm vụ trên bảng kết quả */
+#popup.report .settlement.withLoot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;padding:0;border:1px solid #99723d;background:linear-gradient(106deg,#ede3c9b0,#f7eedb);box-shadow:0 2px 4px #35240c14;align-items:stretch;line-height:1.22}
+.withLoot .matchSum{padding:.43em 1.12em;display:flex;justify-content:center;align-items:flex-start;flex-direction:column;gap:.23em;font-size:1.03em;min-width:8em}
+.withLoot .taskSum{position:relative;display:flex;align-items:center;justify-content:space-evenly;gap:.7em;color:#fff7db;padding:.48em 1em;box-shadow:inset 0 0 0 2px #123830,inset 0 0 0 3px #c3a368b3;background:radial-gradient(ellipse at 10% 0%,#3c756155,transparent 65%),linear-gradient(112deg,#11443d,#122e2c)}
+.withLoot .taskSum:before,.withLoot .taskSum:after{content:"";position:absolute;width:.35em;aspect-ratio:1;background:#eed294;border:1px solid #926b34;transform:rotate(45deg);top:calc(50% - .2em)}
+.withLoot .taskSum:before{left:-.18em}.withLoot .taskSum:after{right:-.18em}
+.withLoot .taskText{display:grid;gap:.16em;font:700 1.03em/1.25 var(--serif);max-width:15em}
+.withLoot .taskText span{display:flex;align-items:center;gap:.45em;color:#ebcd8b;font:700 .76em/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase}
+.withLoot .taskText svg{width:1.15em;height:1.15em}
+.withLoot .paid{white-space:nowrap;display:flex;align-items:center;color:#f8d896;gap:.28em;border-inline:1px solid #e3c58d55;padding:.6em 1.15em}
+.withLoot .paid svg{color:inherit}
+.withLoot .treasure{display:flex;align-items:center;gap:.52em;font:600 .98em/1.25 var(--sans);color:#fff9ee;cursor:help;outline-offset:3px}
+.withLoot .treasure:focus-visible{outline:2px solid #ecc87c}
+.withLoot .token{position:relative;flex:none;width:3.45em;aspect-ratio:1;display:grid;place-items:center;border:1px solid #ffdd94;background:radial-gradient(ellipse at 50% 36%,#fff8de 12%,#e6cb91 78%,#cea860);box-shadow:inset 0 0 0 2px #896530,0 2px 4px #0005}
+.withLoot .token .hinh{position:static;width:94%;height:auto;filter:drop-shadow(0 2px 1px #43300c4d)}
+.withLoot .token b{position:absolute;right:-1px;bottom:-1px;background:#1a312b;color:#ffedbf;border:1px solid #dab975;font:700 .78em/1.15 var(--sans);padding:0 .22em}
+.withLoot .treasure:hover .token,.withLoot .treasure:focus .token{box-shadow:inset 0 0 0 2px #aa732a,0 0 10px #ffe7a888}
+.withLoot .rewardTip{position:absolute;z-index:6;bottom:calc(100% + .5em);right:0;width:min(23em,70vw);padding:.8em 1em;font:500 1em/1.42 var(--sans);background:#fff6e1;color:#2a2920;border:1px solid #93703a;box-shadow:0 .3em 1em #20150938;pointer-events:none;display:none}
+.withLoot .rewardTip strong{display:block;font:700 1.1em var(--serif);color:#8d301d;margin-bottom:.2em}
+.withLoot .treasure:is(:hover,:focus):not(.dismissed) .rewardTip{display:block}
+@media(max-width:1100px){.withLoot .taskSum{gap:.55em;padding-inline:.75em}.withLoot .paid{padding-inline:.65em}.withLoot .matchSum{min-width:0;padding-inline:.7em}.withLoot .treasure{font-size:.91em}}
+@media(max-width:880px){.withLoot .treasure .itemName{display:none}.withLoot .taskText{font-size:.93em}.withLoot .taskSum{justify-content:space-around}.withLoot .matchSum{font-size:.92em}}
+.withLoot .taskSum:before{left:.12em}.withLoot .taskSum:after{right:.12em}
+.withLoot .token b{font-size:.88em;right:-.22em;bottom:-.12em}
+#popup.report:has(.withLoot) .body{gap:.38em}
+#popup.report:has(.withLoot) .xpSummary{height:2.72em}
+@media(max-height:720px){
+ #popup.report:has(.withLoot) .xpSummary{height:2.25em}
+ #popup.report:has(.withLoot) .body{gap:.32em}
+ #popup.report:has(.withLoot) .resultRows .xpRows td{padding-block:.08em}
+ .withLoot .taskSum{padding-block:.32em}
+}
+@media(max-width:750px){
+ #popup.report:has(.withLoot){width:97vw;max-width:97vw}
+ #popup.report:has(.withLoot) .scoreTabs{gap:.25em}
+ #popup.report:has(.withLoot) .scoreTabs .line{gap:.22em}
+ #popup.report:has(.withLoot) .scoreTabs button{min-width:0;font-size:.91em;padding-inline:.5em}
+ .withLoot .paid{border-right:0;padding:.3em 0 .3em .65em}
+ .withLoot .taskSum{gap:.5em}
+}
+
+.withLoot.manyGifts .itemName{display:none}
+.withLoot .taskSum:has(.treasure:hover) .treasure:not(:hover) .rewardTip{display:none}
