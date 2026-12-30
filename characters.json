@@ -5,7 +5,7 @@
     "role": "Liều mạng",
     "type": "Cận chiến",
     "description": "Người làng vác cuốc lên sới. Càng gần ngã, càng nguy hiểm.",
-    "image": "assets/characters/nongbinh.webp",
+    "image": "assets/characters/nongbinh.webp?v=toc3012",
     "cast": "assets/characters/nongbinh-cast.webp",
     "still": "assets/characters/nongbinh-still.webp",
     "skills": [
@@ -35,7 +35,7 @@
     "role": "Tường chắn tên",
     "type": "Đỡ đòn",
     "description": "Một tấm khiên mây, một chỗ dựa cho những người phía sau.",
-    "image": "assets/characters/khienmay.webp",
+    "image": "assets/characters/khienmay.webp?v=toc3012",
     "cast": "assets/characters/khienmay-cast.webp",
     "still": "assets/characters/khienmay-still.webp",
     "skills": [
@@ -65,7 +65,7 @@
     "role": "Chỉ điểm",
     "type": "Tầm xa",
     "description": "Một mũi tên chỉ đích, cả đội cùng xoay chuyển thế trận.",
-    "image": "assets/characters/cungthu.webp",
+    "image": "assets/characters/cungthu.webp?v=toc3012",
     "cast": "assets/characters/cungthu-cast.webp",
     "still": "assets/characters/cungthu-still.webp",
     "skills": [
@@ -95,7 +95,7 @@
     "role": "Dọn đường",
     "type": "Cận chiến",
     "description": "Người lớn lên trên sông, giữ hàng sau như giữ mạn thuyền.",
-    "image": "assets/characters/phuthuyen.webp",
+    "image": "assets/characters/phuthuyen.webp?v=toc3012",
     "cast": "assets/characters/phuthuyen-cast.webp",
     "still": "assets/characters/phuthuyen-still.webp",
     "skills": [
@@ -125,7 +125,7 @@
     "role": "Chặn xung phong",
     "type": "Cận chiến",
     "description": "Giữ khoảng cách bằng mũi giáo; đón đầu những bước xung phong.",
-    "image": "assets/characters/giaodai.webp",
+    "image": "assets/characters/giaodai.webp?v=toc3012",
     "cast": "assets/characters/giaodai-cast.webp",
     "still": "assets/characters/giaodai-still.webp",
     "skills": [
@@ -155,7 +155,7 @@
     "role": "Ghim chân",
     "type": "Tầm xa",
     "description": "Dồn từng loạt tên, ghim chân đối thủ trong tầm ngắm.",
-    "image": "assets/characters/lienchau.webp",
+    "image": "assets/characters/lienchau.webp?v=toc3012",
     "cast": "assets/characters/lienchau-cast.webp",
     "still": "assets/characters/lienchau-still.webp",
     "skills": [
@@ -185,7 +185,7 @@
     "role": "Tách solo",
     "type": "Cận chiến",
     "description": "Từ làn nước vọt lên, kéo chủ lực đối phương vào một cuộc tay đôi.",
-    "image": "assets/characters/nguoinhai.webp",
+    "image": "assets/characters/nguoinhai.webp?v=toc3012",
     "cast": "assets/characters/nguoinhai-cast.webp",
     "still": "assets/characters/nguoinhai-still.webp",
     "skills": [
@@ -215,7 +215,7 @@
     "role": "Dọn sân",
     "type": "Cận chiến",
     "description": "Song kiếm tung hoành; hạ một người, truy sát người kế tiếp.",
-    "image": "assets/characters/songkiem.webp",
+    "image": "assets/characters/songkiem.webp?v=toc3012",
     "cast": "assets/characters/songkiem-cast.webp",
     "still": "assets/characters/songkiem-still.webp",
     "skills": [
@@ -245,7 +245,7 @@
     "role": "Giữ nhịp",
     "type": "Hỗ trợ",
     "description": "Tiếng trống giữ nhịp cho cả đội, tiếp nộ và thúc quân.",
-    "image": "assets/characters/trongtran.webp",
+    "image": "assets/characters/trongtran.webp?v=toc3012",
     "cast": "assets/characters/trongtran-cast.webp",
     "still": "assets/characters/trongtran-still.webp",
     "skills": [
@@ -275,7 +275,7 @@
     "role": "Cứu thương",
     "type": "Thầy thuốc",
     "description": "Gói thuốc, lá nam; giữ đồng đội đứng vững qua trận dài.",
-    "image": "assets/characters/thaythuoc.webp",
+    "image": "assets/characters/thaythuoc.webp?v=toc3012",
     "cast": "assets/characters/thaythuoc-cast.webp",
     "still": "assets/characters/thaythuoc-still.webp",
     "skills": [
@@ -305,7 +305,7 @@
     "role": "Gọi người ngã",
     "type": "Thầy phép",
     "description": "Lá bùa nối cõi âm dương, gọi bóng người đã ngã trở lại sới.",
-    "image": "assets/characters/codong.webp",
+    "image": "assets/characters/codong.webp?v=toc3012",
     "cast": "assets/characters/codong-cast.webp",
     "still": "assets/characters/codong-still.webp",
     "skills": [
@@ -365,7 +365,7 @@
     "role": "Vùng cấm",
     "type": "Hỏa lực",
     "description": "Lửa trải thành vùng cấm, buộc đối thủ chọn đường đi.",
-    "image": "assets/characters/hoaho.webp",
+    "image": "assets/characters/hoaho.webp?v=toc3012",
     "cast": "assets/characters/hoaho-cast.webp",
     "still": "assets/characters/hoaho-still.webp",
     "skills": [
@@ -395,7 +395,7 @@
     "role": "Khóa một người",
     "type": "Đỡ đòn",
     "description": "Thế trụ vững như gốc đa; ôm khóa người nguy hiểm nhất.",
-    "image": "assets/characters/dovat.webp",
+    "image": "assets/characters/dovat.webp?v=toc3012",
     "cast": "assets/characters/dovat-cast.webp",
     "still": "assets/characters/dovat-still.webp",
     "skills": [
@@ -425,7 +425,7 @@
     "role": "Pháo phá cụm",
     "type": "Hỏa lực",
     "description": "Một phát pháo báo trước, một vùng nổ xoay chuyển cục diện.",
-    "image": "assets/characters/thanco.webp",
+    "image": "assets/characters/thanco.webp?v=toc3012",
     "cast": "assets/characters/thanco-cast.webp",
     "still": "assets/characters/thanco-still.webp",
     "skills": [
@@ -455,7 +455,7 @@
     "role": "Ban lộc cho chủ lực",
     "type": "Thầy phép",
     "description": "Đọc long mạch, gieo quẻ lành, tiếp sức cho người gánh đội.",
-    "image": "assets/characters/thanhdong.webp",
+    "image": "assets/characters/thanhdong.webp?v=toc3012",
     "cast": "assets/characters/thanhdong-cast.webp",
     "still": "assets/characters/thanhdong-still.webp",
     "skills": [
