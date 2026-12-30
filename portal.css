@@ -15,7 +15,17 @@
 @media(prefers-reduced-motion:reduce){.portal *{scroll-behavior:auto!important}.portal-btn,.class-strip,.class-strip>img{transition:none}.portal-btn:hover,.class-strip:hover,.class-strip:hover>img{transform:none}}
 
 /* Final legibility pass: short roster labels retain full accessible names. */
-.portal .class-label strong{font-size:.875rem;line-height:1.45}.portal .selected-info>p:not(.eyebrow){font-size:1rem;color:#596b4f}.portal .class-skill p{font-size:.875rem;color:#667759}.portal .class-skill h4{font-size:.94rem}.portal .hero-motto,.portal .hero-description{color:#294c3a;text-shadow:0 1px 1px #fff}.portal .hero-status{display:table;margin:17px auto 0!important;padding:3px 13px;background:#faf7ebdf;border:1px solid #d0d2b9;color:#617153;border-radius:2px}.portal .brand small{font-size:.7rem;line-height:1.6}
+.portal .class-label strong{font-size:.875rem;line-height:1.45}.portal .selected-info>p:not(.eyebrow){font-size:1rem;color:#596b4f}.portal .class-skill p{font-size:.875rem;color:#667759}.portal .class-skill h4{font-size:.94rem}
+.portal-hero-message{position:relative;isolation:isolate}
+.portal-hero-message::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:-12px auto -12px 50%;width:min(110%,28rem);transform:translateX(-50%);
+  background:#fff9e9ed;border-radius:24%;filter:blur(16px)
+}
+.portal .hero-motto,.portal .hero-description{color:#102f25;text-shadow:none}
+.portal .hero-motto{font-weight:650}
+.portal .hero-description{font-weight:550;text-wrap:balance}
+.portal .hero-status{display:table;margin:17px auto 0!important;padding:3px 13px;background:#faf7ebdf;border:1px solid #d0d2b9;color:#617153;border-radius:2px}.portal .brand small{font-size:.7rem;line-height:1.6}
 @media(max-width:1180px) and (min-width:1001px){.portal .class-label strong{font-size:.8rem}.portal .class-skill p{font-size:.83rem}}
 @media(max-width:700px){.portal .class-label strong{font-size:.8rem}.portal .selected-info>p:not(.eyebrow){font-size:.94rem}.portal .class-skill p{font-size:.875rem}.portal .brand small{font-size:.65rem}}
 @media(max-width:420px){.portal .founder-letter h2{font-size:1.5rem}}
