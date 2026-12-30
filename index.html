@@ -10,7 +10,7 @@ if(entryParams.has('fromOpening')||entryParams.has('opening')||entryParams.get('
  <meta name="description" content="Quản lý phủ Long Vân qua mùa giải 20 tuần. Chiêu mộ, luyện chiêu và xếp năm đấu sĩ tranh suất Quốc tuyển Đại Việt trong game chiến thuật PC Giang Sơn.">
  <meta name="theme-color" content="#163d33"><meta property="og:title" content="Giang Sơn — Võ phủ Đại Việt"><meta property="og:description" content="Từ sân đình, nuôi chí lớn. Game indie Việt về quản lý võ phủ và chiến thuật đội hình."><meta property="og:type" content="website"><meta property="og:image" content="https://giangson.pages.dev/assets/hero-v3.webp">
  <link rel="icon" href="assets/favicon-crest-red-v5.png"><link rel="preload" href="assets/NotoSerif-var.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/hero-v3.webp" as="image">
- <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css?v=2912d"><script defer src="app.js?v=road-2612"></script><link rel="stylesheet" href="roster.css?v=2612"><script defer src="characters.js?v=2612"></script>
+ <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css?v=3012social"><script defer src="app.js?v=road-2612"></script><link rel="stylesheet" href="roster.css?v=2612"><script defer src="characters.js?v=2612"></script>
 <link rel="canonical" href="https://giangson.pages.dev/"><meta property="og:url" content="https://giangson.pages.dev/">
 </head>
 <body class="portal">
@@ -20,6 +20,14 @@ if(entryParams.has('fromOpening')||entryParams.has('opening')||entryParams.get('
  <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
  <nav id="nav" aria-label="Điều hướng chính"><a href="#loi-choi">Lối chơi</a><a href="#thu-vien">Trailer</a><a href="#nhan-vat">Đấu sĩ</a><a href="#cot-truyen">Cốt truyện</a><a href="#lo-trinh">Lộ trình</a><a href="#tin-tuc">Tin phát triển</a><a href="#nguoi-lam-game">Người làm game</a></nav>
  <a class="header-cta" href="#cong-dong">Đồng hành</a>
+ <div class="social-links">
+  <a href="https://discord.gg/vruVx4gTCy" aria-label="Tham gia Discord Giang Sơn" title="Discord Giang Sơn" target="_blank" rel="noopener noreferrer">
+   <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.7Q7 3.6 9.4 3.2L10 4.6Q12 4.3 14 4.6L14.6 3.2Q17 3.6 19 4.7Q23 10 23 17.4Q20.6 19.5 17.1 20.5L15.9 18.6L18.1 17.5L17.6 17.1Q12 19.7 6.4 17.1L5.9 17.5L8.1 18.6L6.9 20.5Q3.4 19.5 1 17.4Q1 10 5 4.7M6.3 12.5a2 2.35 0 1 0 4 0a2 2.35 0 1 0-4 0M13.7 12.5a2 2.35 0 1 0 4 0a2 2.35 0 1 0-4 0"/></svg>
+  </a>
+  <a href="https://www.facebook.com/profile.php?id=61597168362340" aria-label="Theo dõi Giang Sơn trên Facebook" title="Facebook Giang Sơn" target="_blank" rel="noopener noreferrer">
+   <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 23a11.2 11.2 0 1 0-4 0v-7.9H7.2v-3.3H10V9.3c0-3.1 1.8-4.9 4.8-4.9 1 0 2 .1 2.8.3v3.1h-1.8c-1.4 0-1.8.7-1.8 1.9v2.1h3.5l-.6 3.3H14Z"/></svg>
+  </a>
+ </div>
  <button id="music-toggle" type="button" aria-label="Nhạc nền" aria-pressed="false" title="Bật nhạc nền · Máu và nước mắt — MyoMouse">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
    <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/>
@@ -171,7 +179,7 @@ if(entryParams.has('fromOpening')||entryParams.has('opening')||entryParams.get('
 </section>
 <section class="portal-news" id="tin-tuc"><div class="section"><div class="section-head"><div><p class="eyebrow">NHẬT KÝ LÀM GAME</p><h2>Giang Sơn đang lớn lên.</h2></div><p>Những bước nhỏ, những lần làm lại<br>và câu chuyện phía sau màn hình.</p></div><div class="news-grid" id="news"></div></div></section>
 <section class="founder-section" id="nguoi-lam-game"><div class="section founder-layout"><aside class="letter-side"><img src="assets/crest-green.webp" alt="" width="90" height="100"><p>GỬI ANH EM<br>YÊU GAME VIỆT</p><div class="letter-mark" aria-hidden="true">TÂM<br>HUYẾT</div><span>Một người.<br>Một hành trình.</span></aside><article class="founder-letter"><p class="eyebrow">LỜI NGỎ TỪ NGƯỜI LÀM GIANG SƠN</p><h2>Bây giờ không làm game<br>thì đợi đến bao giờ</h2><p>Tôi không biết vẽ, cũng không biết lập trình. Nhưng tôi vẫn muốn làm một tựa game Việt, nên tôi tận dụng AI để từng bước biến ý tưởng thành Giang Sơn.</p><p>Hằng ngày, tôi chạy Grab kiếm tiền. Về nhà lại mày mò làm game, tự học và thử từng chút một. Có đói, có chật vật, tôi vẫn không tiếc thời gian và công sức cho giấc mơ này.</p><p>Mong anh em ủng hộ Giang Sơn. Một lượt theo dõi, một lời góp ý hay một lần chia sẻ cũng là động lực để tôi tiếp tục làm game.</p><p class="letter-signature">Người làm Giang Sơn</p><a class="portal-btn portal-btn-jade founder-facebook" href="https://www.facebook.com/profile.php?id=61597168362340" target="_blank" rel="noopener noreferrer">Đồng hành trên Facebook</a></article></div></section>
-<section class="community section portal-community" id="cong-dong"><img src="assets/crest-green.webp" alt="Huy hiệu Giang Sơn" width="76" height="84"><p class="eyebrow">HẸN NGÀY HỘI VÕ</p><h2>Cùng chờ tiếng trống khai hội.</h2><p>Theo dõi Giang Sơn, góp một lời cho hành trình phía trước.</p><div id="facebook-slot"></div><p class="scope-note">Game đang phát triển. Thời điểm phát hành sẽ được thông báo sau.</p></section>
+<section class="community section portal-community" id="cong-dong"><img src="assets/crest-green.webp" alt="Huy hiệu Giang Sơn" width="76" height="84"><p class="eyebrow">HẸN NGÀY HỘI VÕ</p><h2>Cùng chờ tiếng trống khai hội.</h2><p>Theo dõi Giang Sơn, góp một lời cho hành trình phía trước.</p><div id="facebook-slot"><a class="btn red" href="https://discord.gg/vruVx4gTCy" target="_blank" rel="noopener noreferrer">Tham gia Discord</a></div><p class="scope-note">Game đang phát triển. Thời điểm phát hành sẽ được thông báo sau.</p></section>
 </main>
 <footer class="footer wrap"><a href="#dau-trang" class="footer-name">GIANG SƠN</a><span>Một dự án game indie · Cảm hứng Đại Việt</span><a href="#tin-tuc">Nhật ký phát triển</a><span>© <span id="year">2026</span> Giang Sơn</span></footer>
 <dialog id="image-dialog" aria-labelledby="image-caption"><button class="dialog-close" aria-label="Đóng ảnh">×</button><img id="lightbox-image" alt=""><p id="image-caption"></p></dialog>
