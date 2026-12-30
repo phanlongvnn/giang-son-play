@@ -54,6 +54,7 @@ window.GSNoiChuyen=(()=>{
  }
  let truoc='',hen=0
  function noi(btn,cau){
+  cau=gsLocale.text(cau)
   document.querySelector('.yard-say')?.remove()
   const san=btn.closest('.village'),o=document.createElement('span')
   o.className='yard-say'+(cau.includes('\n')?' tho':'');o.textContent=khongCham(cau);o.setAttribute('aria-hidden','true')

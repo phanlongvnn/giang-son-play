@@ -189,7 +189,7 @@
  const letterCache=new Map()
  app.canvas?.addEventListener('webglcontextrestored',()=>{for(const v of letterCache.values())v.texture.destroy(true);letterCache.clear()})
  function lettering(u,small){
-  const skill=u.d.ult,role=(u.cutName||u.d.n).toLocaleUpperCase('vi')
+  const tr=window.parent.gsLocale?.text||(s=>s),skill=tr(u.d.ult),role=tr(u.cutName||u.d.n).toLocaleUpperCase('vi')
   const key=(small?'1|':'0|')+skill+'|'+role
   const hit=letterCache.get(key)
   if(hit&&!hit.texture.destroyed)return hit

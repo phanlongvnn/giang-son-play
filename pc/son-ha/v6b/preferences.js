@@ -141,7 +141,7 @@ function gameOptions(){
  const thoat=window.GSKhung?act('Thoát game','stopSample();askQuit()'):''
  const gift=game&&!plan?act('Giftcode','giftDialog()'):''
  const save=GSCloud.active?green('Tài khoản','stopSample();GSCloud.manage()'):game&&!plan?green(stamp('seal')+' Bản lưu','stopSample();saves()'):''
- pop('Cài đặt','<div class="pair">'+tag('Âm thanh')+mute+'</div>'+sliders+'<div class="pair">'+b('Nghe thử nhạc','tryMusic()','','','id="tryMusic"')+act('Mặc định âm thanh','Object.assign(levels,defaultMix);changeMix("muted",false)')+'</div><small id="mixNote" role="status">Thay đổi có hiệu lực ngay trên máy này.</small>'+khungRow()+extra+keys,thoat+online+gift+save+primary('Xong','dismiss()'),'preferences')
+ pop('Cài đặt',gsLocale.controls()+'<div class="pair">'+tag('Âm thanh')+mute+'</div>'+sliders+'<div class="pair">'+b('Nghe thử nhạc','tryMusic()','','','id="tryMusic"')+act('Mặc định âm thanh','Object.assign(levels,defaultMix);changeMix("muted",false)')+'</div><small id="mixNote" role="status">Thay đổi có hiệu lực ngay trên máy này.</small>'+khungRow()+extra+keys,thoat+online+gift+save+primary('Xong','dismiss()'),'preferences')
 }
 // GSKhung chỉ có trong bản PC (preload của exe). Cửa sổ ở đó bị khóa, cỡ chỉ đổi được tại đây.
 function khungRow(){

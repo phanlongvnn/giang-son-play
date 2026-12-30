@@ -41,6 +41,7 @@ host.layoutBook=d=>{
  d.classList.add('bqManual')
  el('header strong').insertAdjacentHTML('afterend','<button data-fighters>Kỹ năng & nâng cấp</button><button data-guide>Cẩm nang</button>')
  guide.insertAdjacentHTML('afterend','<div class="bk"><div class="bkNav"><input type="search" placeholder="Tìm binh chủng, chiêu, thẻ…" aria-label="Tìm binh chủng, kỹ năng hoặc thẻ nâng cấp"><select aria-label="Lọc vai trò"><option value="">Tất cả vai trò</option></select><div class="bkList"></div></div><div class="bkArt"></div><div class="bkInfo"></div></div>')
+ const matches=(s,q)=>fold(s).includes(q)||fold(gsLocale.text(s)).includes(q)
  const field=el('.bkNav input'),select=el('.bkNav select'),list=el('.bkList'),info=el('.bkInfo'),art=el('.bkArt')
  for(const role of new Set(units.map(u=>u.role)))select.add(new Option(role,role))
  const portrait=u=>'<img alt="" src="portraits/128/'+u.key+'.webp">'
@@ -51,7 +52,7 @@ host.layoutBook=d=>{
   current=u
   for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.bkUnit===u.key))
   const query=fold(field.value.trim())
-  const match=s=>query&&fold(s).includes(query)
+  const match=s=>query&&matches(s,query)
   art.innerHTML='<div><span>'+u.role+'</span><h3>'+u.name+'</h3></div><img alt="" src="'+(u.key==='bui-khe'?'portraits/512/':'cho-tinh/')+u.key+'.webp"><div class="bkSkills">'+u.skills.map((s,i)=>'<button>'+s.icon+'<div>'+labels[i]+'<b>'+attr(s.label.replace(/\s*\([^)]*\)$/,''))+'</b></div></button>').join('')+'<button class="bkTips">Gợi ý xếp đội</button></div>'
   const buttons=art.querySelectorAll('button')
   function activate(i){
@@ -75,7 +76,7 @@ host.layoutBook=d=>{
     const source={...u.source,upgrades:{[branch.id]:1}}
     const cards=s.cards.filter(c=>!c.th&&fits(c,branch))
     const loss=u.key==='bui-khe'?'Bỏ qua':'Đánh đổi'
-    el('.bkPath').innerHTML='<div class="bkEffect">'+rich(branch.behavior+' '+branch.rankEffects[0])+'<div>'+loss+' · '+attr(branch.loss)+'</div></div><span>Thẻ nâng cấp · '+cards.length+'</span>'+cards.map(c=>{
+    el('.bkPath').innerHTML='<div class="bkEffect">'+rich(branch.behavior)+' '+rich(branch.rankEffects[0])+'<div>'+loss+' · '+attr(branch.loss)+'</div></div><span>Thẻ nâng cấp · '+cards.length+'</span>'+cards.map(c=>{
      const khe=u.key==='bui-khe'
      const text=Q.cardText(source,c)
      const sign=khe&&/^[+−]/.test(text)?text[0]:''
@@ -96,7 +97,7 @@ host.layoutBook=d=>{
  function filter(){
   const q=fold(field.value.trim())
   const visible=units.filter(u=>(!select.value||u.role===select.value)&&
-   (fold(u.name).includes(q)||u.skills.some(s=>fold(s.label).includes(q)||s.cards.some(c=>fold(c.name).includes(q)))))
+   (matches(u.name,q)||u.skills.some(s=>matches(s.label,q)||s.cards.some(c=>matches(c.name,q)))))
   list.innerHTML=visible.map(u=>'<button data-bk-unit="'+u.key+'">'+portrait(u)+'<div><b>'+u.name+'</b>'+u.role+'</div></button>').join('')
   list.scrollTop=0
   if(!visible.length){list.textContent='Không tìm thấy kết quả.';art.replaceChildren();info.replaceChildren();return}

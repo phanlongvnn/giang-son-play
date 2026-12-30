@@ -99,6 +99,7 @@
 // V6B display layer. All hit tests and callbacks belong to the engine.
 // Positions are read from its existing 1920 x 1080 stage and button rectangles.
 ;(()=>{
+ const tr=window.parent.gsLocale?.text||(s=>s)
  if(!window.v6HudMounted)return
  const pine=0x0e2426,ink=0x302419,brass=0xc99c59,pale=0xffdf9e,paper=0xf8eacd
  const colors=[0x58d9b6,0xff8970]
@@ -124,7 +125,7 @@
   }
  }
  function label(parent,title,size,x,y,color=pale,max=Infinity,numeric=/\d/.test(title)){
-  const t=ptxt(title,size,color)
+  const t=ptxt(max===188?title:tr(title),size,color)
   type(t,numeric)
   t.position.set(x,y)
   if(t.width>max)t.scale.set(max/t.width)
@@ -167,7 +168,7 @@
    g.rect(x+7,y+h-6,w-14,3).fill({color:0x270f0c,alpha:.38})
    t.style.fill=text
    if(key==='auto'){
-    t.text=active?'Tự động':'Thủ công'
+    t.text=tr(active?'Tự động':'Thủ công')
     g.circle(x+31,cy,10).fill(active?0x136e55:0x714036).stroke({width:2,color:text})
     if(active)g.circle(x+31,cy,4).fill(0xdfefbc)
    }
@@ -207,7 +208,7 @@
    }
    img.src=badge.src
   }
-  label(c,PHU[sd],31,x-114*mirror,46,paper,188)
+  label(c,sd && /^Phủ /.test(PHU[sd]) ? tr(PHU[sd]) : PHU[sd],31,x-114*mirror,46,paper,188)
   const gauge=graphics(c),status=label(c,'',24,x+147*mirror,30,paper,Infinity,true)
   const left=x+147*mirror-122
   let prev
@@ -281,8 +282,8 @@
    pen.moveTo(x,anchor).lineTo(x,end).stroke({color,width:3})
    diamond(pen,x,end,6,color)
    pen.roundRect(left,top,width,100,9).fill({color:pine,alpha:.96}).stroke({color:brass,width:2})
-   title.text=caption;if(title.style.fill!==color)title.style.fill=color;title.position.set(left+width/2,top+30)
-   body.text=text;body.position.set(left+width/2,top+70)
+   title.text=tr(caption);title.scale.set(1);if(title.width>width-30)title.scale.set((width-30)/title.width);if(title.style.fill!==color)title.style.fill=color;title.position.set(left+width/2,top+30)
+   body.text=tr(text);body.scale.set(1);if(body.width>width-30)body.scale.set((width-30)/body.width);body.position.set(left+width/2,top+70)
   }
  }
 
@@ -433,7 +434,7 @@
   s.toggle(!!G.auto)
   s.buttons.forEach((paint,i)=>paint(i===1?G.speed===1:i===2&&G.speed===2))
   if(G.menu&&s.resumeBtn){
-   s.summary.text=HUD.clock.text+'　 ·　 ×'+G.speed+'　 ·　 '+(G.auto?'Tự động':'Thủ công')
+   s.summary.text=HUD.clock.text+'　 ·　 ×'+G.speed+'　 ·　 '+tr(G.auto?'Tự động':'Thủ công')
    s.resumeBtn(false)
   }
   s.teach?.()

@@ -25,7 +25,7 @@ function numberRole(text,at,value){
  return 'rule'
 }
 function highlight(value){
- const text=String(value??''),parts=[];let end=0;
+ const text=window.gsLocale?.text(String(value??''))??String(value??''),parts=[];let end=0;
  for(const match of text.matchAll(tokens)){
   const word=match[0],i=match.index;
   let role=effects[match.slice(1).findIndex(x=>x!==undefined)][0];
@@ -41,7 +41,7 @@ function highlight(value){
 function render(tip,skill){
  const name=String(skill.name??''),body=String(skill.description??'').replace(/\*/g,''),cost=/\((\d+(?:[.,]\d+)?\s*(?:s|giây|nộ))\)\s*$/i.exec(name);
  const heading=cost?name.slice(0,cost.index).trim():name;
- const lines=body.split(/\n+/).flatMap(line=>line.length>240?line.split(/(?<=[.;])\s+(?=[^\d])/u):[line]);
+ const lines=(window.gsLocale?.text(body)||body).split(/\n+/).flatMap(line=>line.length>240?line.split(/(?<=[.;])\s+(?=[^\d])/u):[line]);
  tip.classList.add('gs-skill-tooltip');
  tip.innerHTML='<div class="gs-skill-heading">'+escape(heading)+'</div>'+(cost?'<div class="gs-skill-meta"><span>'+(/nộ/i.test(cost[1])?'Nộ cần':'Hồi chiêu')+'</span>'+highlight(cost[1])+'</div>':'')+'<div class="gs-skill-label">Hiệu ứng</div><div class="gs-skill-body">'+lines.map(line=>'<p>'+highlight(line)+'</p>').join('\n')+'</div>';
  tip.scrollTop=0;

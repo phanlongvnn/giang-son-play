@@ -228,7 +228,7 @@ function makeArena(can){
   const doc=arenaFrame?.contentDocument
   if(!doc||doc.URL==='about:blank')return
   mixArena(doc.defaultView)
-  for(const file of ['arena-gpu.js?v=w5','combat-hud.js?v=w5','combat-cut.js?v=perf4a']){
+  for(const file of ['arena-gpu.js?v=w5','combat-hud.js?v=2bc5ca15','combat-cut.js?v=2bc5ca15']){
    const skin=doc.createElement('script')
    skin.src=new URL(file,location.href).href
    skin.async=false
@@ -557,7 +557,7 @@ function playTieuAn(op){
    if(dlg!==tieuAnDialog)return
    if(op==='replay')return closeTieuAn()
    if(!dispatch({type:'tieu-an',op},'home','',true))
-    frame.contentWindow.alert('Chưa lưu được tiến độ. Hãy kiểm tra dung lượng lưu rồi bấm Tiếp.')
+    frame.contentWindow.alert(window.gsLocale.text('Chưa lưu được tiến độ. Hãy kiểm tra dung lượng lưu rồi bấm Tiếp.'))
   }
  }
  frame.src='tieu-an/index.html'
@@ -600,7 +600,7 @@ function openPhuChu(intro=false){
    phuChuPreview=selected
    if(!intro)return closePhuChu()
    if(!dispatch({type:'phu-chu-skip'},'home','',true))
-    frame.contentWindow.alert('Chưa lưu được tiến độ. Hãy kiểm tra dung lượng lưu rồi thử lại.')
+    frame.contentWindow.alert(window.gsLocale.text('Chưa lưu được tiến độ. Hãy kiểm tra dung lượng lưu rồi thử lại.'))
   }
  }
  dialog.oncancel=e=>{e.preventDefault();if(!intro)closePhuChu()}
