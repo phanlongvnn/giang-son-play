@@ -97,7 +97,7 @@ function attachGuide(){
 const chestCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||s?.motion===false
 const chestSeats=n=>chestKind!=='found'?'Người trong phủ '+n+'/'+capacity():'Đội hình '+n+'/'+Q.teamSize(game)
 // Rương cuối mùa theo hạng giải vừa đá xong. Bạc đã cộng lúc tổng kết, mở rương là nhận đấu sĩ.
-const seasonChests={4:['Rương gỗ','','Giải Làng'],3:['Rương đồng','dong-','Giải Huyện'],2:['Rương bạc','bac-','Giải Trấn'],1:['Rương vàng','vang-','Đại Minh']}
+const seasonChests={4:['Rương gỗ','','Giải Làng'],3:['Rương đồng','dong-','Giải Huyện'],2:['Rương bạc','bac-','Giải Trấn'],1:['Rương vàng','vang-','Quốc tuyển']}
 function seasonChestScreen(){chestKind='season';chestScreen()}
 function chestScreen(){
  const quest=chestKind==='quest',season=chestKind==='season'&&seasonChests[game.tier],prize=season&&Q.chestFighter(game)

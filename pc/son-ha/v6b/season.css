@@ -112,3 +112,23 @@ button .mark{pointer-events:none}
 
 #game.saveTrouble{display:grid;place-items:center;place-content:center;min-height:100vh}
 #game.saveTrouble .paper{width:min(92vw,34em);display:grid;gap:.8em}
+
+/* Thư gửi người chơi khi đạt Quốc tuyển */
+#popup.qt-letter[open]{
+ width:min(96vw,164dvh);height:auto;aspect-ratio:16/9;max-width:none;max-height:93dvh;
+ margin:auto;padding:0;gap:0;border:2px solid #aa8040;border-radius:3px;
+ background:linear-gradient(90deg,transparent 20%,#faebd4ed 34%,#faebd4ed 42%,transparent 54%),url("thu-quoc-tuyen.webp") center/cover #faebd4;
+ box-shadow:0 20px 80px #0009;container-type:inline-size
+}
+#popup.qt-letter::before{content:"";position:absolute;inset:1%;border:1px solid #9d712999;pointer-events:none;background:none}
+#popup.qt-letter::after{display:none}
+#popup.qt-letter>header{position:absolute;right:1.8%;top:3%;border:0;padding:0;background:none;z-index:1}
+#popup.qt-letter>header h2{position:absolute;clip-path:inset(100%)}
+#popup.qt-letter .cross{background:#f8ebcd;color:#7c271b;border:1px solid #ad864c;border-radius:50%;width:2em;height:2em;padding:0}
+#popup.qt-letter>.body{display:flex;flex-direction:column;padding:2% 0;gap:0;text-align:left}
+#popup.qt-letter article{width:38%;margin:auto 0 auto 5%;color:#2f2a21;font:500 max(14px,1.45cqw)/1.47 "Segoe UI",sans-serif;text-wrap:pretty}
+#popup.qt-letter .qt-kicker{font-size:.81em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#8e301e}
+#popup.qt-letter article h2{font:bold 2.6em/1.22 "Times New Roman",serif;margin:.23em 0 .45em;color:#173933;text-transform:none;letter-spacing:-.035em}
+#popup.qt-letter p{margin:0 0 .82em;font:inherit}
+#popup.qt-letter strong{color:#80291c}
+#popup.qt-letter article button{margin-top:.35em;font-size:1em;min-width:12em}

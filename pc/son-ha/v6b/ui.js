@@ -144,7 +144,7 @@ function layout(content,foot,commands,kind='',battle=false){
  const tool=s.season?b(stamp('gear')+'<span>Cài đặt</span>'+GSPhim.kbd('options'),'gameOptions()','test','Cài đặt · '+GSPhim.nhan('options'),'aria-label="Cài đặt"'):b('Kịch bản　<kbd>M</kbd>','review()','test','Đổi tình huống hoặc chơi lại')
  const top=b(crest(0)+'<span>Phủ '+(s.season?attr(game.name):'Long Vân')+'</span>','crests()','brand',(s.season?'Phủ '+game.name+' · ':'')+'Đổi huy hiệu')
  const right=`<div class="line">${b(icon('silver')+'<b>'+money(silver())+'</b>','budget()','coins',s.season?['Ngân khố','Lương toàn đội: '+money(wage())+'/tuần','Sau lương: '+money(silver()-wage())].join('\n'):'Ngân khố và lương tuần')}${s.season?'':b(memoryOnly?'Trong phiên':'Bản lưu','saves()','link')}${window.GSV6Advisor?.nav()||''}${tool}</div>`
- const tier=s.season?['','Đại Minh','Trấn','Huyện','Làng'][game.tier]:''
+ const tier=s.season?['','Quốc tuyển','Trấn','Huyện','Làng'][game.tier]:''
  const time=b(`<small>${tier||competition()}</small>Mùa ${s.season||1} · Tuần ${s.week}/20`,'calendar()','date',competition()+' · Mở lịch mùa')
  const nav=menus.map(([k,n,g])=>b(icon(g)+n+' '+GSPhim.kbd(k),`go('${k}')`,view===k?'active':'','',view===k?'aria-current="page"':'')).join('')
  root.className=(battle?'battle ':'')+kind

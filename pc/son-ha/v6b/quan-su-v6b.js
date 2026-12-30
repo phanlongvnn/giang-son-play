@@ -161,7 +161,7 @@ function advisorTopics(){
   {group:'Giải đấu & Sự kiện',title:'Lịch 20 tuần, 4 Hạng giải & Cúp',
    lead:'Mỗi mùa kéo dài 20 tuần: 14 vòng giải chính, xen kẽ Lôi Đài, tuần Chợ Gò và 3 tuần Cúp Quốc gia.',
    points:[
-    ['4 Hạng giải','Lộ trình: Giải Làng → Giải Huyện → Giải Trấn → Đại Minh (bản chơi thử mở tới hết Giải Trấn). Top 2 thăng hạng, hạng 7–8 xuống hạng.'],
+    ['4 Hạng giải','Lộ trình: Giải Làng → Giải Huyện → Giải Trấn → Quốc tuyển. Top 2 thăng hạng đến Quốc tuyển, hạng 7–8 xuống hạng.'],
     ['Giải vòng tròn (2 ván/tuần)','Mỗi cuộc đấu đánh đủ 2 ván: thắng 2–0 được 3 điểm, hòa 1–1 mỗi bên 1 điểm. Giữa 2 ván được đổi đội hình và chiến thuật để gỡ hòa.'],
     ['Cúp Quốc gia (Tuần 18–20)','Tứ kết, Bán kết, Chung kết đánh loại trực tiếp thể thức thắng 2 ván (BO3) mới đi tiếp.'],
     ['Nhiệm vụ mùa','Sau chuỗi 10 Nhiệm vụ nhập môn, mỗi mùa có 3 mốc Nhiệm vụ mùa tự động trả bạc khi đạt.']

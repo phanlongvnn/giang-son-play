@@ -222,6 +222,7 @@ function travelScreen(){
  frame.onload=()=>{if(frame.isConnected)frame.contentWindow.focus()}
  root.append(frame)
 }
+let quocTuyenNoticeRun
 function render(){
  GSChieuHien.hide()
  closeModal();hideHint()
@@ -230,7 +231,23 @@ function render(){
  const story=tieuAnDue()
  if(story)return playTieuAn(story)
  if(typeof preloadArenaSoon==='function')preloadArenaSoon()
- if(game.phase==='off')return chestLive||game.summary.chest===false?seasonChestScreen():seasonEnd()
+ if(game.phase==='off'){
+  if(chestLive||game.summary.chest===false)return seasonChestScreen()
+  if(game.tier===2&&game.summary.nextTier===1&&game.progress.bestTier!==1&&quocTuyenNoticeRun!==run){
+   quocTuyenNoticeRun=run
+   const letter=`<article>
+    <div class="qt-kicker">Giang Sơn · Early Access</div>
+    <h2 aria-hidden="true">Đã đạt Quốc tuyển</h2>
+    <p>Từ sân đình làng đến ngày khoác áo Đại Việt, cảm ơn anh em đã đưa Võ Phủ đi xa đến thế!</p>
+    <p><strong>Nội dung Early Access dừng ở Quốc tuyển.</strong> Bản đầy đủ sẽ mở toàn bộ nội dung, gồm cả hành trình sang Đại Minh dự giải Bát Quốc.</p>
+    <p>Mình sẽ bán bản đầy đủ của Giang Sơn. Tiền bán game sẽ giúp mình mua token AI để tiếp tục phát triển và hoàn thiện game.</p>
+    <p>Trong lúc chờ, mời anh em chơi tiếp các mùa <strong>5v5 ở Quốc tuyển</strong> với đội hình hiện tại.</p>
+    ${primary('Chơi tiếp 5v5','dismiss()')}
+   </article>`
+   return pop('Đã đạt Quốc tuyển',letter,'','qt-letter',()=>{closeModal();seasonEnd()})
+  }
+  return seasonEnd()
+ }
  if(inTraining())return trainingHome()
  if(chestLive)return chestScreen() // cảnh mở rương lập phủ còn đang diễn (founding.js)
  if(Q.VD.pending(game))view='travel'

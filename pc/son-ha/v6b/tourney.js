@@ -56,7 +56,7 @@ function domesticTable(){
  const rows=Q.standings(game)
  const first=rows[0].id==='player'
  const gap=rows[0].points-rows.find(r=>r.id==='player').points
- const names=['','Đại Minh','Giải Trấn','Giải Huyện','Giải Làng']
+ const names=['','Quốc tuyển','Giải Trấn','Giải Huyện','Giải Làng']
  const labels=['#','Võ phủ','Phong độ','Trận','Thắng','Hòa','Thua','Ván','HS','Điểm']
  const head=labels.map((x,i)=>'<span '+(x==='Phong độ'?'data-tip="5 trận giải gần nhất · Mới nhất bên phải · T thắng, H hòa, B bại"':x==='Ván'?'data-tip="Ván thắng – ván thua"':x==='HS'?'data-tip="Hiệu số ván"':'')+'>'+x+'</span>').join('')
  const content=rows.map((r,j)=>{
