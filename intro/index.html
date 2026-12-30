@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e2d"><meta name="gs-build" content="GS-20261214-2259"><title>Giang Sơn · Võ phủ Bát Quốc</title><link rel="icon" href="assets/favicon-crest-red-v5.png"><link rel="preload" href="../pc/son-ha/NotoSerif-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="start.css?v=w4">
 <link rel="stylesheet" href="../pc/son-ha/v6b/mo-dau.css?v=w4">
+<style>
+#opening-language{display:none;position:absolute;top:max(5.5dvh,22px);right:max(4vw,22px);z-index:5;background:#fff8e6;border:1px solid #967238;box-shadow:0 2px 8px #30220d33;padding:3px;gap:2px}
+#opening-language:has([aria-pressed]){display:flex}
+#opening-language button{font:600 clamp(14px,2.1dvh,20px)/1.3 var(--sans);padding:.55em 1em;min-height:36px;cursor:pointer;background:transparent;color:#174335;border:0}
+#opening-language button[aria-pressed=true]{background:#154f43;color:#fff8e6;box-shadow:inset 0 0 0 1px #154f43,inset 0 0 0 2px #d2b575}
+#opening-language button:hover{text-decoration:underline;text-underline-offset:3px}
+#opening-language button:focus-visible{outline:3px solid #b02e18;outline-offset:1px}
+@media(orientation:portrait){
+  #title-screen:has(#opening-language [aria-pressed]){padding-top:clamp(84px,12dvh,120px);align-items:center;justify-content:flex-start;flex-direction:column;overflow-y:auto}
+  #opening-language{top:clamp(26px,4dvh,48px);right:50%;transform:translateX(50%);width:max-content}
+  #title-screen .title-copy{margin:0 auto;width:min(84vw,360px)}
+  #title-screen .brand-subtitle{font-size:min(4.6vw,21px)}
+}
+</style>
 <link rel="modulepreload" href="opening-audio.js">
 <script type="module" src="start.js?v=load2"></script></head>
 <body><main id="opening" data-mode="loading">
@@ -17,6 +31,10 @@
   <img id="menu-art" src="../pc/son-ha/v6b/khoi-dau-early-access.webp" alt="" fetchpriority="high">
 </div>
 <section id="title-screen" aria-labelledby="brand-title" hidden>
+  <div id="opening-language" role="group" aria-label="Ngôn ngữ / Language" translate="no">
+    <button type="button" data-gs-lang="vi" lang="vi">Tiếng Việt</button>
+    <button type="button" data-gs-lang="en" lang="en">English</button>
+  </div>
   <div class="title-copy">
     <img class="crest" src="assets/crest-final-red-v5.webp" alt="">
     <h1 id="brand-title" aria-label="Giang Sơn">
