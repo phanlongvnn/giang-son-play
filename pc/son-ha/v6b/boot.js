@@ -40,6 +40,8 @@ async function bootLoad(open,menu=null){
  if(!box)return open()
  const label=box.querySelector('p'),bar=box.querySelector('i')
  // Phím tắt của game (1–7, M, B…) vẽ lại màn hình; chặn tới khi tải xong.
+ const warm=prepareWebArena(box)
+ if(!warm)box.arenaProgress(null)
  const hush=e=>{if(!box.contains(e.target))e.stopImmediatePropagation()}
  addEventListener('keydown',hush,true)
  // Các tệp CSS và script đứng sau season-play.js chưa nạp xong ở thời điểm này.
@@ -166,6 +168,7 @@ async function bootLoad(open,menu=null){
  await finish(resume?'Đang mở võ phủ…':'Đang tải hình giao diện…',looks)
  if(!resume)await finish('Đang dựng sân đấu…',[()=>{const current=arena;arena=null;return current||arenaReady()}])
  if(menu){await finish('Đang mở menu…',[menu]);box.menuProgress(1)}
+ if(warm){label.textContent='Đang chuẩn bị sân đấu…';box.arenaProgress(await warm?1:null)}
 
  try{
   open()

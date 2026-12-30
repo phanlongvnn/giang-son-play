@@ -144,14 +144,16 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
  const box=document.querySelector('.v6Boot'),bar=box.querySelector('i'),value=box.querySelector('output')
  const modules=new Set(['crest.js','idle.js','game60-data.js','game60.js','quan-su.js','display.js','rank.js','season-state.js','ui.js','squad.js','dossier.js','native.js','season.js','manor.js','boot.js','season-play.js','nhiem-vu.js','bach-khoa.js'])
  const total=modules.size
- let count=0,menu=0,screen=0
+ let count=0,menu=0,screen=0,arena=0
  function draw(){
   const opening=new URLSearchParams(location.search).get('opening')==='1'
-  const n=Math.floor(100*(count/total+(opening?menu:0)+screen)/(opening?3:2))
+  const n=Math.floor(100*(count/total+(opening?menu:0)+screen+(arena??0))/((opening?3:2)+Number(arena!==null)))
+  if(bar.hasAttribute('aria-valuenow')&&Number(bar.getAttribute('aria-valuenow'))>=n)return
   bar.style.setProperty('--loaded',n+'%')
   bar.setAttribute('aria-valuenow',n)
   value.textContent=n+'%'
  }
+ box.arenaProgress=f=>{arena=f;draw()}
  box.menuProgress=f=>{menu=f;draw()}
  box.screenProgress=f=>{screen=f;draw()}
  const loaded=e=>{
@@ -200,7 +202,7 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
 <link rel="stylesheet" href="intro.css?v=be77ed20"><script src="founding.js?v=phu1"></script><script src="practice.js?v=w4"></script><script src="coach-data.js?v=w4"></script><script src="coach.js?v=phu1"></script><link rel="stylesheet" href="coach.css?v=w4"><link rel="stylesheet" href="field.css?v=w4">
 <script src="field.js?v=7950d2dd"></script><script src="draft-cards.js?v=w4"></script><link rel="stylesheet" href="manor.css?v=w4"><script src="manor.js?v=a479835f"></script>
 <link rel="stylesheet" href="tourney.css?v=w4"><script src="tourney.js?v=7950d2dd"></script>
-<script src="preferences.js?v=phu1"></script><script src="hieu-ung.js?v=w4"></script><script src="card-sound.js?v=w4"></script><script src="khoanh-khac/khoanh-khac.js?v=w4"></script><script src="boot.js?v=load2"></script><script src="quan-su-doan.js?v=w4"></script><script src="season-play.js?v=load2"></script>
+<script src="preferences.js?v=phu1"></script><script src="hieu-ung.js?v=w4"></script><script src="card-sound.js?v=w4"></script><script src="khoanh-khac/khoanh-khac.js?v=w4"></script><script src="boot.js?v=arena3"></script><script src="quan-su-doan.js?v=w4"></script><script src="season-play.js?v=arena3"></script>
 <link rel="stylesheet" href="review.css?v=855c00cf">
 <link rel="stylesheet" href="son-mai.css?v=be77ed20">
 <link rel="stylesheet" href="van-du-khoa.css?v=w4"><script src="van-du-khoa.js?v=w4"></script>

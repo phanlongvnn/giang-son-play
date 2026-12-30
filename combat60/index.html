@@ -35,6 +35,37 @@ const __keptPng=new Set([]);window.imgPath=function(s){if(typeof s!=="string")re
 
 </script>
 <script>
+const combatPacks=(function combatPacks(){
+ // Đóng gói web. Nếu gói lỗi, loader vẫn dùng từng tệp gốc.
+ const faces=fetch('faces-v1.bin',{signal:AbortSignal.timeout(12000)}).then(async r=>{
+  if(!r.ok)return null
+  const buf=await r.arrayBuffer(),start=new DataView(buf).getUint32(0,true)+4
+  const index=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,start-4)))
+  return key=>{
+   if(!index[key])return null
+   const [at,size]=index[key]
+   return new Blob([new Uint8Array(buf,start+at,size)],{type:'image/webp'})
+  }
+ }).catch(()=>null)
+ const sprites=fetch('sprites-v1.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+ return {
+  async face(key,img){
+   const blob=(await faces)?.(key)
+   if(!blob)return false
+   const url=URL.createObjectURL(blob)
+   const release=()=>URL.revokeObjectURL(url)
+   img.addEventListener('load',release,{once:true})
+   img.addEventListener('error',release,{once:true})
+   img.src=url
+   return true
+  },
+  async sprite(src){
+   const key=new URL(src,location.href).pathname.split('/combat60/')[1]
+   const entry=(await sprites)?.[key]
+   return entry?new Response(JSON.stringify(entry),{headers:{'Content-Type':'application/json'}}):fetch(src)
+  }
+ }
+})();
 /* asset-cache.js */
 /* Versioned artwork cache, bundled sprite JSON and portrait atlas decoding. No save data. */
 (()=>{'use strict';
@@ -52,7 +83,7 @@ const __keptPng=new Set([]);window.imgPath=function(s){if(typeof s!=="string")re
  async function responseFor(path){if(M.jsonKeys.includes(path)){bundleP??=bundle().catch(e=>{bundleP=null;throw e});const json=await bundleP;return new Response(JSON.stringify(json[path]),{headers:{'Content-Type':'application/json'}})}const entry=M.images[path];return entry?resource(entry.file):null}
  if(!direct)window.fetch=async function(input,init){const path=pathOf(input),method=init?.method||(typeof input==='object'?input.method:'GET');if((!method||method==='GET')&&path&&(M.images[path]||M.jsonKeys.includes(path))){const r=await responseFor(path);if(r)return r}return rawFetch(input,init)};
  async function blobUrl(file){const k=key(file);if(!urls.has(k))urls.set(k,resource(file).then(r=>r.blob()).then(URL.createObjectURL).catch(e=>{urls.delete(k);throw e}));return urls.get(k)}
- async function image(src,img){const path=pathOf(src),entry=M.images[path];if(!entry){img.src=src;return}img.__bqOriginalUrl=new URL(path,base).href;img.__bqOriginalBytes=entry.originalBytes;stats.images++;
+ async function image(src,img){const path=pathOf(src),entry=M.images[path];if(path?.startsWith('img/chan-dung/thu-nho/')&&await combatPacks.face(path,img))return;if(!entry){img.src=src;return}img.__bqOriginalUrl=new URL(path,base).href;img.__bqOriginalBytes=entry.originalBytes;stats.images++;
   if(direct){img.src=img.__bqOriginalUrl;return}
   if(!entry.tile){img.src=await blobUrl(entry.file);return}
   const tileKey=path;if(!urls.has(tileKey))urls.set(tileKey,(async()=>{const k=key(entry.file);if(!atlases.has(k))atlases.set(k,(async()=>{const im=new Image();im.src=await blobUrl(entry.file);await im.decode();return im})());const atlas=await atlases.get(k),t=entry.tile,canvas=document.createElement('canvas');canvas.width=t.w;canvas.height=t.h;canvas.getContext('2d').drawImage(atlas,t.x,t.y,t.w,t.h,0,0,t.w,t.h);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Atlas decode failed'))));stats.tiles++;return URL.createObjectURL(blob)})().catch(e=>{urls.delete(tileKey);throw e}));img.src=await urls.get(tileKey);
@@ -304,13 +335,13 @@ function tsPath(res){const u=res&&(res.__bqOriginalUrl||res.currentSrc||res.src)
 const tsKey=(kind,path)=>TSAN[kind+'|'+path]||TSAN[kind+'|'+path.replace(/\.webp$/i,'.png')];
 const tsImg=(kind,path)=>{const f=tsKey(kind,path);return f?loadImg(f).catch(()=>null):Promise.resolve(null)};
 const loadImg=s=>new Promise((ok,no)=>{const i=new Image();LD.t++;ldTick();i.onload=()=>{LD.n++;ldTick();ok(i)};i.onerror=e=>{LD.n++;ldTick();thieuTex(s);no(e)};if(window.BQResourceCache)BQResourceCache.image(imgPath(s),i).catch(()=>{i.src=imgPath(s)});else i.src=imgPath(s)});
-async function loadSpr(k){const o={};const got=await Promise.all(ANIMS.map(async a=>{try{const r=await fetch(imgPath('img/spr/'+k+'_'+a+'.json'));if(!r.ok)return null;const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+k+'_'+a+'.png')).source,ks=Object.keys(j.frames).sort((p,q)=>p-q);
+async function loadSpr(k){const o={};const got=await Promise.all(ANIMS.map(async a=>{try{const r=await combatPacks.sprite(imgPath('img/spr/'+k+'_'+a+'.json'));if(!r.ok)return null;const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+k+'_'+a+'.png')).source,ks=Object.keys(j.frames).sort((p,q)=>p-q);
     o[a]={tex:ks.map(i=>{const f=j.frames[i];return new PIXI.Texture({source:src,frame:new PIXI.Rectangle(f.x,f.y,f.w,f.h)})}),n:ks.length,trim:j.frames[ks[0]].trim||{h:j.frames[ks[0]].h*.8},pivot:(j.meta&&j.meta.pivot)||{x:.5,y:.92},dur:(j.meta&&j.meta.duration_s)||2,fps:(j.meta&&j.meta.fps)||ks.length/((j.meta&&j.meta.duration_s)||2),cell:j.frames[ks[0]].h};   // cỡ ô tính theo chiều cao: ô được nới ngang (đòn đâm Giáo Dài) không được làm người nhỏ đi
     const F=(FIX[k]||{})[a];if(F){const A=o[a],n0=A.n;A.tex=A.tex.filter((t,i)=>i>=(F.from||0)&&i<=(F.to??n0)&&!(F.drop||[]).includes(i));A.n=A.tex.length;A.dur*=A.n/n0;A.big=F.big;A.sc=F.sc}return 1}catch(e){return null}}));if(got.includes(null))return null;
   // đoạn chuyển dáng đi -> thế thủ (không bắt buộc): phát xuôi khi dừng lại, phát ngược khi bắt đầu đi
   // Chỉ những bộ có ánh xạ atlas chuyển thế mới có cặp JSON và PNG.
   const pathSettle='img/spr/'+k+'_settle.json',atlasSettle=imgPath(pathSettle);
-  if(atlasSettle!==pathSettle)try{const r=await fetch(atlasSettle);if(r.ok){const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+k+'_settle.png')).source,ks=Object.keys(j.frames).sort((p,q)=>p-q),F=SETTLE[k]||{};
+  if(atlasSettle!==pathSettle)try{const r=await combatPacks.sprite(atlasSettle);if(r.ok){const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+k+'_settle.png')).source,ks=Object.keys(j.frames).sort((p,q)=>p-q),F=SETTLE[k]||{};
     o.settle={tex:ks.map(i=>{const f=j.frames[i];return new PIXI.Texture({source:src,frame:new PIXI.Rectangle(f.x,f.y,f.w,f.h)})}).filter((t,i)=>i>=(F.from||0)&&i<=(F.to??99)&&!(F.drop||[]).includes(i)),pivot:j.meta.pivot,fps:j.meta.fps*(F.rate||1),rel:1,cell:j.frames[ks[0]].w};o.settle.n=o.settle.tex.length}}catch(e){}
   for(const a of ANIMS)o[a].rel=(o[a].big?1:o.idle.cell/o[a].cell)*(o[a].sc||1);await SCAN_SEED;calib(k,o);if(ART!=='as')await keyPoses(k,o);else o.K={};await cxClips(k,o,ART==='cx'?null:CX_AS[k]||[]);
   // nhịp đánh theo đoạn hình: đòn không thể ra nhanh hơn thời lượng đoạn đánh; bù sát thương để tổng sát thương mỗi giây giữ nguyên
@@ -13261,7 +13292,7 @@ window.BQ_NATIVE_ART_DATA={
    let S=await loadSpr(key);if(!S)S=await loadSpr(key);
    if(!S)throw Error('Không tải đủ bộ animation '+key);
    S.nativeKey=key;
-   if(data[key].clips.active){const r=await fetch(imgPath('img/spr/'+key+'_active.json'));if(!r.ok)throw Error('Missing active clip '+key);const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+key+'_active.png')).source,frames=Object.keys(j.frames).sort((a,b)=>a-b).map(i=>j.frames[i]);S.active={tex:frames.map(f=>new PIXI.Texture({source:src,frame:new PIXI.Rectangle(f.x,f.y,f.w,f.h)})),n:frames.length,fps:j.meta.fps,dur:j.meta.duration_s,cell:frames[0].h,trim:frames[0].trim,pivot:j.meta.pivot,hit:data[key].clips.active.hit};}
+   if(data[key].clips.active){const r=await combatPacks.sprite(imgPath('img/spr/'+key+'_active.json'));if(!r.ok)throw Error('Missing active clip '+key);const j=await r.json(),src=PIXI.Texture.from(await loadImg('img/spr/'+key+'_active.png')).source,frames=Object.keys(j.frames).sort((a,b)=>a-b).map(i=>j.frames[i]);S.active={tex:frames.map(f=>new PIXI.Texture({source:src,frame:new PIXI.Rectangle(f.x,f.y,f.w,f.h)})),n:frames.length,fps:j.meta.fps,dur:j.meta.duration_s,cell:frames[0].h,trim:frames[0].trim,pivot:j.meta.pivot,hit:data[key].clips.active.hit};}
 
    for(const a of [...ANIMS,'settle','active']){
      const A=S[a],c=data[key].clips[a];if(!A||!c)continue;
@@ -13406,7 +13437,7 @@ window.BQ_NATIVE_ART_DATA={
  async function attach(S){
   if(!S)throw Error('Thiếu bộ hình Đô Vật');
   if(!pending.has(S))pending.set(S,(async()=>{
-   const r=await fetch(imgPath('img/spr/dovat_ult_slam.json'));if(!r.ok)throw Error('Không tải được atlas quật Đô Vật');
+   const r=await combatPacks.sprite(imgPath('img/spr/dovat_ult_slam.json'));if(!r.ok)throw Error('Không tải được atlas quật Đô Vật');
    const j=await r.json(),source=PIXI.Texture.from(await loadImg('img/spr/dovat_ult_slam.png')).source;
    const f=Object.keys(j.frames).sort((a,b)=>a-b).map(k=>j.frames[k]);if(f.length!==32)throw Error('Cú quật Đô Vật phải đủ 32 khung');
    S.ultSlam={tex:f.map(q=>new PIXI.Texture({source,frame:new PIXI.Rectangle(q.x,q.y,q.w,q.h)})),n:f.length,cell:f[0].h,pivot:j.meta.pivot,fps:j.meta.fps,dur:j.meta.duration_s,rel:config.slam.rel,sharp:true};
@@ -18164,4 +18195,4 @@ window.BQ16Ready=Promise.all([
 })();
 
 </script>
-<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=perf4a"></script><script src="tuyet-hoc.js?v=w5"></script><script src="khe.js?v=be77ed20"></script></body></html>
+<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=arena3"></script><script src="tuyet-hoc.js?v=w5"></script><script src="khe.js?v=be77ed20"></script></body></html>

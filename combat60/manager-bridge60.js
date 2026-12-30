@@ -714,7 +714,8 @@ async function warmTextures(list,token){
  let warmOpen;
  if(!skip&&QS.get('perf')!=='base'&&QS.get('warm')!=='0'){
   try{
-   const fullBatch=prepareBattleTextures(null,false);
+   // Web: chỉ chờ các tấm dùng lúc khai trận. Pixi tự đưa phần còn lại lên GPU khi cần.
+   const fullBatch=prepareBattleTextures(null,true);
    warmOpen=fullBatch?.list||[];
   }catch(e){console.warn('Atlas warmup skipped',e)}
  }

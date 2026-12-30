@@ -137,10 +137,41 @@ function arenaPreview(){
  if(!match)return null
  return {tier:game.tier,mode:match.mode,seed:match.seed,teams:match.teams,badges:arenaBadges(s.arenaOpponent)}
 }
+function prepareWebArena(box){
+ if(!game||previewHud||arenaFrame||navigator.connection?.saveData)return
+ let keys
+ try{keys=arenaKeys()}catch{return}
+ if(!keys.length)return
+ const preview=arenaPreview()
+ makeArena(keys.join(','))
+ const frame=arenaFrame
+ frame.warmingForBoot=true
+ return new Promise(resolve=>{
+  let raf,finished=false
+  function end(ok=false){
+   if(finished)return
+   finished=true
+   clearTimeout(timer);cancelAnimationFrame(raf)
+   frame.warmingForBoot=false
+   resolve(ok)
+  }
+  // Không chặn menu mãi vì mạng chậm. Iframe tiếp tục nạp và được dùng lại khi bấm đấu.
+  const timer=setTimeout(end,16000)
+  function poll(){
+   if(frame!==arenaFrame||!frame.isConnected)return end()
+   const win=frame.contentWindow,bridge=win?.BQ60Bridge
+   const done=readyArenaArt(win,keys)
+   box.arenaProgress((done+Number(!!bridge?.ready))/(keys.length+2))
+   if(!bridge?.ready){raf=requestAnimationFrame(poll);return}
+   if(window.arenaGpuLow)return end()
+   bridge.prepareArena(keys,preview,true).then(()=>end(true),e=>{console.warn('Để sân nạp khi vào trận',e);end()})
+  }
+  raf=requestAnimationFrame(poll)
+ })
+}
 function preloadArenaSoon(){
  clearTimeout(arenaTimer)
- // Web chỉ tải trước sân khi chuẩn bị thi đấu. startRound vẫn dựng sân nếu vào thẳng.
- if(!arenaFrame&&!inTraining()&&view!=='league'&&view!=='travel'&&!game?.series?.pending)return
+ if(arenaFrame?.warmingForBoot||(!arenaFrame&&navigator.connection?.saveData&&!inTraining()&&view!=='league'&&!game?.series?.pending))return
  arenaTimer=setTimeout(()=>{try{
   if(!game)return
   const keys=arenaKeys()
@@ -187,7 +218,7 @@ function arenaReady(){
 function makeArena(can){
  arenaFrame=document.createElement('iframe')
  arenaFrame.title='Trận đấu'+(game?' · '+game.name:'')
- arenaFrame.src='../../../combat60/index.html?v=perf4a&intro=0&manager=1&mix=B&can='+can
+ arenaFrame.src='../../../combat60/index.html?v=arena3&intro=0&manager=1&mix=B&can='+can
  // Render only in the V6B arena. The shared engine and bridge stay untouched.
  arenaFrame.v6Art=Object.fromEntries(Q.D.catalog.map(({unitTypeId:key})=>{
   const prefix=(dossiers[key]?'':'gs-')+'skill-'+key+'-'
@@ -230,6 +261,8 @@ function watchArena(frame){
 function sendGame(){
  const input=lab?.input||arenaInput()
  if(!waiting||!input)return
+ // Sân có thể vẫn đang tải ngầm. BQ60_READY sẽ gửi lại đúng ván.
+ if(!arenaFrame?.contentWindow?.BQ60Bridge?.ready)return
  if(modal.open){arenaFrame.dataset.delayed='1';return}
  delete arenaFrame.dataset.delayed
  arenaFrame.v6Fast=!!fastMode
@@ -259,6 +292,12 @@ function sendGame(){
 let stopGuard=()=>{}
 // Một bước cho tài liệu sân, cầu nối, mỗi loại quân, khởi tạo ván và khung hình đầu.
 let finishArenaLoad=()=>{}
+function readyArenaArt(win,keys){
+ // BQArt.has cũng trả true khi loader chưa được đăng ký.
+ if(!win||win.document.readyState==='loading')return 0
+ const art=win.BQArt
+ return art?keys.filter(k=>typeof art.loaders?.[k]==='function'&&art.has([k])).length:0
+}
 function trackArenaLoad(input){
  const bar=$('#combat>aside>i')
  if(!bar||!input)return
@@ -268,7 +307,7 @@ function trackArenaLoad(input){
  bar.setAttribute('aria-label','Tải trận đấu')
  const paint=n=>{
   const value=String(Math.floor(100*n/total))
-  if(bar.getAttribute('aria-valuenow')===value)return
+  if(bar.hasAttribute('aria-valuenow')&&Number(bar.getAttribute('aria-valuenow'))>=Number(value))return
   bar.setAttribute('aria-valuenow',value)
   bar.style.setProperty('--loaded',value+'%')
  }
@@ -280,7 +319,7 @@ function trackArenaLoad(input){
   const win=arenaFrame?.contentWindow,bridge=win?.BQ60Bridge
   const started=bridge?.startedToken===input.token
   const parsed=win&&win.location.href!=='about:blank'&&win.document.readyState!=='loading'
-  const loaded=started?keys.length:keys.filter(k=>win?.BQArt?.has?.([k])).length
+  const loaded=started?keys.length:readyArenaArt(win,keys)
   paint(Number(!!parsed)+Number(!!bridge?.ready)+loaded+Number(started))
   if(started&&fastMode)return finish()
   requestAnimationFrame(check)
