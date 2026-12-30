@@ -36,9 +36,6 @@ html.phone #popup:not(.upgradeDeck){
 html.phone #popup.wide:not(.upgradeDeck){width:min(63em,92vw / var(--fit))}
 html.phone #popup.book .bookGrid{height:calc(73dvh / var(--fit))}
 html.phone #popup.book{width:calc(94vw / var(--fit));height:calc(94dvh / var(--fit))}
-html.phone #game .top .test{order:-1;flex:none;justify-content:center;border:1px solid #bd9959;border-radius:50%;width:54px;height:54px;padding:0;background:#193d37;color:#ffe1a0}
-html.phone #game .top .test .mark{width:33px;height:33px}
-html.phone #game .top .test span{display:none}
 html.phone #game kbd,html.phone #popup kbd{display:none}
 html.phone #game.squad .detail{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 html.phone #game.squad .detail>*{flex-shrink:0}
@@ -101,19 +98,42 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
   const menu=doc?.getElementById('title-screen')
   if(!menu)return
   const existing=doc.getElementById('install-game')
-  if(!host.gsInstall){existing?.remove();return}
+  const phone=/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent)
+  if(!phone||host.gsInstalled||host.navigator.standalone||host.matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen)').matches){
+   existing?.remove()
+   return
+  }
   if(existing)return
   const btn=doc.createElement('button')
   btn.id='install-game'
   btn.type='button'
   btn.style.cssText='position:absolute;z-index:4;top:max(18px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:flex;align-items:center;gap:7px;padding:0 15px;min-height:44px;border:1px solid #edce86;border-radius:6px;color:#fff3cf;background:linear-gradient(#175044,#0b302c);box-shadow:0 2px 6px #07171366,inset 0 0 0 3px #0b302c;font:600 14px/1.2 var(--sans);cursor:pointer'
   btn.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>'
+  function installHelp(){
+   const en=doc.documentElement.lang==='en',ios=/iPhone|iPod/i.test(navigator.userAgent)
+   const dialog=doc.createElement('dialog')
+   dialog.id='install-help'
+   dialog.setAttribute('aria-labelledby','install-title')
+   dialog.setAttribute('translate','no')
+   const title=doc.createElement('strong'),body=doc.createElement('p'),close=doc.createElement('button')
+   title.id='install-title'
+   title.textContent=en?'Add Giang Sơn to your Home Screen':'Thêm Giang Sơn vào màn hình chính'
+   body.textContent=ios
+    ?(en?'Open this page in Safari. Tap Share, then Add to Home Screen and Add.':'Mở trang này trong Safari. Chọn Chia sẻ → Thêm vào Màn hình chính → Thêm.')
+    :(en?'Open this page in Chrome. Tap ⋮ and choose Add to Home screen or Install app.':'Mở trang này trong Chrome. Chọn ⋮ → Thêm vào màn hình chính hoặc Cài đặt ứng dụng.')
+   close.textContent=en?'Close':'Đóng'
+   close.onclick=()=>dialog.close()
+   dialog.onclose=()=>dialog.remove()
+   dialog.append(title,body,close)
+   doc.body.append(dialog)
+   dialog.showModal()
+  }
   btn.onclick=async()=>{
    const prompt=host.gsInstall
-   if(!prompt)return
+   if(!prompt)return installHelp()
    host.gsInstall=null
    syncInstall()
-   try{await prompt.prompt()}catch(error){console.warn('Không mở được cửa sổ cài game',error)}
+   try{await prompt.prompt()}catch{installHelp()}
   }
   const label=doc.createElement('span')
   label.textContent='Cài game'
@@ -126,11 +146,11 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
    host.gsInstall=event
    syncInstall()
   })
-  window.addEventListener('appinstalled',()=>{host.gsInstall=null;syncInstall()})
+  window.addEventListener('appinstalled',()=>{host.gsInstalled=true;host.gsInstall=null;syncInstall()})
  }
  function expand(event){
   const page=host.document,screenRoot=page.documentElement
-  if(event.target.closest?.("#install-game"))return
+  if(event.target.closest?.("#install-game,#install-help"))return
   if(attempted||!event.isTrusted||page.fullscreenElement||page.webkitFullscreenElement)return
   const request=screenRoot.requestFullscreen||screenRoot.webkitRequestFullscreen
   if(!request)return

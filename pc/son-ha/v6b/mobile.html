@@ -4,6 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c2624">
 <link rel="manifest" href="bat-quoc.webmanifest">
+<link rel="apple-touch-icon" href="bat-quoc-192.png">
+<meta name="apple-mobile-web-app-title" content="Giang Sơn">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Giang Sơn</title>
 <style>
 html,body{margin:0;overflow:hidden;background:#0c2624}
@@ -19,11 +22,13 @@ iframe{position:fixed;inset:0;border:0;width:100vw;height:100vh;height:100dvh;tr
 const gameFrame=document.querySelector('iframe')
 
 window.addEventListener('beforeinstallprompt',event=>{
+ if(!/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent))return
  event.preventDefault()
  window.gsInstall=event
  gameFrame.contentWindow.syncGameInstall?.()
 })
 window.addEventListener('appinstalled',()=>{
+ window.gsInstalled=true
  window.gsInstall=null
  gameFrame.contentWindow.syncGameInstall?.()
 })
