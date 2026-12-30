@@ -185,7 +185,12 @@ async function init() {
     // The background is optional. Keep the loader usable even if its image failed.
     const painted = hostMenu ? Promise.resolve() : gate.decode().catch(() => { gate.hidden = true; });
     const minimum = painted.then(() => openingTime(pass));
-    const tasks = [painted, menu.decode(), document.fonts.load('600 24px GS'), readSave()];
+    const tasks = [menu.decode(), document.fonts.load('600 24px GS'), readSave()];
+    if (hostMenu) {
+      const logo = new Image();
+      logo.src = $('wordmark').getAttribute('href');
+      tasks.push($('title-screen').querySelector('.crest').decode(), logo.decode());
+    } else tasks.push(painted);
     let ready = 0, cached = 0;
     const update = () => {
       if (pass !== session || navigating || mode !== 'loading') return;
@@ -201,6 +206,7 @@ async function init() {
     await Promise.all([manor, ...tasks.map(async task => {
       await task;
       ++ready;
+      if (pass === session && hostMenu?.isConnected) hostMenu.ownerDocument.querySelector(".v6Boot")?.menuProgress?.(ready/tasks.length);
       update();
     })]);
     await minimum;

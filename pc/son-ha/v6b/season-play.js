@@ -239,6 +239,7 @@ function sendGame(){
    if(!waiting||arenaFrame!==frame||!same())return
    const bridge=frame.contentWindow.BQ60Bridge
    if(bridge?.startedToken!==token||bridge.preparingToken===token)return requestAnimationFrame(reveal)
+   finishArenaLoad()
    requestAnimationFrame(()=>{if(waiting&&arenaFrame===frame&&same())$('#combat').classList.remove('arriving')})
   }
   requestAnimationFrame(reveal)
@@ -256,7 +257,38 @@ function sendGame(){
 }
 // Màn "Đang vào sân…" phải có lối ra: quá 90 giây chưa thấy sân thì bỏ khung, giữ ván đang chờ và cho Thử lại.
 let stopGuard=()=>{}
+// Một bước cho tài liệu sân, cầu nối, mỗi loại quân, khởi tạo ván và khung hình đầu.
+let finishArenaLoad=()=>{}
+function trackArenaLoad(input){
+ const bar=$('#combat>aside>i')
+ if(!bar||!input)return
+ const keys=[...new Set(input.teams.flat().map(f=>f.unitTypeId))]
+ const total=keys.length+4
+ bar.setAttribute('role','progressbar')
+ bar.setAttribute('aria-label','Tải trận đấu')
+ const paint=n=>{
+  const value=String(Math.floor(100*n/total))
+  if(bar.getAttribute('aria-valuenow')===value)return
+  bar.setAttribute('aria-valuenow',value)
+  bar.style.setProperty('--loaded',value+'%')
+ }
+ const finish=()=>{paint(total);finishArenaLoad=()=>{}}
+ finishArenaLoad=finish
+ paint(0)
+ function check(){
+  if(!waiting||finishArenaLoad!==finish||!bar.isConnected)return
+  const win=arenaFrame?.contentWindow,bridge=win?.BQ60Bridge
+  const started=bridge?.startedToken===input.token
+  const parsed=win&&win.location.href!=='about:blank'&&win.document.readyState!=='loading'
+  const loaded=started?keys.length:keys.filter(k=>win?.BQArt?.has?.([k])).length
+  paint(Number(!!parsed)+Number(!!bridge?.ready)+loaded+Number(started))
+  if(started&&fastMode)return finish()
+  requestAnimationFrame(check)
+ }
+ requestAnimationFrame(check)
+}
 function guardArena(){
+ trackArenaLoad(lab?.input||arenaInput())
  stopGuard()
  const token=(lab?.input||arenaInput())?.token
  const entered=()=>{
@@ -271,6 +303,7 @@ function arenaError(message){
  pop('Không vào được trận',note(attr(message)),act('Đóng','dismiss()')+primary('Thử lại','startRound(fastMode)'))
 }
 function exitArena(reset=false){
+ finishArenaLoad=()=>{}
  stopGuard()
  waiting=false;root.inert=false
  arenaFrame?.contentWindow.postMessage({type:'BQ60_PAUSE'},location.origin)

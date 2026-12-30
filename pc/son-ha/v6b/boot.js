@@ -43,7 +43,7 @@ async function bootLoad(open,menu=null){
  const hush=e=>{if(!box.contains(e.target))e.stopImmediatePropagation()}
  addEventListener('keydown',hush,true)
  // Các tệp CSS và script đứng sau season-play.js chưa nạp xong ở thời điểm này.
- if(document.readyState!=='complete')await new Promise(done=>addEventListener('load',done,{once:true}))
+ if(document.readyState==='loading')await new Promise(done=>addEventListener('DOMContentLoaded',done,{once:true}))
 
  // Web dùng luồng tải theo màn như khi F5. Bản thử combat vẫn chuẩn bị sân trước.
  const resume=!!menu||!previewHud
@@ -123,10 +123,7 @@ async function bootLoad(open,menu=null){
  let done=0
  let total=resume?(menu?3:2):looks.length+3+(menu?1:0)
  const paint=()=>{
-  const percent=Math.floor(done*100/total)
-  if(bar.getAttribute('aria-valuenow')===String(percent))return
-  bar.setAttribute('aria-valuenow',percent)
-  bar.style.cssText='animation:none;background:linear-gradient(90deg,#f3bc59 '+percent+'%,#6c593c 0)'
+  box.screenProgress(done/total)
  }
  bar.setAttribute('role','progressbar')
  bar.setAttribute('aria-label','Tiến trình tải tài nguyên')
@@ -168,20 +165,21 @@ async function bootLoad(open,menu=null){
  if(!resume)done++
  await finish(resume?'Đang mở võ phủ…':'Đang tải hình giao diện…',looks)
  if(!resume)await finish('Đang dựng sân đấu…',[()=>{const current=arena;arena=null;return current||arenaReady()}])
- if(menu)await finish('Đang mở menu…',[menu])
+ if(menu){await finish('Đang mở menu…',[menu]);box.menuProgress(1)}
 
  try{
   open()
-  if(resume)await finish('Đang mở võ phủ…',[()=>document.fonts.ready])
+  if(resume)await finish(menu?'Đang mở menu…':'Đang mở võ phủ…',[()=>document.fonts.ready])
   // Màn đầu đã vẽ bên dưới lớp chờ: đợi ảnh của nó và cảnh sân Phủ hiện xong rồi mới gỡ lớp chờ.
   if(!menu)label.textContent='Đang mở võ phủ…'
   const visible=[...document.querySelectorAll('#game img[src]')].filter(img=>img.getClientRects().length)
+  const decoded=new Set()
   let retry=false
   while(true){
    try{
     await Promise.all(visible.filter(img=>img.isConnected).map(async img=>{
      if(retry&&!img.naturalWidth)img.src=img.src
-     try{await pictureReady(img)}catch(error){if(img.isConnected&&!img.naturalWidth)throw error}
+     try{await pictureReady(img);decoded.add(img);if(resume)box.screenProgress((done+decoded.size/(visible.length+1))/total)}catch(error){if(img.isConnected&&!img.naturalWidth)throw error}
     }))
     break
    }catch(error){await ask(error);retry=true;label.textContent='Đang mở võ phủ…'}
@@ -190,6 +188,7 @@ async function bootLoad(open,menu=null){
   for(let wait=0;!resume&&wait<50&&document.querySelector('.manor .village')&&!document.querySelector('.yard-scene');wait++)await new Promise(next=>setTimeout(next,100))
   await new Promise(next=>requestAnimationFrame(()=>requestAnimationFrame(next)))
   done++;paint()
+  await new Promise(next=>requestAnimationFrame(()=>requestAnimationFrame(next)))
   if(local)warmRest(new URL('../../../__v6b/resources.json',location.href),urls).catch(error=>console.warn('Nạp ngầm ảnh giao diện dừng',error))
  }finally{
   removeEventListener('keydown',hush,true)

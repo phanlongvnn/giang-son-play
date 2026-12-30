@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c2624" media="(pointer:coarse)">
 <link rel="icon" href="../drum.svg">
 <link rel="stylesheet" href="theme.css?v=w4">
-<link rel="stylesheet" href="cho-tran.css?v=w4">
+<link rel="stylesheet" href="cho-tran.css?v=load2">
 <script defer src='gs-visit.js?gs=4'></script>
 <style>
 /* On phones the browser bars can occupy part of 100vh. Size both
@@ -139,7 +139,28 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
 </script>
 </head>
 <body>
-<main id="game"></main><div class="v6Boot" role="status"><img src="../../../intro/assets/crest-final-red-v5.webp" alt=""><h2>GIANG SƠN</h2><p>Đang tải tài nguyên…</p><i></i></div>
+<main id="game"></main><div class="v6Boot" role="status"><img src="../../../intro/assets/crest-final-red-v5.webp" alt=""><h2>GIANG SƠN</h2><p>Đang tải giao diện…</p><i role="progressbar" aria-label="Tải game"></i><output></output></div>
+<script>(function meter(){
+ const box=document.querySelector('.v6Boot'),bar=box.querySelector('i'),value=box.querySelector('output')
+ const modules=new Set(['crest.js','idle.js','game60-data.js','game60.js','quan-su.js','display.js','rank.js','season-state.js','ui.js','squad.js','dossier.js','native.js','season.js','manor.js','boot.js','season-play.js','nhiem-vu.js','bach-khoa.js'])
+ const total=modules.size
+ let count=0,menu=0,screen=0
+ function draw(){
+  const opening=new URLSearchParams(location.search).get('opening')==='1'
+  const n=Math.floor(100*(count/total+(opening?menu:0)+screen)/(opening?3:2))
+  bar.style.setProperty('--loaded',n+'%')
+  bar.setAttribute('aria-valuenow',n)
+  value.textContent=n+'%'
+ }
+ box.menuProgress=f=>{menu=f;draw()}
+ box.screenProgress=f=>{screen=f;draw()}
+ const loaded=e=>{
+  if(e.target.tagName==='SCRIPT'&&modules.delete(e.target.src.split('?')[0].split('/').pop())){count++;draw()}
+ }
+ document.addEventListener('load',loaded,true)
+ document.addEventListener('DOMContentLoaded',()=>document.removeEventListener('load',loaded,true),{once:true})
+ draw()
+})()</script>
 <dialog id="popup" aria-labelledby="dialog-title"></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="hint" hidden></div>
@@ -171,7 +192,7 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
 <link rel="stylesheet" href="native.css?v=w4">
 <script src="extra-data.js?v=c154d398"></script>
 <script src="native.js?v=7950d2dd"></script>
-<script src="main.js?v=fast1"></script>
+<script src="main.js?v=load2"></script>
 <link rel="stylesheet" href="season.css?v=w4">
 <script src="../../../pc/approved-home/shared-components-20261211/combat-power.js?v=w4"></script>
 <script src="../../../pc/home-power-config.js?v=w4"></script><script src="insignia.js?v=7950d2dd"></script><script src="../../../pc/home-support.js?v=855c00cf"></script><script src="van-du/chi-so.js?v=w4"></script><script src="cho-go/mon.js?v=w4"></script><script src="cho-go/nha-kho.js?v=7950d2dd"></script><script src="cho-go/cho-go.js?v=a479835f"></script><script src="season.js?v=7950d2dd"></script>
@@ -179,7 +200,7 @@ html.phone #popup.upgradeDeck.wide{--c1:2dvh;--c2:2dvh;--c3:2.1dvh;--c4:2.45dvh;
 <link rel="stylesheet" href="intro.css?v=be77ed20"><script src="founding.js?v=phu1"></script><script src="practice.js?v=w4"></script><script src="coach-data.js?v=w4"></script><script src="coach.js?v=phu1"></script><link rel="stylesheet" href="coach.css?v=w4"><link rel="stylesheet" href="field.css?v=w4">
 <script src="field.js?v=7950d2dd"></script><script src="draft-cards.js?v=w4"></script><link rel="stylesheet" href="manor.css?v=w4"><script src="manor.js?v=a479835f"></script>
 <link rel="stylesheet" href="tourney.css?v=w4"><script src="tourney.js?v=7950d2dd"></script>
-<script src="preferences.js?v=phu1"></script><script src="hieu-ung.js?v=w4"></script><script src="card-sound.js?v=w4"></script><script src="khoanh-khac/khoanh-khac.js?v=w4"></script><script src="boot.js?v=fast1"></script><script src="quan-su-doan.js?v=w4"></script><script src="season-play.js?v=fast1"></script>
+<script src="preferences.js?v=phu1"></script><script src="hieu-ung.js?v=w4"></script><script src="card-sound.js?v=w4"></script><script src="khoanh-khac/khoanh-khac.js?v=w4"></script><script src="boot.js?v=load2"></script><script src="quan-su-doan.js?v=w4"></script><script src="season-play.js?v=load2"></script>
 <link rel="stylesheet" href="review.css?v=855c00cf">
 <link rel="stylesheet" href="son-mai.css?v=be77ed20">
 <link rel="stylesheet" href="van-du-khoa.css?v=w4"><script src="van-du-khoa.js?v=w4"></script>

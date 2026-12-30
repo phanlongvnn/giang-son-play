@@ -139,3 +139,18 @@ body #bq-skip-bg [role=status] {
 @media(prefers-reduced-motion:reduce){
  #loading-screen #load-progress:indeterminate,.v6Boot i,body #combat.arriving>aside i,body #bq-skip-bg [role=status]:after{animation:none}
 }
+
+/* Giữ vệt sáng cũ trên phần đã tải. */
+body #combat.arriving>aside i[role=progressbar],.v6Boot i[role=progressbar]{
+ background:var(--muc-2);animation:none
+}
+body #combat.arriving>aside i[role=progressbar]::before,.v6Boot i[role=progressbar]::before{
+ content:"";display:block;height:100%;width:var(--loaded,0%);
+ background:linear-gradient(95deg,var(--dong-dam) 34%,var(--vang) 49%,var(--vang) 52%,var(--dong-dam) 66%) 50% 50%/240% 100%;
+ animation:v6Shine 1.5s ease-in-out alternate infinite
+}
+@media(prefers-reduced-motion:reduce){
+ body #combat.arriving>aside i[role=progressbar]::before,.v6Boot i[role=progressbar]::before{animation:none}
+}
+
+.v6Boot output{margin-top:.65em;color:var(--vang);font:600 .9em var(--sans);font-variant-numeric:tabular-nums}
