@@ -37,7 +37,23 @@ const __keptPng=new Set([]);window.imgPath=function(s){if(typeof s!=="string")re
 <script>
 const combatPacks=(function combatPacks(){
  // Đóng gói web. Nếu gói lỗi, loader vẫn dùng từng tệp gốc.
- const faces=fetch('faces-v1.bin',{signal:AbortSignal.timeout(12000)}).then(async r=>{
+ const queue=[];let active=0
+ function fallbackPortrait(key,img){
+ // Khi gói không dùng được, không để hàng trăm request tranh đường truyền với sân.
+ const next=()=>{
+  const start=queue.shift()
+  if(start)start()
+  else active--
+ }
+ function start(){
+  img.addEventListener('load',next,{once:true})
+  img.addEventListener('error',next,{once:true})
+  img.src=key
+ }
+ if(active<6){active++;start()}else queue.push(start)
+ return true
+}
+ const faces=fetch('faces-v1.bin',{priority:'high',signal:AbortSignal.timeout(55000)}).then(async r=>{
   if(!r.ok)return null
   const buf=await r.arrayBuffer(),start=new DataView(buf).getUint32(0,true)+4
   const index=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,start-4)))
@@ -47,11 +63,11 @@ const combatPacks=(function combatPacks(){
    return new Blob([new Uint8Array(buf,start+at,size)],{type:'image/webp'})
   }
  }).catch(()=>null)
- const sprites=fetch('sprites-v1.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+ const sprites=fetch('sprites-v1.json',{priority:'high',signal:AbortSignal.timeout(30000)}).then(r=>r.ok?r.json():null).catch(()=>null)
  return {
   async face(key,img){
    const blob=(await faces)?.(key)
-   if(!blob)return false
+   if(!blob)return fallbackPortrait(key,img)
    const url=URL.createObjectURL(blob)
    const release=()=>URL.revokeObjectURL(url)
    img.addEventListener('load',release,{once:true})
