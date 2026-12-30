@@ -144,9 +144,3 @@ document.addEventListener('click',e=>{
   e.stopImmediatePropagation();e.preventDefault()
  }
 },true)
-// Warm the existing art after the first screen. Do not block play on optional images.
-window.addEventListener('load',()=>{
- const urls=[...units.map(art),...Object.values(GSHomeTeamLogos).map(x=>'../../../pc/approved-home/'+x),
- ...['bamboo','carp','crane','phoenix','tiger','tortoise'].map(x=>'../../../pc/approved-ui/lap-phu-20261211/crest-art/'+x+'.webp')]
- urls.forEach(url=>{const img=new Image();img.fetchPriority='low';img.src=url})
-})

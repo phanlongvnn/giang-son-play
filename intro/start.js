@@ -97,7 +97,7 @@ function title() {
 // The title, save check and low-priority downloads all run during this interval.
 let opened = false, warming;
 function openingTime(pass) {
-  if (opened) return Promise.resolve();
+  if (opened || hostMenu) return Promise.resolve();
   return new Promise(resolve => {
     let remaining = 3000, previous;
     const reset = () => { previous = undefined; };
@@ -183,7 +183,7 @@ async function init() {
     const menu = $('menu-art'), gate = $('gate-art');
     if (retryAction === init && !menu.naturalWidth) menu.src = menu.getAttribute('src');
     // The background is optional. Keep the loader usable even if its image failed.
-    const painted = gate.decode().catch(() => { gate.hidden = true; });
+    const painted = hostMenu ? Promise.resolve() : gate.decode().catch(() => { gate.hidden = true; });
     const minimum = painted.then(() => openingTime(pass));
     const tasks = [painted, menu.decode(), document.fonts.load('600 24px GS'), readSave()];
     let ready = 0, cached = 0;

@@ -139,6 +139,8 @@ function arenaPreview(){
 }
 function preloadArenaSoon(){
  clearTimeout(arenaTimer)
+ // Web chỉ tải trước sân khi chuẩn bị thi đấu. startRound vẫn dựng sân nếu vào thẳng.
+ if(!arenaFrame&&!inTraining()&&view!=='league'&&view!=='travel'&&!game?.series?.pending)return
  arenaTimer=setTimeout(()=>{try{
   if(!game)return
   const keys=arenaKeys()
@@ -391,7 +393,7 @@ function prepareMenu(enter){
    window.focus()
    enter(founding)
   }
-  frame.src='../../../intro/index.html'
+  frame.src='../../../intro/'
   document.body.append(frame)
  })
  let pending=create()

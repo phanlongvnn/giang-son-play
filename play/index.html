@@ -3,6 +3,7 @@
 <script>
 const query=new URLSearchParams(location.search)
 if(!query.has('fromOpening') && query.get('entry')!=='founding' && query.get('demo')!=='combat') query.set('opening','1')
-location.replace('../pc/son-ha/v6b/season.html?'+query+location.hash)
+const page=location.hostname.endsWith('.pages.dev')?'season':'season.html'
+location.replace('../pc/son-ha/v6b/'+page+'?'+query+location.hash)
 </script>
 </html>

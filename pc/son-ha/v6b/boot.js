@@ -45,8 +45,8 @@ async function bootLoad(open,menu=null){
  // Các tệp CSS và script đứng sau season-play.js chưa nạp xong ở thời điểm này.
  if(document.readyState!=='complete')await new Promise(done=>addEventListener('load',done,{once:true}))
 
- // F5 trong Phủ: chỉ tải tài nguyên mà màn hiện tại yêu cầu.
- const resume=!!menu||!previewHud&&performance.getEntriesByType('navigation')[0]?.type==='reload'
+ // Web dùng luồng tải theo màn như khi F5. Bản thử combat vẫn chuẩn bị sân trước.
+ const resume=!!menu||!previewHud
  const urls=new Set(),picture=/\.(png|jpe?g|webp|svg|gif)$/i
  const add=(ref,base)=>{
   if(ref.startsWith('data:'))return
