@@ -290,7 +290,7 @@ async function assign(q,own,n,uid,w,day,played,random){
 
 const standings=`WITH scores AS (
  SELECT t.w,t.uid,t.pid,t.name,t.n,t.team,count(b.id) games,1000+coalesce(sum(b.points),0) score,
- sum(case when b.points>5 then 1 else 0 end) wins,max(b.at) last
+ sum(case when b.points=5 then 1 else 0 end) draws,sum(case when b.points>5 then 1 else 0 end) wins,max(b.at) last
  FROM gs_teams t LEFT JOIN gs_battles b ON t.w=b.w AND t.uid=b.uid
  WHERE t.w=? GROUP BY t.uid
 ), ranked AS (SELECT *,row_number() OVER(PARTITION BY n ORDER BY (games>0) DESC,score DESC,wins DESC,last,pid) pos FROM scores) `
@@ -305,11 +305,15 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
  const auth=[sid,uid,u.epoch,now]
  if(d.action==='board'){
   const page=Number.isSafeInteger(d.page)&&d.page>=0&&d.page<=100000?d.page:0
-  const list=await q(standings+'SELECT pid,name,games,score,wins,pos,team FROM ranked WHERE n=? ORDER BY pos LIMIT 7 OFFSET ?',w,n,page*6).all()
+  const list=await q(standings+'SELECT pid,name,games,score,wins,draws,pos,team,count(*) OVER() total FROM ranked WHERE n=? ORDER BY pos LIMIT 7 OFFSET ?',w,n,page*6).all()
   const me=await q(standings+'SELECT games,pos,score,wins FROM ranked WHERE uid=?',w,uid).first()
   const today=(await q('SELECT target,report FROM gs_battles WHERE uid=? AND day=? ORDER BY at DESC',uid,day).all()).results
   const due=await q('SELECT t.w FROM gs_teams t LEFT JOIN gs_prizes p ON t.w=p.w AND t.uid=p.uid WHERE t.uid=? AND t.slot=? AND t.w<? AND coalesce(p.done,0)=0 AND EXISTS(SELECT 1 FROM gs_battles b WHERE b.w=t.w AND b.uid=t.uid) ORDER BY t.w LIMIT 1',uid,slot,w).first()
-  return {user:u.name,n,w,page,me,remaining:DAILY-today.length,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,team:publicTeam(JSON.parse(x.team))})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
+  const saved=own&&JSON.parse(own.team)
+  const mine=saved?.version===2&&own.slot===slot?{...publicTeam(saved),name:own.name,power:saved.power,
+   orders:saved.units.map(({source,tactic})=>({source,tactic}))}:null
+  const prize=due?await q(standings+'SELECT pos FROM ranked WHERE uid=? AND games>0',due.w,uid).first():null
+  return {user:u.name,n,w,page,me,mine,prizePos:prize?.pos,total:list.results[0]?.total||0,remaining:DAILY-today.length,refresh:own&&JSON.parse(own.team).version!==2,pid:own?.pid,locked:own&&slot!==own.slot,more:list.results.length>6,players:list.results.slice(0,6).map(x=>({...x,power:JSON.parse(x.team).power,team:publicTeam(JSON.parse(x.team))})),today:today.map(x=>x.target),last:today.length?JSON.parse(today[0].report):null,due:due?.w}
  }
  if(d.action==='claim'||d.action==='ack'){
   check(Number.isInteger(d.w)&&d.w<w,'Tuần chưa kết thúc.')
@@ -342,11 +346,23 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
   return {reward}
  }
  check(d.w===w&&(!own||own.slot===slot),'Tuần đã đổi hoặc tài khoản đã đăng phủ khác trong tuần.')
- if(d.action==='publish'){
+ if(d.action==='publish'||d.action==='estimate'){
   const game=d.online===true?Q.validate(JSON.parse(u.save)):null
   const team=game?globalThis.GSRankTeam(game):d.team
   if(game){check(game.revision===d.rev&&game.name===d.club&&Q.teamSize(game)===n,'Phủ đã thay đổi. Hãy tải lại.')}
+  // Phủ online chỉ nhận vị trí và lệnh. Toàn bộ quân và chỉ số lấy từ save máy chủ.
+  if(game&&d.orders){
+   const {plan,units}=d.orders
+   check(Array.isArray(units)&&units.length===team.units.length,'Đội hình đã thay đổi.')
+   team.plan=plan
+   team.units.forEach((f,i)=>{
+    const order=units[i]
+    check(order?.source===f.source,'Quân ra sân đã thay đổi.')
+    f.row=order.row;f.col=order.col;f.tactic=order.tactic
+   })
+  }
   const power=force(deploy(team,game?.season??d.season))
+  if(d.action==='estimate')return {power}
   check(team.units.length===n&&typeof d.club==='string'&&/^[-\p{L}\p{M}\d ._]{1,22}$/u.test(d.club)&&d.club.trim(),'Kiểm tra tên phủ và số quân trong bảng.')
   const result=await q('INSERT INTO gs_teams SELECT ?,?,?,?,?,?,?,? WHERE '+valid+' ON CONFLICT(w,uid) DO UPDATE SET team=excluded.team,stamp=excluded.stamp WHERE gs_teams.slot=excluded.slot AND gs_teams.n=excluded.n',w,uid,random(12),slot,d.club,n,JSON.stringify({...team,power}),random(12),...auth).run()
   if(!result.meta.changes)stale()
@@ -376,6 +392,10 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
  const ticket=JSON.parse(slotData.payload),foe=ticket.enemy
  check(ticket.id===d.ticket&&foe.pid===d.pid&&d.pid!==own.pid,'Trận đã thay đổi. Hãy mở lại PvP.')
  const report=duel(ticket.ours,foe.team)
+ const before=await q(standings+'SELECT pos,games,score FROM ranked WHERE uid=?',w,uid).first()
+ report.before=before
+ report.own=publicTeam(ticket.ours)
+ report.cpu=foe.pid.startsWith('cpu-')
  const outcome=report.points===20?'win':report.points===5?'draw':'lose'
  Object.assign(report,{outcome,points:stakes(...ticket.values)[outcome],values:ticket.values,names:[own.name,foe.name]})
  const result=await q(`INSERT OR IGNORE INTO gs_battles SELECT ?,?,?,?,?,?,?,?

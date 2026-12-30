@@ -24,7 +24,7 @@ const GSCloud=(()=>{
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:utf8('giangson:v1:'+name)},k,256))
  }
  function screen(title,body){
-  if(!active){pop('PvP','<div id="rankLogin"></div>','','rankAuth');$('#rankLogin').innerHTML='<section class="gsPaper"><h1>'+title+'</h1>'+body+'<p id="gsError" role="alert"></p></section>';return}
+  if(!active)return GSRank.login(title,body)
   root.className='gsAuth'
   root.innerHTML='<section class="gsPaper"><small>GIANG SƠN　·　PHỦ ONLINE</small><h1>'+title+'</h1>'+body+'<p id="gsError" role="alert"></p></section>'
  }
@@ -40,7 +40,7 @@ const GSCloud=(()=>{
    '<div class="gsLinks"><button id="gsOther">'+(login?'Đăng ký':'Đăng nhập')+'</button>'+(login?'<button id="gsReset">Quên mật khẩu</button>':'')+'<button id="gsBack">Chơi offline</button></div>')
   const form=$('#gsForm'),err=$('#gsError')
   err.textContent=message
-  $('#gsBack').onclick=active?offline:closeModal
+  if(active)$('#gsBack').onclick=offline
   $('#gsOther').onclick=()=>auth(login?'register':'login')
   if(login)$('#gsReset').onclick=()=>auth('recover')
   form.onsubmit=async e=>{
