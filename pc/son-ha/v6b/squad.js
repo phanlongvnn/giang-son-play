@@ -20,12 +20,16 @@ function moveTo(id,i){
  if(j>=0)draft.team[j]=draft.team[i]
  draft.team[i]=selected=id
  if(!draft.team.includes(draft.leader))draft.leader=id
- moving=dragged=null;squad();$(`[data-cell="${i}"]`).focus()
+ moving=dragged=null;squad(true)
+ const cell=root.querySelector('[data-cell="'+i+'"]')
+ cell.focus({preventScroll:true})
+ GSFeedback.light(cell)
+ if(j>=0&&j!==i)GSFeedback.light(root.querySelector('[data-cell="'+j+'"]'))
 }
 function pin(id,transfer=false){
  selected=id
  moving=transfer&&!me(id).inj?id:null
- squad();$(`[data-id="${id}"]`)?.focus()
+ squad(true);$(`[data-id="${id}"]`)?.focus({preventScroll:true})
 }
 function cell(i){
  const id=draft.team[i]
@@ -75,7 +79,7 @@ function auraLines(list){
  }
  return [...groups.values()].map(g=>g.name+' · +'+g.pct+'% '+g.stats.join(', '))
 }
-function squad(){
+function squad(partial=false){
  draft??=changes()
  const p=me(selected)||me(lineup()[0])||s.roster[0],bench=s.roster.filter(q=>!q.source?.travelId&&!draft.team.includes(q.id))
  const members=present(draft.team).map(me).filter(Boolean)
@@ -99,8 +103,9 @@ function squad(){
  const quick=s.season&&!office().series?.pending&&count()<target()&&healthy().length>=target(),need=s.phase==='prep'&&shortage()
  const lead=dirty()&&canApplyTeam()?'apply':need?'next':!dirty()&&ready()?'go':quick?'quick':''
  const status=moving!=null?'Chọn ô đích · Esc hủy':s.season&&count()<target()?teamNeed(count()):dirty()?'Bản nháp chưa áp dụng':''
- layout(split(left,right),b('Về Phủ',`go('home')`)+(s.season?toolIcon('squad','Tổng quan đội','rosterBook()'):b('Aura','auraInfo()'))+(quick&&lead!=='quick'?b('Xếp nhanh','autoDraft()'):'')+(s.season?toolIcon('manual','Di sản trong phủ','legacyList()'):b('Di sản','dossier('+p.id+',3)'))+`${moving==null&&s.season&&count()<target()?status:'<span>'+status+'</span>'}`,(need?(lead==='next'?primary:b)(nextAction(),`go('market')`):'')+b('Hủy nháp',dirty()?'clearEdit();squad()':'')+(lead==='apply'?primary:b)('Áp dụng',lead==='apply'?'applyTeam()':'')+(lead==='go'?progress():'')+(lead==='quick'?primary('Xếp nhanh','autoDraft()'):''),'squad')
- if(s.season)doanGan(root.querySelector('.board'))
+ const draw=partial&&root.matches('.squad')&&root.querySelector('.board')?GSFeedback.squad:layout
+ draw(split(left,right),b('Về Phủ',`go('home')`)+(s.season?toolIcon('squad','Tổng quan đội','rosterBook()'):b('Aura','auraInfo()'))+(quick&&lead!=='quick'?b('Xếp nhanh','autoDraft()'):'')+(s.season?toolIcon('manual','Di sản trong phủ','legacyList()'):b('Di sản','dossier('+p.id+',3)'))+`${moving==null&&s.season&&count()<target()?status:'<span>'+status+'</span>'}`,(need?(lead==='next'?primary:b)(nextAction(),`go('market')`):'')+b('Hủy nháp',dirty()?'clearEdit();squad()':'')+(lead==='apply'?primary:b)('Áp dụng',lead==='apply'?'applyTeam()':'')+(lead==='go'?progress():'')+(lead==='quick'?primary('Xếp nhanh','autoDraft()'):''),'squad')
+ if(s.season&&draw===layout)doanGan(root.querySelector('.board'))
  if(moving!=null)markCells(moving)
 }
 function leave(to){

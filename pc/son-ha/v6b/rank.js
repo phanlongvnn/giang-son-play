@@ -81,11 +81,12 @@ const GSRank=(()=>{
   const items=[...new Set(r.items)].map(k=>attr(GSKho.ten(k))+' × '+r.items.filter(i=>k===i).length)
   const exit=GSCloud.active?()=>location.reload():back
   dialog('Rương hạng '+r.pos,row('Bạc','+'+r.silver)+note(items.join(' · '))+(r.grade?row(attr(Q.D.units[r.key].displayName),r.grade):''),primary('Xong','dismiss()'),exit)
+  GSFeedback.light(modal.querySelector('h2'))
  })}
  return {nav,open,tiers,preview,back,claim,last:()=>report(board.last),
   logout:()=>perform(async()=>{await GSCloud.rank({op:'logout'});board=null;closeModal()}),
   publish:()=>perform(async()=>{await post('publish',{club:game.name,rev:game.revision,team:GSCloud.active?undefined:team()});await list(0)}),
   find:()=>perform(async()=>{board.match=await post('find');preview(-2)}),
-  fight:()=>perform(async()=>{const {pid,ticket}=board.match;const v=await post('fight',{pid,ticket});board.match=null;report(v.report)})}
+  fight:()=>perform(async()=>{const {pid,ticket}=board.match;const v=await post('fight',{pid,ticket});board.match=null;report(v.report);GSFeedback.duel(v.report.names)})}
 })()
 

@@ -109,6 +109,7 @@ function reduce(g,a){
  return GSCloud.trace(g,Q.command(g,{...a,expectedRevision:g.revision,id:a.type==='result'?'result:'+a.result.gameId:'campaign:'+g.revision}),a)
 }
 function dispatch(actions,to=view,msg='',allowDraft=false){
+ const beforeAction=game
  if(dirty()&&!allowDraft){toastInBook('Áp dụng hoặc hủy nháp đội hình trước.');return false}
  try{
   let next=[].concat(actions).reduce(reduce,game)
@@ -135,6 +136,7 @@ function dispatch(actions,to=view,msg='',allowDraft=false){
   grantStarters() // chỉ sau khi lưu thành công
  }catch(e){toastInBook(e.message);return false}
  project();clearEdit();view=to;render()
+ GSFeedback.settled([].concat(actions)[0],beforeAction)
  if(msg)toast(msg)
  return true
 }

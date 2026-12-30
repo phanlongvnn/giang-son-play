@@ -122,6 +122,7 @@ function chooseEstate(i){
  const details=root.querySelector('.estateDetails')
  root.querySelectorAll('.workshop button').forEach((el,n)=>el.classList.toggle('picked',i===n))
  details.innerHTML=estateDetails(office())
+ GSFeedback.light(root.querySelector('.workshop .picked'))
 }
 
 function buildingBrief(g,i,n){
@@ -209,12 +210,12 @@ function recruitRows(list,p){
   }
   const line='<div class="who"><span class="marketAvatar">'+portrait(q)+'<span class="marketLevel">Lv'+q.level+'</span></span><div><b>'+attr(q.name)+'</b><small>'+q.type+' · '+(q.sheet?.age??'–')+' tuổi</small></div></div>'+
    '<em class="might">'+q.power+'</em>'+score('physique')+score('mental')+'<div class="marketPrice">'+fmt(q.wage)+'</div><strong class="marketPrice">'+fmt(q.fee)+'</strong>'
-  return b(line,'selectRecruit('+q.id+')','recruit'+(q===p?' picked':''),q.type+' · '+q.power+' lực · Phí ký '+money(q.fee), 'aria-pressed="'+(q===p)+'"')
+  return b(line,'selectRecruit('+q.id+')','recruit'+(q===p?' picked':''),q.type+' · '+q.power+' lực · Phí ký '+money(q.fee), 'data-recruit="'+q.id+'" aria-pressed="'+(q===p)+'"')
  }).join('')
 }
 function selectRecruit(id){
  const top=root.querySelector('.marketList').scrollTop
- shopId=id;market()
+ shopId=id;market(true)
  root.querySelector('.marketList').scrollTop=top
  root.querySelector('.recruit.picked')?.focus({preventScroll:true})
 }
@@ -236,7 +237,7 @@ function compareRecruit(id,peer){
 function marketFigure(p){
  return '<div class="marketScene"><img src="cho-tinh/'+p.key+'.webp" alt="'+attr(p.type)+'"></div>'
 }
-function market(){
+function market(selectOnly=false){
  const list=stock().filter(p=>(!filterRole||roleOf(p)===filterRole)&&(p.name+' '+p.type+' '+p.role).toLowerCase().includes(filterText.toLowerCase().trim()))
  if(sortBy)list.sort((a,b)=>sortBy==='power'?b.power-a.power||a.fee-b.fee:sortBy==='level'?b.level-a.level:a[sortBy]-b[sortBy])
  const p=list.find(q=>q.id===shopId)||list[0]
@@ -247,6 +248,7 @@ function market(){
  const reason=!p?'':s.season&&office().series&&!office().series.settled?'Hoàn tất trận trước':s.phase==='complete'?'Đã kết tuần':silver()<p.fee?'Thiếu '+money(p.fee-silver()):s.roster.length>=capacity()?'Đã đầy chỗ':''
  const right=panel(!p?h('Chưa chọn đấu sĩ'):marketFigure(p)+'<section class="marketBio">'+tag(p.type+(s.season?' · '+p.sheet.age+'&nbsp;tuổi':''))+'<div class="pair">'+h(p.name)+'</div>'+marketTalent(p)+metrics(p,s.scout>=3)+(s.season&&s.scout>=2?row('Tiềm năng',candidateGrowth(p,false)):'')+row(s.season?stamp('purse')+' Lương đội':'Lương đội',wage()+' → '+money(wage()+p.wage))+row('Bạc sau ký',money(silver()-p.fee))+row(s.season?stamp('squad')+' Chỗ trống':'Chỗ còn lại',Math.max(0,capacity()-1-s.roster.length))+
  mobileRecruitTraits(p)+'</section><div class="pair">'+act('Hồ sơ','candidate('+p.id+')')+(s.season?act('So sánh','compareRecruit('+p.id+')'):'')+primary(reason||'Ký · '+money(p.fee),reason?'':'askBuy('+p.id+')')+'</div>','detail')
+ if(selectOnly&&p&&GSFeedback.market(right,p.id))return
  layout(split(left,right),act('Về Phủ',"go('home')")+act('Thám Báo',"go('scouts')"),(ready()?act:green)('Xếp đội',"go('squad')"),'market')
 }
 // Đang gõ dấu bằng IME thì chờ ghép xong chữ mới vẽ lại Chợ.
@@ -329,7 +331,7 @@ function publicRival(){
 function scoutingPanel(){
  return panel((s.season?'<div class="scoutTitle">'+scoutIcon('tower')+h('Thám Báo · Cấp '+s.scout)+'</div><div class="scoutPainting">'+estateScene(1)+'</div>':h('Thám Báo · Cấp '+s.scout))+[2,3,4].map((i,j)=>row(['Ước lượng tiềm năng','Thiên phú ứng viên','Đội hình đối thủ'][j],s.scout>=i?(s.season?scoutIcon('open'):ink('check'))+' Đã mở':(s.season?scoutIcon('closed'):ink('lock'))+' Cấp '+i)).join('')+note(office().scoutOrder?'Đang tìm · '+Q.roles[office().scoutOrder.role]:'Chưa giao việc')+(s.scout<5&&silver()>=Q.D.config.inherited.facilities.upgradeCosts.tb[s.scout-1]?green:act)('Xem công trình'+(s.scout<5?' · Nâng '+money(Q.D.config.inherited.facilities.upgradeCosts.tb[s.scout-1]):''),'building(1)'))
 }
-function scouts(){
+function scouts(tabOnly=false){
  const g=office()
  const head=s.season?scoutNav():tabs(s.season?['Tìm người','Tiêu chí','Đối thủ','Danh dự','Nhu cầu','Tình báo']:['Tìm người','Tình báo','Đối thủ','Danh dự','Nhu cầu'],scoutTab,'switchScout')
  let body=''
@@ -351,14 +353,14 @@ function scouts(){
  }else{
   body=scoutTab===5?rankings(intelMetric,intelAvg,true):demandBoard()
  }
- layout(split(panel(head+body),scoutingPanel()),act('Về Phủ',"go('home')"),progress(),'scouts')
+ if(!tabOnly||!s.season||!GSFeedback.scout(body))layout(split(panel(head+body),scoutingPanel()),act('Về Phủ',"go('home')"),progress(),'scouts')
  if(s.season&&scoutTab===1&&!g.aiMarket.bids?.length&&!g.aiMarket.answers?.length)findRivals()
 }
 function saveSearch(){
  filterRole=$('#filterClass').value
  order({type:'scout',request:{role:filterRole,maxPrice:$('#feeMax').value,maxWage:$('#wageMax').value}},'Đã lưu tiêu chí')
 }
-function switchScout(i){scoutTab=i;scouts()}
+function switchScout(i){if(i===scoutTab)return;scoutTab=i;scouts(true)}
 function scoutAsk(k){
  ask('Tìm '+Q.roles[k].toLowerCase()+'?','','Giao việc · '+money(scoutFee()),"order({type:'scout-order',role:'"+k+"',cost:"+scoutFee()+"},'Đã giao Thám Báo')")
 }
@@ -373,7 +375,7 @@ function league(){
  else body=h('Lịch 20 tuần')+'<div class="calendar grow">'+Array.from({length:20},(_,i)=>b('Tuần '+(i+1),'weekInfo('+(i+1)+')',i+1===s.week?'picked':'')).join('')+'</div>'
  layout(split(panel(heads+body),matchup()),act('Về Phủ',"go('home')")+act(ink('calendar')+' Lịch mùa','calendar()'),progress(),'league')
 }
-function switchLeague(i){leagueTab=i;league()}
+function switchLeague(i){if(leagueTab===i)return;leagueTab=i;league(true)}
 
 
 function traitText(k,n){
@@ -426,6 +428,7 @@ function findRivals(){
    return '<div class="tradeRow rivalDeal">'+transferCard(f)+'<div class="tradeClub">'+crest(i)+'<b>'+attr(shortName(c.name))+'</b></div><b class="tradePrice">'+ink('silver')+fmt(Q.value(game,f))+'</b>'+(counter>=0?green('Giá chốt','counterDialog('+counter+')'):green(sent?'Đã gửi':game.week===20?'Hết hạn':'Hỏi mua',sent||game.week===20?'':'priceDialog('+i+','+j+',true)'))+'</div>'
   }).join('')
  }).join('')||note('Không tìm thấy đấu sĩ phù hợp.')
+ GSFeedback.paint($('#rivalRows'))
 }
 function demandBoard(){
  return h('Nhu cầu các phủ')+(game.aiMarket.news||[]).map(t=>note(attr(t))).join('')+'<div class="listArea tradeList">'+(Q.aiBoard(game).map(o=>{

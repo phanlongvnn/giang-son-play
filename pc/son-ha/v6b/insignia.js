@@ -101,7 +101,7 @@ function honorRoll(){
 }
 let intelMetric='kills',intelAvg=false
 function rankings(by='points',avg=false,inline=false){
- if(!inline&&view==='scouts'&&scoutTab===5){intelMetric=by;intelAvg=avg;return scouts()}
+ if(!inline&&view==='scouts'&&scoutTab===5){intelMetric=by;intelAvg=avg;return scouts(true)}
  const stats=new Map(Q.individualTable(game).map(t=>[t.id,t]))
  const rows=game.competition.clubs.flatMap(c=>(c.id==='player'?game.roster:c.roster).map(f=>({c,f,r:stats.get(f.id)||{}})))
  const value=r=>(r[by]||0)/(avg?(r.games||1):1)

@@ -1,0 +1,16 @@
+/* Cùng bề rộng viền ở cả hai trạng thái để dòng sau không dời 1 px. */
+#game.market .marketList button.recruit:not(.picked){border-width:1px;border-style:solid;border-top-color:transparent;border-inline-color:transparent}
+#game.market .marketList button.recruit.picked{border-width:1px}
+#game.market .marketList,#game.scouts .shortList{overflow-anchor:none}
+#game .marketScene img{object-fit:contain}
+#game .coins .uxCounting{position:relative;color:transparent;text-shadow:none}
+#game .coins .uxBalance{position:absolute;inset:0;color:var(--nga);white-space:nowrap;text-align:right;pointer-events:none}
+#popup .uxDuel{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#103d37 48%,#a86f33 49%,#f9d182 50%,#742a22 51%);animation:gsFade .88s both}
+#popup .uxDuel:before{content:"";position:absolute;width:80%;aspect-ratio:1;background:url(cho-go/trong-dong.webp) center/contain no-repeat;opacity:.5}
+#popup .uxDuel b{position:relative;flex:1 1 0;min-width:0;text-align:center;overflow-wrap:anywhere;font:800 1.4em var(--serif);color:#fff0c2;text-shadow:0 2px 5px #171205;padding:1em;animation:gsMeet .65s both;--dir:-1}
+#popup .uxDuel b+b{--dir:1}
+#popup .uxDuel:after{content:"";position:absolute;width:60%;aspect-ratio:1;background:radial-gradient(#fffbe7,#ffdb7a82 16%,transparent 64%);animation:gsFlash .45s .21s both}
+@keyframes gsFade{0%,100%{opacity:0}12%,72%{opacity:1}}
+@keyframes gsMeet{0%{transform:translateX(calc(75% * var(--dir)))}40%{transform:translateX(calc(-5% * var(--dir)))}62%{transform:translateX(calc(3% * var(--dir)))}100%{transform:none}}
+@keyframes gsFlash{0%,100%{opacity:0;scale:.45}31%{opacity:1;scale:1.1}}
+@media(prefers-reduced-motion:reduce){#popup .uxDuel{display:none}}

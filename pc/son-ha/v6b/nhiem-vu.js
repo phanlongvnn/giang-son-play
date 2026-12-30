@@ -54,7 +54,7 @@ function questCoin(){
  const a=from.getBoundingClientRect(),z=to.getBoundingClientRect(),coin=Object.assign(new Image(),{src:'gs-silver.webp',className:'questCoin',alt:''})
  coin.style.left=a.left+a.width/2+'px';coin.style.top=a.top+a.height/2+'px'
  document.body.append(coin)
- coin.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate('+(z.left+z.width/2-a.left-a.width/2)+'px,'+(z.top+z.height/2-a.top-a.height/2)+'px) scale(.5)',opacity:.3}],{duration:800,delay:250,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}).onfinish=()=>coin.remove()
+ coin.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate('+(z.left+z.width/2-a.left-a.width/2)+'px,'+(z.top+z.height/2-a.top-a.height/2)+'px) scale(.5)',opacity:.3}],{duration:800,delay:250,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}).onfinish=()=>{coin.remove();if(to.isConnected)GSFeedback.light(to)}
 }
 // Ánh sáng dẫn: tìm đúng một chỗ cần bấm ở bước hiện tại. to là ô đích khi cần kéo.
 function questSpot(){

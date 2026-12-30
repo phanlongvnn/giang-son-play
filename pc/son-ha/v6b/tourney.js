@@ -64,7 +64,7 @@ function domesticTable(){
   const cols=[j+1,crest(i)+'<b>'+attr(clubs[i])+'</b>',lastFive(r.id),r.played,r.won,r.drawn,r.lost,r.gamesWon+'–'+r.gamesLost,signed(r.gamesWon-r.gamesLost),r.points]
   return b(cols.map((x,k)=>k===2?x:'<span>'+x+'</span>').join(''),'clubInfo('+i+')','tableLine'+(self?' myClub':i===s.opp?' nextClub':''),r.name+' · Xem chi tiết')
  }).join('')
- return '<div class="pair">'+h(names[game.tier])+note('Hạng '+(rows.findIndex(r=>r.id==='player')+1)+' / '+rows.length+' · '+leagueWeeks.length+' vòng'+(gap?' · Kém đầu bảng '+gap+' điểm':first?' · Dẫn đầu':' · Bằng điểm đầu bảng'))+'</div><div class="leagueTable grow"><div class="tableLine columnNames">'+head+'</div>'+content+'</div><div class="line">'+act(stamp('chart')+' Cá nhân','leaders()')+act(stamp('medal')+' Vinh danh','seasonAwards()')+act(stamp('scales')+' Luật hạng','rankRules()')+'</div>'
+ return '<div class="pair">'+h(names[game.tier])+note('Hạng '+(rows.findIndex(r=>r.id==='player')+1)+' / '+rows.length+' · '+leagueWeeks.length+' vòng'+GSFeedback.rankChange()+(gap?' · Kém đầu bảng '+gap+' điểm':first?' · Dẫn đầu':' · Bằng điểm đầu bảng'))+'</div><div class="leagueTable grow"><div class="tableLine columnNames">'+head+'</div>'+content+'</div><div class="line">'+act(stamp('chart')+' Cá nhân','leaders()')+act(stamp('medal')+' Vinh danh','seasonAwards()')+act(stamp('scales')+' Luật hạng','rankRules()')+'</div>'
 }
 function cupTree(){
  const cup=game.competition.cup,ids=Q.standings(game).map(r=>r.id)
@@ -134,10 +134,11 @@ function arenaGuide(){
  }).join('')
  return '<div class="arenaPair grow">'+events+'</div>'+note('Đội hình minh họa · Ba trận trong một tuần · Mỗi trận một ván · Thua là dừng.')+note('Bỏ qua không mất phí và không nhận XP. Tuần '+cal.guardWeek+' họp Chợ Gò.')
 }
-function league(){
+function league(tabOnly=false){
  const heads=tabs(['Trong nước','Cúp Quốc gia','Lôi Đài'],leagueTab,'switchLeague')
  const body=[domesticTable,cupTree,arenaGuide][leagueTab]()
  const swap=b('Trận tới','toggleLeaguePane(this)','leagueSwap','','aria-pressed="false"')
+ if(tabOnly&&!Q.sideOpen(game)&&GSFeedback.league(heads,body,matchup()))return
  layout(split(panel(seasonStrip()+heads+body,'tournament'),matchup()),(Q.sideOpen(game)?'':act('Về Phủ',"go('home')"))+swap,progress(),'league')
  if(Q.sideOpen(game))for(const e of root.querySelectorAll('nav button,.choicesNav button,.brand,.date,.coins'))e.disabled=true
 }

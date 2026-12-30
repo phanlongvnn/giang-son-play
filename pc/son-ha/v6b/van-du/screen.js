@@ -202,8 +202,22 @@ addEventListener('click',e=>{
   }return
  }
  if('market' in d)return api.go('cho');
- if(d.vung){s.vung=d.vung;ve()}
- else if(d.nguoi){s.nguoi=d.nguoi;ve()}
+ if(d.vung){
+  if(s.vung===d.vung)return
+  const top=man.querySelector('.ds')?.scrollTop
+  s.vung=d.vung;ve()
+  if(top&&man.querySelector('.ds'))man.querySelector('.ds').scrollTop=top
+  man.querySelector('.vung.chon')?.focus({preventScroll:true})
+  const heading=man.querySelector('.phai h2')
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)heading?.animate([{opacity:.5},{opacity:1}],{duration:180})
+ }
+ else if(d.nguoi){
+  s.nguoi=d.nguoi
+  for(const item of man.querySelectorAll('[data-nguoi]'))item.setAttribute('aria-pressed',String(item.dataset.nguoi===s.nguoi))
+  man.querySelector('.chuthich').innerHTML=hanVe(theoId(s.nguoi))
+  const send=man.querySelector('[data-di]')
+  if(send&&conTruyen(s.vung).length){send.disabled=false;send.textContent='Lên đường'}
+ }
  else if('di' in d){if(run('send',{fid:s.nguoi,region:s.vung})){s.chonThem=false;s.nguoi=null;ve()}}
  else if('them' in d||'huythem' in d){s.chonThem='them' in d;s.nguoi=null;ve()}
  else if('cho' in d)choKy();

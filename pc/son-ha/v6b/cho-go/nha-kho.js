@@ -150,9 +150,21 @@ window.GSKho=(()=>{
   }
  }
  function ve(){
+  const same=dlg.querySelector('[aria-selected=true]')?.dataset.tab===u.tab
+  const top=same?dlg.querySelector('.khay')?.scrollTop:0
   const [trai,phai]=KHO[u.tab]()
+  if(same){
+   const khay=dlg.querySelector('.khay')
+   const tpl=document.createElement('template')
+   tpl.innerHTML=trai
+   if(khay.innerHTML!==tpl.innerHTML)khay.replaceChildren(tpl.content)
+   khay.scrollTop=top
+   dlg.querySelector('.phai').innerHTML=phai
+   return
+  }
   dlg.innerHTML='<div class="san"><div class="cua"><div class="dau"><h2>Nhà kho</h2><span role="tablist">'+[['thuoc','Vật phẩm'],['vat','Kỷ vật'],['bau','Bảo vật']].map(([k,t])=>'<button type="button" class="tab" role="tab" data-tab="'+k+'" aria-selected="'+(u.tab===k)+'">'+t+'</button>').join(' ')+'</span><button type="button" class="dong" data-dong aria-label="Đóng">×</button></div><div class="than"><div class="khay">'+trai+'</div><div class="phai">'+phai+'</div></div></div></div>'
   vua()
+  if(top)dlg.querySelector(".khay").scrollTop=top
  }
  const ty=()=>Math.max(Math.min(innerWidth/1600,innerHeight/900),Math.min(1,innerWidth/1470,innerHeight/832))
  function vua(){dlg?.firstChild?.style.setProperty('transform','translate(-50%,-50%) scale('+ty()+')')}
@@ -254,7 +266,7 @@ window.GSKho=(()=>{
   const id=u.ai,loi=gui({type:'van-du',op:'equip',fid:id,item:u.mon})
   u.ai=null;u.tin=loi;ve();if(!loi)sang(id)
  }
- const chonMon=k=>{Object.assign(u,{mon:k,ai:null,slot:null,hoi:false,tin:''});ve()}
+ const chonMon=k=>{Object.assign(u,{mon:k,ai:null,slot:null,hoi:false,tin:''});ve();if(k)GSFeedback.light(dlg.querySelector('.khay .chon'))}
 
  // Kéo món thả lên chân dung. Chỉ sáng người nhận được; thả ra ngoài hoặc Esc thì món về ô cũ.
  const dich=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('#nha-kho .ng:not(:disabled)')

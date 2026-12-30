@@ -173,7 +173,9 @@ function showPlan(a,id,t,personal,guard,custom){
  const orders='<div class="planOrders">'+portrait(p)+'<div><b>'+attr(p.name)+'</b>'+note(p.type+' · Cấp '+p.level)+'</div><div class="planControls"><div class="behaviorBar">'+personal+'</div><div class="planExtra">'+detail+'</div>'+(t.behavior==='team'?'':'<small>Lệnh riêng của '+attr(model.name(id))+' được ưu tiên khi khác chiến thuật đội.</small>')+'</div></div>'
  const prompt=orderStep===2?'Chọn hành vi cho '+attr(p.name)+'.':orderStep===3?'Bấm Lưu vào nháp để giữ lệnh vừa chọn.':count?count+' đấu sĩ có lệnh riêng':'Chọn chân dung để chỉnh lệnh riêng.'
  const guide='<span class="orderInstruction" aria-live="polite">'+prompt+'</span>'
- pop('Chiến thuật đội','<div class="tacticGrid"><div class="planList">'+options+'</div><div class="stack">'+right+'</div></div>'+orders,guide+(orderStep?b('Bỏ qua hướng dẫn','skipOrderLesson()','bare'):'')+cancel()+primary('Lưu vào nháp','setPlan()'),'wide commandRoom')
+ const content='<div class="tacticGrid"><div class="planList">'+options+'</div><div class="stack">'+right+'</div></div>'+orders
+ const actions=guide+(orderStep?b('Bỏ qua hướng dẫn','skipOrderLesson()','bare'):'')+cancel()+primary('Lưu vào nháp','setPlan()')
+ if(!GSFeedback.plan(content,actions))pop('Chiến thuật đội',content,actions,'wide commandRoom')
  modal.dataset.orderStep=String(orderStep)
  if(orderStep===3)modal.querySelector('.actions .red')?.classList.add('beacon')
 }
