@@ -257,7 +257,7 @@ BQMotion.drawBar=(u,x,y,w)=>{
 const _motionUnits=new Set(['tangnhan','phuthuyen','khienmay','songkiem','giaodai','nongbinh']);
 const _motionInits={},_motionAudios={},_motionPromises={},_motionDone=new Set(),_motionSoundDone=new Set();
 let _motionSoundCtx=null;
-function _loadImg(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Lỗi ảnh '+src));im.src=src})}
+function _loadImg(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Lỗi ảnh '+src));if(typeof combatPacks!=='undefined')combatPacks.assign(src,im);else im.src=src})}
 function _decodeB64(ctx,b64){return ctx.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)}
 function _loadUnitScript(k){
  return new Promise((ok,no)=>{
