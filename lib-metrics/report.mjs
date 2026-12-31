@@ -18,23 +18,23 @@ const table=(title,cols,rows,hint)=>box(title,rows.length?'<div class="scroll"><
 const bars=(title,rows,n,hint)=>box(title,n?rows.map(([k,v])=>'<div class="bar">'+esc(k)+'<div><i style="width:'+Math.min(100,100*v/n)+'%"></i></div><b>'+fmt(v)+'</b><span>'+pct(v,n)+'</span></div>').join(''):empty,hint)
 const split=(a,b)=>'<div class="split">'+a+b+'</div>'
 
-export function report(events,now,tab,params){
-const filters={days:'7',build:'',balance:'',platform:'',lang:'',season:'',tier:'',mode:'',week:'',level:'',gap:'',grade:'',source:''}
-const fields={days:'Thời gian',build:'Bản game',balance:'Bản cân bằng',platform:'Thiết bị',lang:'Ngôn ngữ',season:'Mùa',tier:'Hạng',week:'Tuần',mode:'Chế độ',level:'Cấp quân',gap:'Lệch lực chiến',grade:'Phẩm',source:'Nguồn lưu'}
-const lists={days:[1,7,14,30,60,90],level:['1–10','11–20','21–40','41–60'],gap:['Yếu hơn','Ngang sức','Mạnh hơn'],grade:[1,2,3,4,5],source:['local','online']}
+export function report(events,now,tab,params,skipped=0){
+const filters={savedDays:'',days:'7',build:'',balance:'',platform:'',lang:'',season:'',tier:'',mode:'',week:'',level:'',gap:'',grade:'',source:''}
+const fields={savedDays:'Cập nhật trong',days:'Thời gian',build:'Bản game',balance:'Bản cân bằng',platform:'Thiết bị',lang:'Ngôn ngữ',season:'Mùa',tier:'Hạng',week:'Tuần',mode:'Chế độ',level:'Cấp quân',gap:'Lệch lực chiến',grade:'Phẩm',source:'Nguồn lưu'}
+const lists={savedDays:[1,7,14,30,60,90],days:[1,7,14,30,60,90],level:['1–10','11–20','21–40','41–60'],gap:['Yếu hơn','Ngang sức','Mạnh hơn'],grade:[1,2,3,4,5],source:['local','online']}
  for(const k of Object.keys(filters))if(params.get(k))filters[k]=params.get(k)
- const active=['days','build','balance','platform','lang',...(tab===8||tab>=2&&tab<=6?['season','tier','week']:[]),...(tab>=2&&tab<=4?['mode','gap']:[]),...([3,4].includes(tab)?['level','grade']:[]),...(tab===8?['source']:[])]
+ const active=tab===8?['source','savedDays','season','tier','week',...(filters.source==='local'?['build','balance','platform','lang']:[])]:['days','build','balance','platform','lang',...(tab===8||tab>=2&&tab<=6?['season','tier','week']:[]),...(tab>=2&&tab<=4?['mode','gap']:[]),...([3,4].includes(tab)?['level','grade']:[]),...(tab===8?['source']:[])]
  const controls=active.map(k=>{
   const values=lists[k]||[...new Set(events.map(e=>k==='mode'?e.data.mode:e[k]).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),'vi',{numeric:true}))
   if(!values.map(String).includes(filters[k]))filters[k]=''
-  return '<label>'+fields[k]+'<select id="filter-'+k+'" data-k="'+k+'">'+(k==='days'?'':'<option value="">Tất cả</option>')+values.map(v=>'<option value="'+esc(v)+'" '+(String(v)===filters[k]?'selected':'')+'>'+esc(k==='days'?v+' ngày':k==='tier'?tier(v):name(v))+'</option>').join('')+'</select></label>'
+  return '<label>'+fields[k]+'<select id="filter-'+k+'" data-k="'+k+'">'+(k==='days'?'':'<option value="">Tất cả</option>')+values.map(v=>'<option value="'+esc(v)+'" '+(String(v)===filters[k]?'selected':'')+'>'+esc(k==='days'||k==='savedDays'?v+' ngày':k==='tier'?tier(v):name(v))+'</option>').join('')+'</select></label>'
  }).join('')
 const diff=d=>d.power?.[1]?100*(d.power[0]/d.power[1]-1):NaN
 const gap=d=>!Number.isFinite(diff(d))?'':diff(d)<-10?'Yếu hơn':diff(d)>10?'Mạnh hơn':'Ngang sức'
 const win=e=>e.data.outcome==='win',lose=e=>e.data.outcome==='lose'
  const today=date(now),from=today-Number(filters.days)+1,match=(k,v)=>!active.includes(k)||!filters[k]||String(v)===filters[k]
  const all=events.filter(e=>['platform','build','balance','lang','tier','season','week'].every(k=>match(k,e[k])))
- const rows=all.filter(e=>date(e.at)>=from&&date(e.at)<=today),get=k=>rows.filter(e=>e.name===k)
+ const rows=all.filter(e=>tab===8?(!filters.savedDays||e.at>0&&date(e.at)>=today-Number(filters.savedDays)+1):date(e.at)>=from&&date(e.at)<=today),get=k=>rows.filter(e=>e.name===k)
  const plays=get('play'),opens=get('open'),weeks=get('week'),sessions=unique(plays,e=>e.session),cash=get('cash')
  const battles=get('battle').filter(e=>match('mode',e.data.mode)&&match('gap',gap(e.data))),series=get('series').filter(e=>match('mode',e.data.mode))
  const lv=n=>n<=10?'1–10':n<=20?'11–20':n<=40?'21–40':'41–60'
@@ -115,14 +115,20 @@ const win=e=>e.data.outcome==='win',lose=e=>e.data.outcome==='lose'
   const pctMain=a=>ratio(a,x=>x.cell>=0)
   const list=saved.map(e=>e.data)
   const money=list.map(d=>d.silver),power=list.map(d=>d.power)
-  html=kpis(['Bản lưu',fmt(saved.length),'Lần đầu tiếp tục'],['Trên máy',fmt(list.filter(d=>d.source==='local').length)],['Online',fmt(list.filter(d=>d.source==='online').length)],['Bạc trung vị',fmt(q(money,.5))],['Lực chiến trung vị',fmt(q(power,.5))],['Cấp đội chính',fmt(avg(starters,p=>p.lv)),'Trung bình'])
-  if(!saved.length)return {html:html+box('Chưa có bản lưu trong kỳ','<div class="empty">Khi người chơi tiếp tục một Phủ đã lưu trên máy hoặc online, số liệu sẽ xuất hiện ở đây.</div>'),controls}
-  html+=split(bars('Tiến độ theo hạng',[4,3,2,1].map(k=>[tier(k),saved.filter(e=>e.tier===k).length]),saved.length,'Mỗi bản lưu được ghi một lần khi người chơi tiếp tục.'),
+  html=kpis(['Bản lưu',fmt(saved.length),'Theo bộ lọc'],['Trên máy',fmt(list.filter(d=>d.source==='local').length)],['Online',fmt(list.filter(d=>d.source==='online').length),'Mỗi tài khoản một Phủ'],['Bạc trung vị',fmt(q(money,.5))],['Lực chiến trung vị',fmt(q(power,.5))],['Cấp đội chính',fmt(avg(starters,p=>p.lv)),'Trung bình'])
+  if(skipped)html+='<p>Có '+fmt(skipped)+' bản lưu online không đọc được, đã loại khỏi thống kê.</p>'
+  if(!saved.length)return {html:html+box('Chưa có bản lưu trong kỳ','<div class="empty">Không có bản lưu phù hợp với bộ lọc hiện tại.</div>'),controls}
+  html+=split(bars('Tiến độ theo hạng',[4,3,2,1].map(k=>[tier(k),saved.filter(e=>e.tier===k).length]),saved.length,'Online lấy bản mới nhất trên máy chủ. Trên máy tính theo lần tiếp tục đầu tiên trong dữ liệu 90 ngày.'),
     table('Kết quả giải đang lưu','Nguồn|Phủ|Thắng|Hòa|Thua|Điểm TB',group(list,d=>d.source).map(([k,a])=>[type(k),a.length,...['wins','draws','losses'].map(key=>sum(a,d=>d[key])),avg(a,d=>d.points)]),'Tổng số cuộc đấu của mùa trong save, tách khỏi các trận mới.'))
+  const cloud=saved.filter(e=>e.data.source==='online')
+  if(cloud.length){
+   const age=e=>!e.at?4:today-date(e.at)<1?0:today-date(e.at)<7?1:today-date(e.at)<30?2:3
+   html+=bars('Lần lưu gần nhất trên máy chủ',['Hôm nay','1–6 ngày trước','7–29 ngày trước','Từ 30 ngày','Không rõ'].map((label,i)=>[label,cloud.filter(e=>age(e)===i).length]),cloud.length,'Mỗi Phủ online thuộc một nhóm. Thời điểm lưu có thể khác thời điểm đăng nhập.')
+  }
   html+=table('Phủ theo mùa và tuần','Nguồn|Hạng|Mùa|Tuần|Phủ|Bạc trung vị|Lực trung vị|Quân TB|Cấp chính|Nhiệm vụ đã xong TB',group(saved,e=>[e.data.source,e.tier,e.season,e.week].join('/')).map(([k,a])=>{
     const e=a[0]
     return [type(e.data.source),tier(e.tier),e.season,e.week,a.length,q(a.map(x=>x.data.silver),.5),q(a.map(x=>x.data.power),.5),avg(a,x=>x.data.people.length),avg(a.flatMap(x=>x.data.people.filter(f=>f.cell>=0)),f=>f.lv),avg(a,x=>x.data.quest)]
-  }),'Giá trị tại lần quét đầu tiên. Bản lưu chưa có hệ thống nhiệm vụ không tính vào trung bình nhiệm vụ.')
+  }),'Thời gian tính theo lần lưu gần nhất trên server hoặc lần đầu ghi nhận bản lưu trên máy.')
   html+=split(table('Đội hình','Binh chủng|Sở hữu|Ra sân|Cấp TB|Cấp cao nhất',group(players,p=>p.key).map(([k,a])=>[name(k),a.length,pctMain(a),avg(a,p=>p.lv),q(a.map(p=>p.lv),1)])),
     table('Nhiệm vụ nhập môn','Mốc|Phủ|Tỷ lệ',group(list,d=>d.chest?'Đã nhận rương':d.quest==null?'Chưa có dữ liệu':d.quest+' / 10').map(([k,a])=>[k,a.length,pct(a.length,list.length)])))
   html+=table('Cấp công trình trung bình','Nguồn|Doanh Trại|Thám Báo|Lò Đào Tạo|Kho Phủ|Tĩnh Thất|Chợ|Võ Đường|Y Quán',group(list,d=>d.source).map(([k,a])=>[type(k),...['dt','tb','ldt','kb','tt','cho','vd','yt'].map(b=>avg(a,d=>d.buildings[b]))]))

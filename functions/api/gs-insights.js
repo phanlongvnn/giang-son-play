@@ -1,3 +1,4 @@
+import {serverSaves} from '../../lib-metrics/server-saves.mjs'
 import {report} from '../../lib-metrics/report.mjs'
 // Public aggregate reads and bounded gameplay writes.
 const origin='https://giangson.pages.dev', day=86400000
@@ -66,11 +67,11 @@ async function dashboard(db,url,now,reply){
  if(!Number.isInteger(tab)||tab<0||tab>8||![1,7,14,30,60,90].includes(days))return reply({},400)
  if(query.has('id')||query.has('at')||url.search.length>1000)return reply({},400)
  await setup(db)
- const from=Math.max(now-90*day,tab===0?0:Math.floor((now+25200000)/day)*day-25200000-(days-1)*day)
+ const from=Math.max(now-90*day,tab===0||tab===8?0:Math.floor((now+25200000)/day)*day-25200000-(days-1)*day)
  const rows=[]
  let cursor=from,id=''
  // Load in bounded pages. A partial report must never masquerade as the full window.
- const predicate=tab===8?" AND json_extract(payload,'$.name')='resume'":" AND json_extract(payload,'$.name')<>'resume'"
+ const predicate=tab===8?" AND json_extract(payload,'$.name')='resume' AND json_extract(payload,'$.data.source')='local'":" AND json_extract(payload,'$.name')<>'resume'"
  const stmt=db.prepare('SELECT payload FROM gs_insight WHERE (at,id)>(?,?) AND at<=?'+predicate+' ORDER BY at,id LIMIT 500')
  let bytes=0
  for(let i=0;i<60;i++){
@@ -84,7 +85,9 @@ async function dashboard(db,url,now,reply){
    }
    if(results.length<500){
      rows.sort((a,b)=>a.at-b.at||a.seq-b.seq)
-     return reply({now,...report(rows,now,tab,query)})
+     // Online progress comes exclusively from the current save, never from a visit.
+     const current=tab===8?await serverSaves(db):null
+     return reply({now,...report(current?rows.concat(current.events):rows,now,tab,query,current?.skipped)})
    }
  }
  return reply({error:'narrow'},422)
@@ -103,9 +106,11 @@ export async function onRequest({request,env}){
   try{batch=JSON.parse(raw)}catch{return reply({},400)}
   if(!Array.isArray(batch)||batch.length<1||batch.length>18)return reply({},400)
   const items=batch.filter(e=>valid(e,now))
-  if(items.length){
+  // Acknowledge legacy clients without storing a second copy of an online save.
+  const writes=items.filter(e=>e.name!=='resume'||e.data.source!=='online')
+  if(writes.length){
    await setup(db)
-   await db.batch([...items.map(e=>db.prepare('INSERT OR IGNORE INTO gs_insight(id,at,payload) VALUES(?,?,?)').bind(e.id,e.at,JSON.stringify(e))),
+   await db.batch([...writes.map(e=>db.prepare('INSERT OR IGNORE INTO gs_insight(id,at,payload) VALUES(?,?,?)').bind(e.id,e.at,JSON.stringify(e))),
      db.prepare('DELETE FROM gs_insight WHERE id IN (SELECT id FROM gs_insight WHERE at<? LIMIT 500)').bind(now-90*day)])
   }
   return reply({ids:items.map(e=>e.id),rejected:batch.filter(e=>!items.includes(e)&&uuid(e?.id)).map(e=>e.id)})
