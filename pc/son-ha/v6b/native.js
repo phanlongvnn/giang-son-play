@@ -238,6 +238,7 @@ function marketFigure(p){
  return '<div class="marketScene"><img src="cho-tinh/'+p.key+'.webp" alt="'+attr(p.type)+'"></div>'
 }
 function market(selectOnly=false){
+ if(!selectOnly)window.GSInsights?.market(game,stock())
  const list=stock().filter(p=>(!filterRole||roleOf(p)===filterRole)&&(p.name+' '+p.type+' '+p.role).toLowerCase().includes(filterText.toLowerCase().trim()))
  if(sortBy)list.sort((a,b)=>sortBy==='power'?b.power-a.power||a.fee-b.fee:sortBy==='level'?b.level-a.level:a[sortBy]-b[sortBy])
  const p=list.find(q=>q.id===shopId)||list[0]

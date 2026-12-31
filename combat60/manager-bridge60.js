@@ -52,6 +52,28 @@
   u.tp.shields.push({hp:u.max*rate,end:G.clock+seconds})
  }
  function setupTalents(){
+  // Aggregate existing traces in memory without changing simulation, results or replay.
+  try{
+   if(parent.GSInsights?.collect()&&!G.upgradeEvents){
+    const owners=new Map(initial.map(({u,id})=>[id,u]))
+    G.upgradeEvents={length:0,push(e){
+     try{
+      this.length++
+      const u=owners.get(e.owner)
+      if(!u||!e.card)return
+      const all=u.insightCounts??=Object.create(null)
+      const c=all[e.card]??={effects:0,blocked:0,damage:0,heal:0,shield:0,cc:0}
+      if(e.type==='blockedHit'||e.type==='immune'){c.blocked++;return}
+      if(e.type==='absorb'){c.shield+=Math.round(e.amount);return}
+      if(e.type!=='projectile')c.effects++
+      if(e.type==='hit')c.damage+=Math.round(e.hpDamage||0)
+      if(e.type==='heal')c.heal+=Math.round(e.amount||0)
+      if(e.type==='root'||e.type==='slow')c.cc+=Math.round(1000*(e.seconds||0))
+     }catch{}
+    }}
+   }
+  }catch{}
+
   dangerPending=false;dangerQueue.length=0
   for(const {u} of initial){
    u.tp={hits:0,casts:0,chain:0,fallen:0,still:0,x:u.x,y:u.y,shields:[],regen:20,supply:8,share:6,ready:0,basePower:u.d.skillBonus}
@@ -1277,5 +1299,5 @@ function drawWild(u){
 installWild()
 
 
- window.BQ60Bridge={trial,prepareArena,get preparingToken(){return preparingToken},get input(){return input},get ready(){return ready},get startedToken(){return startedToken},get resultSent(){return reported},get initial(){return initial},get skipping(){return skipping},get view(){return{...view}},start};
+ window.BQ60Bridge={trial,prepareArena,get preparingToken(){return preparingToken},get input(){return input},get ready(){return ready},get startedToken(){return startedToken},get resultSent(){return reported},get initial(){return initial},get skipping(){return skipping},get skipped(){return daBoQua},get view(){return{...view}},start};
 })();

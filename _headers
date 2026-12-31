@@ -2,3 +2,9 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=86400
 /pc/son-ha/v6b/phan-xu/*.webp
   Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/thong-ke/quan-tri/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'

@@ -104,6 +104,7 @@ function saveGame(next,prefs=settings,newRun=false,journal=false){
   try{localStorage.setItem(prefSlot,JSON.stringify({...prefs,run:id}))}catch{toast('Không lưu được tùy chọn hiển thị.')}
  }
  game=next;settings=prefs;run=id;rev=next.revision
+ if(newRun)window.GSInsights?.found(next)
 }
 function reduce(g,a){
  return GSCloud.trace(g,Q.command(g,{...a,expectedRevision:g.revision,id:a.type==='result'?'result:'+a.result.gameId:'campaign:'+g.revision}),a)
@@ -112,15 +113,18 @@ function dispatch(actions,to=view,msg='',allowDraft=false){
  const beforeAction=game
  if(dirty()&&!allowDraft){toastInBook('Áp dụng hoặc hủy nháp đội hình trước.');return false}
  try{
-  let next=[].concat(actions).reduce(reduce,game)
+  const audit=[]
+  const step=(g,a)=>{const n=reduce(g,a);audit.push([g,n,a]);return n}
+  let next=[].concat(actions).reduce(step,game)
   const o=next.onboarding
   if(o.enabled&&o.stage==='season'){
-   if(o.step==='roster5'&&next.roster.length>=Q.teamSize(next))next=reduce(next,{type:'tutorial-step',step:'firstMatch'})
-   if(o.step==='firstMatch'&&next.progress.firstMatch&&(!next.series||next.series.settled))next=reduce(next,{type:'tutorial-step',step:'levelUp'}) // hai bước sau do người chơi tự bấm qua trong bảng Hướng dẫn
+   if(o.step==='roster5'&&next.roster.length>=Q.teamSize(next))next=step(next,{type:'tutorial-step',step:'firstMatch'})
+   if(o.step==='firstMatch'&&next.progress.firstMatch&&(!next.series||next.series.settled))next=step(next,{type:'tutorial-step',step:'levelUp'}) // hai bước sau do người chơi tự bấm qua trong bảng Hướng dẫn
   }
   const previous=game
   next=GSApprovedHome.record(game,next,[].concat(actions)[0],Q)
   saveGame(next,settings,false,true)
+  if(!previewHud)for(const args of audit)window.GSInsights?.commit(...args)
   // Count only committed results. Exclude practice, demo and duplicate commands.
   if(!previewHud && next.revision>previous.revision && !['preseason','chest'].includes(previous.onboarding?.stage)){
    for(const a of [].concat(actions)){
@@ -134,7 +138,7 @@ function dispatch(actions,to=view,msg='',allowDraft=false){
   if(gain)msg='Xong nhiệm vụ · +'+money(gain)+(Q.questStep(previous)==='plan'?' · Có thể đổi lại chiến thuật bất cứ lúc nào':'')
   rememberRecovery(previous,next)
   grantStarters() // chỉ sau khi lưu thành công
- }catch(e){toastInBook(e.message);return false}
+ }catch(e){window.GSInsights?.blocked(game,[].concat(actions)[0],e.message);toastInBook(e.message);return false}
  project();clearEdit();view=to;render()
  GSFeedback.settled([].concat(actions)[0],beforeAction)
  if(msg)toast(msg)
@@ -172,7 +176,7 @@ window.GSVanDu={
   if(action.expectedRevision!==game.revision||!document.getElementById('vd-screen'))return false
   try{
    const before=game,next=GSApprovedHome.record(before,reduce(before,action),action,Q)
-   saveGame(next,settings,false,true);rememberRecovery(before,next);project();
+   saveGame(next,settings,false,true);window.GSInsights?.commit(before,next,action);rememberRecovery(before,next);project();
    const coins=root.querySelector(".coins b");if(coins)coins.textContent=money(silver())
    return true
   }catch(e){this.error=e.message;return false}

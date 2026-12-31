@@ -175,6 +175,7 @@ const draftDeck=(()=>{
    <div class="deckRead" aria-live="polite" aria-atomic="true"></div>
    <div class="dcError" role="alert"></div>`
   pop('Chọn thẻ '+kind,body,controls(c,special),'wide upgradeDeck',back)
+  window.GSInsights?.offer(game,p.source,c)
   d.deck=get('.offerDeck')
   d.items=[...d.deck.querySelectorAll('.offer')]
   const header=get('header'),title=get('#dialog-title'),leave=get('.cross')

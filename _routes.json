@@ -5,7 +5,8 @@
     "/api/gs-play",
     "/api/gs-progress",
     "/api/gs-bug",
-    "/api/phu"
+    "/api/phu",
+    "/api/gs-insights"
   ],
   "exclude": []
 }
