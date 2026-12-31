@@ -705,7 +705,7 @@ const policy=R.seasonManagement,extra=policy.expansion;
 const buildings=['dt','tb','ldt','kb','tt','cho','vd','yt'];
 function facilityEffects(s){
  const {dt,tt=1,cho=1,vd=1,yt=1}=s.facilities;
- return {reserveShare:D.config.inherited.facilities.reserveShares[dt-1],meditationShare:extra.meditationShare[tt-1],
+ return {homeTicketMultiplier:R.income.homeTicketMultipliers[s.facilities.kb-1],reserveShare:D.config.inherited.facilities.reserveShares[dt-1],meditationShare:extra.meditationShare[tt-1],
  offers:extra.offers[cho-1],matchBonus:extra.matchBonus[vd-1],injuryReduction:extra.injuryReduction[yt-1],formProtection:extra.formProtection[yt-1]};
 }
 function syncAcademy(s){
@@ -2402,7 +2402,7 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   const home=z.fixturePair?.[0]==='player';
   const ticket=n>0&&!side&&(home||z.fixturePair?.[1]==='player')?R.income.homeTicketsByTier[s.tier]:0;
   const ticketFactor=eco==='mo-hoi-vo-phu'?1+edictDef('economy','mo-hoi-vo-phu').benefitRate:eco==='tich-bac-duong-phu'?1-edictDef('economy','tich-bac-duong-phu').penaltyRate:1;
-  const tickets=Math.round(ticket*ticketFactor*(home?1+.1*(s.facilities.kb-1)+Math.max(0,...s.roster.filter(f=>participation.get(f.id)).map(f=>sumFx(f,'tk'))):1));
+  const tickets=Math.round(ticket*ticketFactor*(home?effects.homeTicketMultiplier+Math.max(0,...s.roster.filter(f=>participation.get(f.id)).map(f=>sumFx(f,'tk'))):1));
   s.silver+=reward+tickets;
   if(z.kind==='league'){s.league.points+=win?3:draw?1:0;s.league.wins+=win?1:0;s.league.draws+=draw?1:0;s.league.losses+=!win&&!draw?1:0}else if(z.kind==='cup'&&!win)s.cupEliminated=true;PX.sauTran(s,z,participation,win?'thang':draw?'hoa':'thua');if(!side)saveFixtureResult(s,z);s.progress.firstMatch=true;if(s.onboarding)s.onboarding.rookies=[];z.settled=true;z.receipt={id:z.id,kind:z.kind,result:win?'Thắng':draw?'Hòa':'Thua',reason:z.decision.reason,reward,fee:side&&!s.side.cup.winners.length?s.side.fee:0,tickets,xp,levelUps,injuries,wins:z.decision.wins,games:n};z.receipt.replacements=replaceInjured(s);s.history.unshift(clone(z.receipt));if(side)sideAfter(s,win);s.history=s.history.slice(0,80);if(s.coach&&!s.coach.ended&&z.kind==='league'&&(s.season!==CO.season||leagueRound(s)>=CO.guidedSeries))s.coach.ended=true}
 

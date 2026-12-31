@@ -102,23 +102,17 @@
  const tr=window.parent.gsLocale?.text||(s=>s)
  if(!window.v6HudMounted)return
  // Translate before PIXI measures the floating skill label.
- const english=()=>window.parent.document.documentElement.lang==='en'
- const teamName=sd=>sd&&/^(Phủ |Võ đường )/.test(PHU[sd])?tr(PHU[sd]):PHU[sd]
- const statusLabels=new Map(Object.entries({
-  'CHOÁNG':'STUN','KHIÊN':'SHIELD','CHÁY':'BURN','CHẬM':'SLOW','YẾU':'WEAKEN',
-  'PHÁ GIÁP −30':'ARMOR −30','HĂNG':'FURY','HỒI':'REGEN','KHIÊU KHÍCH':'TAUNT',
-  'ĐÁNH DẤU':'MARKED','GHIM':'PINNED','LỘC':'BLESSING','ĐỠ GẠT':'PARRY',
-  'CHẮN TÊN':'ARROW BLOCK','BÙA YẾU':'HEX','CẢN BƯỚC':'HINDERED',
-  'DẤU SÓNG':'WAVE MARK','GIỮ CHÂN':'ROOTED','QUYẾT TỬ':'LAST STAND'
- }))
+ const locale=window.parent.gsLocale
+ const localized=()=>locale&&locale.language!=='vi'
+ const teamName=sd=>tr(PHU[sd])
  const drawNumber=num
- num=(x,y,value,options)=>drawNumber(x,y,statusLabels.has(value)&&english()?statusLabels.get(value):value,options)
+ num=(x,y,value,options)=>drawNumber(x,y,typeof value==='string'&&localized()?locale.hud(value):value,options)
  const exhaustion=sdBanner
  sdBanner=()=>{
   exhaustion()
-  if(english()){
+  if(localized()){
    const caption=HUD.top.children.at(-1)?.children?.find(t=>t.text==='KIỆT SỨC')
-   if(caption)caption.text='EXHAUSTION'
+   if(caption)caption.text=locale.hud('KIỆT SỨC')
   }
  }
  const drawCast=tenChan
@@ -363,11 +357,11 @@
   if(floor instanceof PIXI.Sprite&&floor.texture.source.resource===window.BQSanThi?.anh())floor.tint=0xcedce3
   portraitRails()
   // Remove only the fighter role plates, keeping team power and countdown.
-  if(english())for(const item of HUD.bangDau||[]){
+  if(localized())for(const item of HUD.bangDau||[]){
    const tag=item.o
-   if(/^Lực [0-9]/.test(tag.text))tag.text=tag.text.replace('Lực ','Power ')
-   else if(tag.x>center&&tag.text===PHU[1]){
-    tag.text=teamName(1)
+   if(/^Lực [0-9]/.test(tag.text))tag.text=tag.text.replace('Lực ',locale.hud('Lực')+' ')
+   else if(tag.text===PHU[0]||tag.text===PHU[1]){
+    tag.text=teamName(tag.x>center?1:0)
     item.sx=Math.min(1,370/Math.max(1,tag.getLocalBounds().width))
    }
   }
@@ -441,12 +435,12 @@
   tile(g,center-419,116,838,251,paper)
   for(const sign of [-1,1])filigree(g,center+sign*301,260,68)
   const artKey=win?'c_thang':'c_thua'
-  if(english())label(c,draw?'DRAW':win?'VICTORY':'DEFEAT',98,center,205,tone,540)
+  if(localized())label(c,locale.hud(draw?'HÒA':win?'THẮNG':'THUA'),98,center,205,tone,540)
   else if(!draw&&UIT[artKey])c.addChild(art(artKey,center,206,win?397:355))
   else label(c,draw?'HÒA':win?'THẮNG':'THUA',108,center,205,tone)
   if(UIT.c_an)c.addChild(art('c_an',center+310,201,70))
   tile(g,center-419,294,838,73,tone)
-  const result=english()?(draw?'Draw':teamName(win?0:1)+' wins')+' · '+mmss(G.clock)+(G.timeUp?' · Time up':''):subtitle?.text
+  const result=localized()?(draw?locale.hud('Hòa'):locale.hud('{team} thắng',teamName(win?0:1)))+' · '+mmss(G.clock)+(G.timeUp?' · '+locale.hud('Hết giờ'):''):subtitle?.text
   label(c,result||mmss(G.clock),32,center,330,pale,755)
 
  }

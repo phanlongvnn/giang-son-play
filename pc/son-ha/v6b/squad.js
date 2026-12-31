@@ -79,6 +79,7 @@ function auraLines(list){
  }
  return [...groups.values()].map(g=>g.name+' · +'+g.pct+'% '+g.stats.join(', '))
 }
+const squadForm=pct=>`<i class="cellForm ${formLevel(pct)}" aria-hidden="true">${stamp('pulse')}${pct}%</i>`
 function squad(partial=false){
  draft??=changes()
  const p=me(selected)||me(lineup()[0])||s.roster[0],bench=s.roster.filter(q=>!q.source?.travelId&&!draft.team.includes(q.id))
@@ -88,15 +89,18 @@ function squad(partial=false){
  const aura=s.season?Q.auraFor(members.map(x=>x.source)):[]
  const lines=auraLines(aura)
  const grid=draft.team.map((id,i)=>{
- const a=me(id)
+ const a=me(id),pct=a?fitness(a):null
  // Dấu của người: dưới chân là vòng sáng Aura, cạnh tên là biểu tượng nhỏ. Không treo nhãn lơ lửng cạnh người.
  const buff=a&&aura.some(e=>e.fighterId===a.source?.id),marks=!a?'':(a.source?.captain?squadMark('medal','Đội trưởng'):draft.tactic===1&&draft.leader===id?squadMark('flag','Chủ lực'):'')+(buff?squadMark('aura','Aura cho cả đội'):'')
- return b(a?actor(a)+(a.retiring?'<i class="nh-mark">Mùa cuối</i>':'')+`<span>${s.season?scoutIcon(roleOf(a)):''}<b class="tenNguoi">${a.name.split(' ').slice(-2).join(' ')} ·</b>${live(a)}${marks}</span>`:'+',`cell(${i})`,'cell '+(a?(selected===id?'picked':'')+(buff?' aura':''):'vacant'),a?`${a.name} · ${a.retiring?'Giải nghệ cuối mùa · ':''}${a.type} · ${a.role} · ${live(a)} lực · Phong độ ${fitness(a)}%`:'Ô trống',`data-cell="${i}" aria-label="${a?.name||'Ô trống '+(i+1)}" ${a?`draggable="true" data-id="${id}"`:''}`)
+ return b(a?actor(a)+squadForm(pct)+(a.retiring?'<i class="nh-mark">Mùa cuối</i>':'')+`<span>${s.season?scoutIcon(roleOf(a)):''}<b class="tenNguoi">${a.name.split(' ').slice(-2).join(' ')} ·</b>${live(a)}${marks}</span>`:'+',`cell(${i})`,'cell '+(a?(selected===id?'picked':'')+(buff?' aura':''):'vacant'),a?`${a.name} · ${a.retiring?'Giải nghệ cuối mùa · ':''}${a.type} · ${a.role} · ${live(a)} lực · Phong độ ${pct}%`:'Ô trống',`data-cell="${i}" aria-label="${a?.name||'Ô trống '+(i+1)}" ${a?`draggable="true" data-id="${id}" aria-description="Phong độ ${pct}%"`:''}`)
  }).join('')
  const pages=Math.max(1,Math.ceil(bench.length/3))
  reservePage=Math.min(pages-1,reservePage)
  const pager=pages>1?b('‹',reservePage?'reservePage--;squad()':'','page','Dự bị trước')+(reservePage+1)+'/'+pages+b('›',reservePage+1<pages?'reservePage++;squad()':'','page','Dự bị tiếp'):''
- const reserve=bench.slice(reservePage*3,reservePage*3+3).map(q=>b(portrait(q)+`<span>${q.name}<small>${q.retiring?"Mùa cuối · ":""}${q.inj?(s.season?ink('injury')+' ':'Dưỡng thương · ')+q.inj+' tuần':q.type+' · '+q.power+' lực'}</small></span>`,`pin(${q.id},true)`,'reserve '+(selected===q.id?'picked ':'')+(q.inj?'injured':''),q.inj?'Chỉ xem hồ sơ':q.role+' · Máu '+q.hp+' · Công '+q.atk+' · Giáp '+q.armor+' · Chọn rồi bấm ô đích hoặc kéo vào sân',`draggable="${!q.inj}" data-id="${q.id}"`)).join('')
+ const reserve=bench.slice(reservePage*3,reservePage*3+3).map(q=>{
+ const pct=fitness(q)
+ return b(portrait(q)+`<span>${q.name}<small>${q.retiring?"Mùa cuối · ":""}${q.inj?(s.season?ink('injury')+' ':'Dưỡng thương · ')+q.inj+' tuần':q.type+' · '+q.power+' lực'}</small></span>`+squadForm(pct),`pin(${q.id},true)`,'reserve '+(selected===q.id?'picked ':'')+(q.inj?'injured':''),q.inj?'Chỉ xem hồ sơ':q.role+' · Máu '+q.hp+' · Công '+q.atk+' · Giáp '+q.armor+' · Chọn rồi bấm ô đích hoặc kéo vào sân',`draggable="${!q.inj}" data-id="${q.id}" aria-description="Phong độ ${pct}%"`)
+ }).join('')
  const left=`<div class="stack"><div class="pair"><div class="line bookSwitch">${s.season?"":b("Đấu sĩ","dossier(selected)","bookOpen")}<h2>Xếp đội <small>${count()}/${target()}　·　${power(draft.team)} lực</small></h2></div>${lines.length?`<div class="teamBuff" tabindex="0" data-tip="${attr(lines.join('\n'))}">${stamp('aura')}<span>${lines.map(attr).join('<br>')}</span></div>`:''}${b((s.season?stamp('scheme')+' Chiến thuật đội · ':'Chiến thuật · ')+tactics[draft.tactic][0]+'　›','strategy()','teamStrategy')}</div><div class="board">${['Tuyến sau','Tuyến giữa','Tuyến trước　→'].map(x=>`<b>${x}</b>`).join('')}${grid}</div><div class="line bench">${pager||tag('Dự bị')}${reserve||note('Chưa có dự bị')}</div></div>`
  const right=panel(`<div class="pair">${tag(p.inj?'Dưỡng thương':draft.team.includes(p.id)?'Đang ra sân':'Dự bị')}${b('Hồ sơ đấu sĩ',`showUnit(${p.id})`)}</div><div class="line squadIdentity">${portrait(p)}<div class="xpName">${h(attr(p.name)+(s.season?distinction(p.source):''))}${s.season?teamXP(p):''}</div></div><div class="pair"><b>${p.type} · Cấp ${p.level}</b>${s.season?conditionHint(p):b('Phong độ · '+fitness(p)+'%','formInfo('+p.id+')','fitness')}</div>`+skillStrip(p,true)+(s.season?'<div class="squadTraits">'+row('Thể trạng',traitText('physique',Q.traitTier(p.source,'physique')))+row('Tâm lý',traitText('mental',Q.traitTier(p.source,'mental')))+'<div class="talentNote">Thiên phú '+talentPair(p)+'</div></div>':'')+`<div>${metrics(p)+row('Hành vi',draft.orders[p.id]||'Theo đội')+(dirty()?row('Lực đội trước → sau',power(s.team)+' → '+power(draft.team)):row(p.role,(draft.team.includes(p.id)?'Lực trên sân · ':'Lực dự bị · ')+live(p)))}</div>`+(p.inj?note(`Chưa thể ra sân · Nghỉ ${p.inj} tuần`):b(moving!=null?'Hủy chuyển':draft.team.includes(p.id)?'Chuyển ô':'Đặt quân',`pin(${p.id},${moving==null})`)),'detail')
  // Một nút đỏ duy nhất theo việc cần làm; các nút khác giữ chỗ, chỉ đổi màu để chân màn không nhảy.

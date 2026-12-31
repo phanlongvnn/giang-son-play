@@ -74,24 +74,38 @@ function tryTeamOrders(){
  go('squad')
  if(view==='squad'&&!modal.open)strategy(true,true)
 }
-function advanceGuide(step,to){dispatch({type:'tutorial-step',step},to)}
+function advanceGuide(step,to){
+ if(!dispatch({type:'tutorial-step',step},to)||step!=='tabs'||view!=='squad')return
+ const profile=root.querySelector('.detail button[onclick^="showUnit("]')
+ if(!profile||modal.open)return
+ profile.classList.add('guideTarget')
+ profile.focus({preventScroll:true})
+ profile.addEventListener('click',()=>profile.classList.remove('guideTarget'),{once:true})
+}
+const guideKeys=Object.keys(guideSteps)
 function guideDialog(){
  const key=activeGuide()
  if(!key)return
  guideSeen=key
- const [title,desc,label,action]=guideSteps[key]
- pop(title,tag('Hướng dẫn · '+(Object.keys(guideSteps).indexOf(key)+1)+' / 4')+
- '<div class="guideLine">'+Object.keys(guideSteps).map((k,i)=>'<i class="'+(i<=Object.keys(guideSteps).indexOf(key)?'past':'')+'"></i>').join('')+'</div>'+
- (key==='roster5'?'<div class="line">'+s.roster.map(p=>portrait(p)).join('')+' ＋</div>':'')+'<p>'+desc+'</p>',act('Tắt hướng dẫn',"dispatch({type:'tutorial-off'})")+act('Để sau','dismiss()')+primary(label,action),'guide')
+ root.querySelector('.guideEntry')?.classList.remove('unread')
+ const [title,desc,label,action]=guideSteps[key],index=guideKeys.indexOf(key)
+ pop(title,tag('Hướng dẫn · '+(index+1)+' / '+guideKeys.length)+
+ '<div class="guideLine">'+guideKeys.map((k,i)=>'<i class="'+(i<=index?'past':'')+'"></i>').join('')+'</div>'+
+ (key==='roster5'?'<div class="line">'+s.roster.map(p=>portrait(p)).join('')+' ＋</div>':'')+'<p>'+desc+'</p>',b('Tắt hướng dẫn',"dispatch({type:'tutorial-off'})",'guideOff')+act('Để sau','dismiss()')+primary(label,action),'guide')
 }
-// FTUE v3: không còn chuỗi cửa sổ chào tự bật. Lời ở Phủ do Quân Sư nói một câu; bảng này chỉ mở khi bấm Hướng dẫn.
-function queueGuide(){}
+// Người chơi chủ động mở từng bước, không chặn thao tác khi về Phủ.
 function attachGuide(){
- const step=activeGuide()
- if(!step)return
- root.querySelector('.test')?.before(Object.assign(document.createElement('button'),{className:'link',textContent:'Hướng dẫn',onclick:guideDialog}))
+ const step=activeGuide(),brand=root.querySelector('.top .brand')
+ if(!step||!brand)return
+ const title=guideSteps[step][0],n=guideKeys.indexOf(step)+1
+ const entry=document.createElement('button')
+ entry.type='button'
+ entry.className='guideEntry'+(guideSeen!==step?' unread':'')
+ entry.setAttribute('aria-haspopup','dialog')
+ entry.innerHTML=stamp('flag')+'<span><b>Hướng dẫn</b> <strong>'+n+'/'+guideKeys.length+'</strong><small>'+title+'</small></span>'
+ entry.onclick=guideDialog
+ brand.after(entry)
  if(view==='home'&&!Q.questStep(game)&&['roster5','firstMatch'].includes(step)&&!game.series)root.querySelector('footer .red')?.classList.add('beacon')
- queueGuide()
 }
 // Rương lập phủ: cảnh toàn màn. Lệnh open-chest lưu trước, hoạt ảnh chạy sau; chestLive giữ cảnh này qua render() cho tới khi bấm Vào phủ.
 const chestCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||s?.motion===false
@@ -184,4 +198,3 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='clubName'&&!modal.open)submitFounding()
  }
 },true)
-modal.addEventListener('close',queueGuide)

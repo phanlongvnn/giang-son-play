@@ -119,21 +119,30 @@ function signalTasks(){
  if(!s.season||inTraining()||game.phase!=='season')return
  const queue=cardQueue(),offers=game.aiMarket.offers.length
  const injured=s.roster.some(p=>p.inj&&s.team.includes(p.id))
+ const festival=!game.series&&GSChoGo.hop()
+ const events={
+  'GSPhuChu.tiepKhach()':GSPhuChu.coKhach()&&'Có người xin gặp',
+  'GSChoGo.vao()':festival&&game.vd.cho.mua!==game.season&&'Chợ Gò',
+  'GSChieuHien.open()':festival&&Q.chAvailable(game)&&game.chieuHien?.stage!=='done'&&'Đại Hội Chiêu Hiền'
+ }
  const notices={
+  home:Object.values(events).filter(Boolean).join(' · '),
   squad:[queue.length?queue.length+' thẻ chờ chọn':'',injured||!ready()?'Cần xếp đội':''].filter(Boolean).join(' · '),
   market:s.rookie?'Tuyển tân binh':offers?offers+' đề nghị hỏi mua':'',
   scouts:Q.scoutAlerts(game).length?'Có ứng viên phù hợp':''
  }
- const mark=(el,text)=>{
+ const mark=(el,text,showHint=true)=>{
   if(!el||!text||el.disabled)return
   el.classList.add('hasNotice')
   if(s.motion!==false)el.classList.add('noticeMotion')
+  if(!showHint)return
   el.dataset.tip=[el.dataset.tip,text].filter(Boolean).join(' · ')
   el.setAttribute('aria-label',(el.getAttribute('aria-label')||el.innerText)+' · '+text)
  }
  root.querySelectorAll('nav button').forEach((el,i)=>mark(el,notices[menus[i]?.[0]]))
  for(const el of root.querySelectorAll('button[onclick]')){
   const action=el.getAttribute('onclick')
+  if(Object.hasOwn(events,action))mark(el,events[action],false)
   if(action==='offers()'&&offers)mark(el,offers+' đề nghị')
   if(action==='cards()'&&queue.length)mark(el,queue.length+' thẻ chờ chọn')
   if(action==='talentList()')mark(el,notices.scouts)

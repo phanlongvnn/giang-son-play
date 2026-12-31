@@ -43,9 +43,10 @@ function skillUpgrades(p,i){
  return list.filter(c=>c.slot===['PASSIVE','ACTIVE','ULTIMATE'][i]&&p.source.upgrades[c.id]&&(!c.th||(!i&&p.source.heroId!=='bui-khe')))
  .map(c=>'<p class="upgrade">'+stamp('manual')+'<b>'+attr(c.name)+(c.maxRank>1?' · '+p.source.upgrades[c.id]+'/'+c.maxRank:'')+'</b> '+GSSkillTooltip.highlight(Q.cardText(p.source,c)+(c.th?' '+c.rankEffects[0]:''))+'</p>').join('')
 }
+function formLevel(pct){return pct>=92?'high':pct>=68?'good':pct>=40?'low':'spent'}
 function condition(p){
  const pct=fitness(p)
- return '<span class="condition '+(pct>=92?'high':pct>=68?'good':pct>=40?'low':'spent')+'">'+stamp('pulse')+'Phong độ '+pct+'%'+(p.source?.form?' · '+signed(p.source.form)+'% chỉ số':'')+'</span>'
+ return '<span class="condition '+formLevel(pct)+'">'+stamp('pulse')+'Phong độ '+pct+'%'+(p.source?.form?' · '+signed(p.source.form)+'% chỉ số':'')+'</span>'
 }
 function conditionHint(p){
  const f=p.source,v=Q.D.config.proposed.management60Runtime.seasonManagement.expansion,T=v.traits

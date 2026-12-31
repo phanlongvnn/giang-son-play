@@ -31,9 +31,37 @@ body {font-variant-numeric:tabular-nums}
 .date small::before,.date small::after{content:"";height:1px;width:2.6em;background:linear-gradient(90deg,transparent,var(--vang))}
 .date small::after{scale:-1 1}
 #game .coins{font-size:var(--c3);color:var(--vang);gap:.4em}
-/* Nút Hướng dẫn chỉ có đầu mùa 1: ẩn phím tắt [B] để vừa chỗ, vẫn giữ rõ nhãn Bách khoa. */
-#game .top:has(.link) .qsBook kbd{display:none}
-#game .top:has(.link) .qsBook{gap:.32em}
+/* Hướng dẫn mùa đầu nằm cạnh tên phủ, tách khỏi Bách khoa và Cài đặt. */
+#game .top:has(.guideEntry) .date{position:static;transform:none;margin-inline:auto;flex:none}
+#game .top:has(.guideEntry) .line{flex:none;gap:.55em}
+#game .top:has(.guideEntry) .qsBook kbd{display:none}
+#game .top:has(.guideEntry) .brand{min-width:0}
+#game .top .guideEntry{
+ display:flex;align-items:center;gap:.48em;flex:none;text-align:left;white-space:nowrap;
+ color:var(--nga);background:var(--ngoc);border:1px solid var(--vang);padding:.26em .7em;
+ font:700 var(--c2)/1.25 var(--sans);box-shadow:inset 0 0 0 2px var(--ngoc-2)
+}
+#game .guideEntry .mark{width:1.45em;height:1.45em}
+#game .top .guideEntry small{display:block;color:inherit;font:600 var(--c1)/1.25 var(--sans)}
+#game .guideEntry strong{margin-left:.3em;font-variant-numeric:tabular-nums}
+#game .top .guideEntry:is(.unread,:hover,:focus-visible){
+ background:linear-gradient(110deg,var(--vang),var(--nga));color:var(--nen);border-color:var(--dong);
+ box-shadow:inset 0 0 0 2px var(--nga),inset 0 0 0 3px var(--dong)
+}
+#game .guideEntry:is(.unread,:hover,:focus-visible) :is(.mark,strong){color:var(--son-dam)}
+#game.squad .detail button.guideTarget{outline:3px solid var(--dong-dam);outline-offset:2px;background:var(--nga)}
+#popup.guide .actions .guideOff{margin-right:auto;color:var(--muc-2);background:none;box-shadow:none;border-color:transparent;font-size:var(--c1);text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:1120px){
+ #game .top .guideEntry small{display:none}
+ #game .top .guideEntry{padding:.5em;gap:.25em}
+ #game .top:has(.guideEntry){gap:.5em}
+}
+@media(max-width:800px){
+ #game .top .guideEntry .mark{display:none}
+ #game .top:has(.guideEntry) .qsBook{font-size:0;padding:6px}
+ #game .top:has(.guideEntry) .qsBook .icon{width:22px;height:22px}
+ #game .top:has(.guideEntry) .line{gap:.25em}
+}
 #game .top .qsBook{display:inline-flex;align-items:center;gap:.4em}
 #game .top .test{display:flex;gap:.54em;color:var(--giay-2);align-items:center;border-left:1px solid color-mix(in srgb,var(--dong) 47%,transparent);padding:.45em .05em .45em 1.14em}
 #game .top .test .mark{width:1.36em;height:1.36em}
@@ -263,6 +291,16 @@ body {font-variant-numeric:tabular-nums}
  position:absolute;left:50%;translate:-50%;bottom:.1em;display:flex;align-items:center;gap:.4em;height:1.55em;padding:0 .6em 0 .2em;
  font-weight:700;white-space:nowrap;color:var(--nga);background:var(--nen-2);box-shadow:0 0 0 1px color-mix(in srgb,var(--dong) 70%,transparent)
 }
+#game.squad .cell .cellForm{position:absolute;top:.35em;left:.35em}
+#game.squad .cellForm{
+ pointer-events:none;display:inline-flex;align-items:center;gap:.18em;
+ padding:.12em .38em .12em .23em;border:1px solid var(--dong);border-radius:.22em;background:var(--nen-2);
+ font:700 var(--c1)/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--ngoc-sang)
+}
+#game.squad .cellForm .mark{width:1.15em;height:1.15em}
+#game.squad .cellForm.good{color:color-mix(in srgb,var(--ngoc-sang) 52%,var(--nga))}
+#game.squad .cellForm.low{color:var(--vang)}
+#game.squad .cellForm.spent{color:var(--son-sang);background:color-mix(in srgb,var(--son-dam) 60%,var(--nen))}
 #game.squad .cell .scoutSeal{width:1.35em;height:1.35em}
 #game.squad .cell .squadMark{display:flex;color:var(--vang)}
 #game.squad .cell .squadMark .mark{width:1.1em;height:1.1em;color:inherit}
@@ -281,6 +319,14 @@ body {font-variant-numeric:tabular-nums}
 #game.squad .cell.no{opacity:.65}
 #game.squad .cell[data-drop]::after{content:attr(data-drop);position:absolute;right:.3em;top:.3em;padding:.1em .5em;color:var(--nga);background:var(--ngoc)}
 #game.squad .cell.no::after{background:var(--muc-2)}
+/* Ô hẹp dành hai góc cho phong độ và thao tác đổi quân. */
+@media(max-width:1000px){
+ #game.squad .cell .cellForm{flex-direction:column;gap:0;top:.18em;left:.18em;padding:.1em .15em}
+ #game.squad .cell[data-id][data-drop]::after{content:"⇄";font:700 1.2em/1.2 var(--sans);padding:0 .24em;top:.18em;right:.18em}
+ #game.squad .cell[data-id].no[data-drop]::after{content:"✓"}
+ #game.squad .cell>span{max-width:calc(100% - 4px);padding-inline:.15em;gap:.18em}
+ #game.squad .cell .tenNguoi{overflow:hidden;text-overflow:ellipsis}
+}
 #game .teamBuff{display:flex;align-items:center;gap:.5em;flex:1;min-width:0;font-size:var(--c1);font-weight:600;line-height:1.3;color:var(--ngoc)}
 #game .teamBuff .mark{width:1.7em;height:1.7em;color:var(--ngoc-2)}
 #game .teamBuff span{text-wrap:balance}
@@ -499,6 +545,13 @@ body {font-variant-numeric:tabular-nums}
 #game.squad .bookSwitch h2{color:var(--ngoc)}
 #game.squad .bookSwitch small,#game.squad .bench small,#game.squad .bench .muted{color:var(--muc-2)}
 #game.squad .bench :is(.tag,.reserve,.page){background:color-mix(in srgb,var(--giay-2) 67%,transparent);border:1px solid color-mix(in srgb,var(--dong) 67%,transparent);color:var(--nen-2)}
+#game.squad .bench .reserve{container-type:inline-size;gap:.38em}
+#game.squad .reserve>span{min-width:0;overflow-wrap:anywhere}
+#game.squad .reserve .cellForm{margin-left:auto;flex:none}
+@container (max-width:300px){
+ #game.squad .reserve .cellForm{flex-direction:column;gap:0;padding:.1em .24em}
+ #game.squad .reserve small{font-size:var(--c1)}
+}
 #game.squad .bench .reserve.picked{background:linear-gradient(110deg,var(--vang),var(--nga),var(--vang));box-shadow:inset 0 0 0 2px var(--nga),inset 0 0 0 3px var(--dong)}
 #game.squad .bench .reserve.injured{background:var(--giay-2);color:var(--son)}
 #game.squad .split>.stack:first-child .bench>:first-child:not(button){color:var(--muc-2)}

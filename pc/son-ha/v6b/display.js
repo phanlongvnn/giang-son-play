@@ -35,8 +35,8 @@ function benefits(state,key,current,next){const Q=BQGame60,rules=Q.D.config.prop
       return [`Người trẻ ở tổng kết mùa · ${progression(current - 1, next - 1)}`];
     }
     if (key === 'kb') {
-      const tickets = level => Math.round(rules.income.homeTicketsByTier[state.tier] * (1 + .1 * (level - 1)));
-      return [`Vé sân nhà · ${progression(silver(tickets(current)), silver(tickets(next)))}`];
+      const tickets = effects => silver(rules.income.homeTicketsByTier[state.tier] * effects.homeTicketMultiplier);
+      return [`Vé sân nhà · ${progression(tickets(from), tickets(to))}`];
     }
     return next === current ? [scoutEffect(current)] : [scoutEffect(current), `Cấp ${next} · ${scoutEffect(next)}`];
   }

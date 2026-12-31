@@ -142,7 +142,7 @@ function advisorTopics(){
     ['Chợ','Tăng số ứng viên xuất hiện mỗi tuần từ 6 lên 10 người.'],
     ['Thám Báo','Cấp 2 lộ Thể trạng/Tâm lý ở Chợ, cấp 3 lộ Thiên phú, cấp 4 soi đội địch & báo nhân tài; cử tìm thêm 5 người theo vai.'],
     ['Lò Đào Tạo','Mỗi cấp trên 1 sinh thêm 1 đấu sĩ trẻ gia nhập ở màn Tổng kết mùa.'],
-    ['Kho Phủ','Mỗi cấp trên 1 tăng 10% tiền vé sân nhà.']
+    ['Kho Phủ',(window.gsLocale?.text('Vé sân nhà') || 'Vé sân nhà')+' · '+Q.D.config.proposed.management60Runtime.income.homeTicketMultipliers.map(n=>'×'+n).join(' → ')]
    ]},
   {group:'Cơ sở & Kinh tế',title:'Chợ, Thám Báo & Chuyển nhượng',
    lead:'So sánh kỹ chỉ số, tiềm năng và lương tuần trước khi ký; đừng quên kiểm tra lời hỏi mua từ phủ khác.',
