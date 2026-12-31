@@ -6,7 +6,7 @@ function benefits(state,key,current,next){const Q=BQGame60,rules=Q.D.config.prop
       'Ước lượng tiềm năng, xem thể trạng và tâm lý ứng viên',
       'Xem tiềm năng, tăng trưởng và thiên phú',
       'Xem đội hình đối thủ',
-      'Thám Báo tối đa · Lệnh tìm người bổ sung 5 ứng viên tuần sau',
+      `Tìm theo vai · ${rules.seasonManagement.expansion.scoutExtras[4]} ứng viên`,
     ];
     return effects[level - 1];
   }
@@ -35,6 +35,7 @@ function benefits(state,key,current,next){const Q=BQGame60,rules=Q.D.config.prop
     if (key === 'yt') return [
       `Cơ hội bớt 1 tuần chấn thương · ${progression(percent(Math.min(1,2*from.injuryReduction)), percent(Math.min(1,2*to.injuryReduction)))}`,
       `Giảm mức mất phong độ · ${change('formProtection')}`,
+      `Hồi mỗi tuần nghỉ (Tâm lý 3) · ${progression(from.restRecovery,to.restRecovery)}`,
     ];
     if (key === 'ldt') {
       const {weeks,starsPercent}=Q.YOUTH;

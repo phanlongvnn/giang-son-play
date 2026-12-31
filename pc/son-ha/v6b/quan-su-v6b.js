@@ -115,7 +115,7 @@ function advisorTopics(){
     ['Cách hồi Phong độ','Cho ngồi dự bị nghỉ 1 tuần (tự hồi theo Tâm lý), uống Trà Sen trong Nhà kho ['+GSPhim.nhan('kho')+'], hoặc chọn phương án hồi phong độ khi Phán xử.'],
     ['Thể trạng (1–5)','Ảnh hưởng khả năng chịu tải và chấn thương. Đấu sĩ dưới 30 tuổi tự được cộng +1 bậc Thể trạng.'],
     ['Tâm lý (1–5)','Ảnh hưởng mức tụt phong độ khi thua và tốc độ hồi khi nghỉ. Đấu sĩ từ 30 tuổi trở lên tự được cộng +1 bậc Tâm lý.'],
-    ['Tác dụng của Y Quán','Nâng Y Quán vừa rút ngắn tới 50% thời gian chấn thương, vừa giảm tới 25% mức mất phong độ sau trận.']
+    ['Tác dụng của Y Quán','Y Quán cấp 5 giảm 35% mức mất phong độ. Đấu sĩ có Tâm lý 3 nghỉ trọn tuần hồi 10 điểm thay vì 6.']
    ]},
   {group:'Chỉ số & Phát triển',title:'Thẻ nâng cấp & Tuyệt học',
    lead:'Chấm đỏ ở tab Đội hình và nút Chọn thẻ ở thanh đáy Phủ báo có thẻ chờ chọn.',
@@ -135,12 +135,12 @@ function advisorTopics(){
   {group:'Cơ sở & Kinh tế',title:'8 Cơ sở trong Phủ',
    lead:'Cả 8 công trình nâng tối đa cấp 5. Nên ưu tiên theo giai đoạn mùa giải thay vì nâng dàn trải.',
    points:[
-    ['Doanh Trại','Tăng sức chứa đấu sĩ của phủ và tỷ lệ XP nhận cho dự bị thường (15% → 35%).'],
+    ['Doanh Trại','Tăng sức chứa đấu sĩ của phủ và tỷ lệ XP nhận cho dự bị thường (15% → 50%).'],
     ['Tĩnh Thất','Có 3 ô tu luyện cho dự bị nhận 80% → 160% XP trận (bật tự điền để không bỏ trống ô).'],
     ['Võ Đường','Cấp 2–5 tăng 8%, 16%, 24%, 32% XP trận cho đội hình ra sân.'],
-    ['Y Quán','Giảm thời gian chấn thương (tới 50%) và giảm tụt phong độ sau trận (tới 25%).'],
+    ['Y Quán','Có thể rút ngắn chấn thương một tuần, tối thiểu còn 2 tuần. Giảm mất phong độ tới 35% và tăng hồi phục khi nghỉ.'],
     ['Chợ','Mỗi cấp Chợ tăng số người từ 6 lên tối đa 10 và tăng cơ hội gặp đấu sĩ có tiềm năng 4–5 sao.'],
-    ['Thám Báo','Cấp 2 lộ Thể trạng/Tâm lý ở Chợ, cấp 3 lộ Thiên phú, cấp 4 soi đội địch & báo nhân tài; cử tìm thêm 5 người theo vai.'],
+    ['Thám Báo','Cấp 2 xem Thể trạng và Tâm lý, cấp 3 xem Thiên phú, cấp 4 xem đội địch và nhận báo nhân tài. Cấp 5 tìm được 8 người theo vai.'],
     ['Lò Đào Tạo','Đấu sĩ từ Lò và rương cuối mùa cần ở phủ đủ 20 tuần mới được bán.'],
     ['Kho Phủ',(window.gsLocale?.text('Vé sân nhà') || 'Vé sân nhà')+' · '+Q.D.config.proposed.management60Runtime.income.homeTicketMultipliers.map(n=>'×'+n).join(' → ')]
    ]},
@@ -148,7 +148,7 @@ function advisorTopics(){
    lead:'So sánh kỹ chỉ số, tiềm năng và lương tuần trước khi ký; đừng quên kiểm tra lời hỏi mua từ phủ khác.',
    points:[
     ['So sánh ở Chợ','Bấm So sánh để đặt ứng viên cạnh người trong phủ. Nút Làm mới thay toàn bộ danh sách ứng viên ngay lập tức.'],
-    ['Tìm theo vai & Báo nhân tài','Thám Báo tìm 5 người theo vai đã chọn vào tuần sau. Tỷ lệ tiềm năng giống Chợ. Thám Báo cấp 4 mở báo nhân tài.'],
+    ['Tìm theo vai & Báo nhân tài','Tuần sau Chợ có thêm 5 người theo vai đã chọn, hoặc 8 người nếu Thám Báo đạt cấp 5. Tỷ lệ tiềm năng giống Chợ. Cấp 4 mở báo nhân tài.'],
     ['Hỏi mua & Bán nhanh','Lời hỏi mua nằm tại Chợ và có thời hạn. Bán nhanh hoặc đồng ý nhượng vẫn phải giữ lại tối thiểu 5 đấu sĩ trong phủ.'],
     ['Cứu trợ phá sản','Nếu ngân khố xuống âm bạc, bấm chân dung Quân sư góc dưới trái Phủ để nhận '+money(Q.RESCUE)+' tiền tích góp (dùng 1 lần mỗi ván chơi).']
    ]},

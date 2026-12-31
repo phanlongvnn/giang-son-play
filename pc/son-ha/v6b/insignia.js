@@ -57,7 +57,7 @@ function conditionHint(p){
   ...(fitness(p)<70?['Cách hồi nhanh: Cho dự bị nghỉ 1 tuần hoặc nâng Y Quán.']:[]),
   'Thanh 0% tương ứng giảm '+v.formLimit+'% chỉ số.',
   'Mỗi ván −'+fmt(v.playCost)+'%, thua thêm −'+fmt(v.defeatCost)+'% trước Tâm lý và Y Quán.',
-  'Nghỉ trọn tuần · Hồi '+fmt(Q.formRecovery(f))+' điểm % chỉ số, tối đa về mức gốc',
+  'Nghỉ trọn tuần · Hồi '+fmt(Q.formRecovery(f,office().facilities.yt))+' điểm % chỉ số, tối đa về mức gốc',
   'Tâm lý '+m+'/5 · '+(m===3?'Mức chuẩn':'Mất '+change(T.mental.formLoss[m-1])+' · Hồi '+change(T.mental.formGain[m-1])),
   'Thể trạng '+phys+'/5 · '+(phys===3?'Nguy cơ chuẩn':'Nguy cơ chấn thương '+change(T.physique.injuryChance[phys-1])),
   p.sheet.innateTalent.name+' · '+p.sheet.innateTalent.description,

@@ -100,7 +100,7 @@ function fitness(p){
  return Math.max(0,100+Math.round((p.source||samples[p.key]).form||0))}
 function formInfo(p){
  const d=p.sheet||dossiers[p.key]
- pop(p.name,tag('Phong độ '+fitness(p)+'%')+bar(fitness(p))+row('Thể chất',d.physique+'/5')+row('Tinh thần',d.mental+'/5')+row('Nghỉ trọn tuần','+'+Math.round(Q.formRecovery(asFighter(p)))+'%')+row('Thiên phú',talentTag(d.innateTalent))+note(d.innateTalent.description),green('Hồ sơ đấu sĩ','dossier('+p.id+')'))
+ pop(p.name,tag('Phong độ '+fitness(p)+'%')+bar(fitness(p))+row('Thể chất',d.physique+'/5')+row('Tinh thần',d.mental+'/5')+row('Nghỉ trọn tuần','+'+Math.round(Q.formRecovery(asFighter(p),office().facilities.yt))+'%')+row('Thiên phú',talentTag(d.innateTalent))+note(d.innateTalent.description),green('Hồ sơ đấu sĩ','dossier('+p.id+')'))
 }
 function auraInfo(){
  const a=Q.auraFor(present(draft.team).map(id=>asFighter(me(id))))
@@ -405,7 +405,7 @@ function scouts(tabOnly=false){
  let body=''
  if(scoutTab===0){
   const fee=scoutFee()   // 18/12: đọc approved.recruitmentNeeds.paidScout.silverCost thay vì ghi cứng 200
-  body=note('Tuần sau có 5 người theo vai đã chọn.')+'<div class="two grow roleGrid">'+Object.entries(Q.roles).filter(([k])=>k!=='siege').map(([k,v])=>b((s.season?scoutIcon(k):'')+'<b>'+v+'<small>'+money(fee)+'</small></b><span>'+Object.keys(Q.D.units).filter(key=>Q.D.units[key].roleId===k).map(key=>s.season?portrait({key,extra:!dossiers[key]},'scoutFace'):ink('class.'+key)).join('')+'</span>',g.scoutOrder||silver()<fee?'':"scoutAsk('"+k+"')",'',Object.values(Q.D.units).filter(u=>u.roleId===k).map(u=>u.displayName).join(' · '))).join('')+'</div>'+(silver()<fee?note('Thiếu '+money(fee-silver())):'')
+  body=note(`Tuần sau có ${Q.facilityEffects(g).scoutExtras} người theo vai đã chọn.`)+'<div class="two grow roleGrid">'+Object.entries(Q.roles).filter(([k])=>k!=='siege').map(([k,v])=>b((s.season?scoutIcon(k):'')+'<b>'+v+'<small>'+money(fee)+'</small></b><span>'+Object.keys(Q.D.units).filter(key=>Q.D.units[key].roleId===k).map(key=>s.season?portrait({key,extra:!dossiers[key]},'scoutFace'):ink('class.'+key)).join('')+'</span>',g.scoutOrder||silver()<fee?'':"scoutAsk('"+k+"')",'',Object.values(Q.D.units).filter(u=>u.roleId===k).map(u=>u.displayName).join(' · '))).join('')+'</div>'+(silver()<fee?note('Thiếu '+money(fee-silver())):'')
  }else if(scoutTab===1&&s.season){
   body=leagueSearch()
  }else if(scoutTab===1){
