@@ -108,6 +108,7 @@ const win=e=>e.data.outcome==='win',lose=e=>e.data.outcome==='lose'
   html+=split(table('Loại lỗi','Nhóm|Phiên|Người',group(errors,e=>e.data.kind).map(([k,a])=>[name(k),a.length,unique(a)])),table('Tốc độ trận','Chế độ|Ván|Tỷ lệ',group(battles,e=>e.data.fast||e.data.skipped?'Bỏ qua':e.data.speed?'×'+e.data.speed:'Xem').map(([k,a])=>[k,a.length,pct(a.length,battles.length)])))
  }
  if(tab===8){
+  const median=values=>{const v=values.filter(Number.isFinite).sort((a,b)=>a-b),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2}
   const saved=get('resume').filter(e=>match('source',e.data.source))
   const players=saved.flatMap(e=>e.data.people.map(f=>({...f,e})))
   const starters=players.filter(f=>f.cell>=0)
@@ -115,10 +116,10 @@ const win=e=>e.data.outcome==='win',lose=e=>e.data.outcome==='lose'
   const pctMain=a=>ratio(a,x=>x.cell>=0)
   const list=saved.map(e=>e.data)
   const money=list.map(d=>d.silver),power=list.map(d=>d.power)
-  html=kpis(['Bản lưu',fmt(saved.length),'Theo bộ lọc'],['Trên máy',fmt(list.filter(d=>d.source==='local').length)],['Online',fmt(list.filter(d=>d.source==='online').length),'Mỗi tài khoản một Phủ'],['Bạc trung vị',fmt(q(money,.5))],['Lực chiến trung vị',fmt(q(power,.5))],['Cấp đội chính',fmt(avg(starters,p=>p.lv)),'Trung bình'])
+  html=kpis(['Bản lưu',fmt(saved.length),'Theo bộ lọc'],['Trên máy',fmt(list.filter(d=>d.source==='local').length)],['Online',fmt(list.filter(d=>d.source==='online').length),'Mỗi tài khoản một Phủ'],['Bạc trung vị',fmt(median(money))],['Lực chiến trung vị',fmt(median(power))],['Cấp đội chính',fmt(avg(starters,p=>p.lv)),'Trung bình'])
   if(skipped)html+='<p>Có '+fmt(skipped)+' bản lưu online không đọc được, đã loại khỏi thống kê.</p>'
   if(!saved.length)return {html:html+box('Chưa có bản lưu trong kỳ','<div class="empty">Không có bản lưu phù hợp với bộ lọc hiện tại.</div>'),controls}
-  html+=split(bars('Tiến độ theo hạng',[4,3,2,1].map(k=>[tier(k),saved.filter(e=>e.tier===k).length]),saved.length,'Online lấy bản mới nhất trên máy chủ. Trên máy tính theo lần tiếp tục đầu tiên trong dữ liệu 90 ngày.'),
+  html+=split(bars('Tiến độ theo hạng',[4,3,2,1].map(k=>[tier(k),saved.filter(e=>e.tier===k).length]),saved.length,'Mỗi Phủ online dùng bản lưu mới nhất. Với bản lưu trên máy, chỉ tính lần đầu ghi nhận trong dữ liệu 90 ngày.'),
     table('Kết quả giải đang lưu','Nguồn|Phủ|Thắng|Hòa|Thua|Điểm TB',group(list,d=>d.source).map(([k,a])=>[type(k),a.length,...['wins','draws','losses'].map(key=>sum(a,d=>d[key])),avg(a,d=>d.points)]),'Tổng số cuộc đấu của mùa trong save, tách khỏi các trận mới.'))
   const cloud=saved.filter(e=>e.data.source==='online')
   if(cloud.length){
@@ -127,7 +128,7 @@ const win=e=>e.data.outcome==='win',lose=e=>e.data.outcome==='lose'
   }
   html+=table('Phủ theo mùa và tuần','Nguồn|Hạng|Mùa|Tuần|Phủ|Bạc trung vị|Lực trung vị|Quân TB|Cấp chính|Nhiệm vụ đã xong TB',group(saved,e=>[e.data.source,e.tier,e.season,e.week].join('/')).map(([k,a])=>{
     const e=a[0]
-    return [type(e.data.source),tier(e.tier),e.season,e.week,a.length,q(a.map(x=>x.data.silver),.5),q(a.map(x=>x.data.power),.5),avg(a,x=>x.data.people.length),avg(a.flatMap(x=>x.data.people.filter(f=>f.cell>=0)),f=>f.lv),avg(a,x=>x.data.quest)]
+    return [type(e.data.source),tier(e.tier),e.season,e.week,a.length,median(a.map(x=>x.data.silver)),median(a.map(x=>x.data.power)),avg(a,x=>x.data.people.length),avg(a.flatMap(x=>x.data.people.filter(f=>f.cell>=0)),f=>f.lv),avg(a,x=>x.data.quest)]
   }),'Thời gian tính theo lần lưu gần nhất trên server hoặc lần đầu ghi nhận bản lưu trên máy.')
   html+=split(table('Đội hình','Binh chủng|Sở hữu|Ra sân|Cấp TB|Cấp cao nhất',group(players,p=>p.key).map(([k,a])=>[name(k),a.length,pctMain(a),avg(a,p=>p.lv),q(a.map(p=>p.lv),1)])),
     table('Nhiệm vụ nhập môn','Mốc|Phủ|Tỷ lệ',group(list,d=>d.chest?'Đã nhận rương':d.quest==null?'Chưa có dữ liệu':d.quest+' / 10').map(([k,a])=>[k,a.length,pct(a.length,list.length)])))
