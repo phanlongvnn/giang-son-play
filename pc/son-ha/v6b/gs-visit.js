@@ -103,7 +103,7 @@
  const emit=safe((name,data={},g,key)=>{
    if(!person||!enabled())return
    const at=Date.now(),id=key||uid()
-   const e={v:1,id,at,name,person,session,seq:++seq,build:'gs-02',balance:'b01',platform:matchMedia('(pointer:coarse)').matches?'mobile':'pc',lang:document.documentElement.lang==='en'||localStorage.getItem('gs.v6b.lang')==='en'?'en':'vi',browser,...context(g),data}
+   const e={v:1,id,at,name,person,session,seq:++seq,build:'gs-03',balance:'b01',platform:matchMedia('(pointer:coarse)').matches?'mobile':'pc',lang:document.documentElement.lang==='en'||localStorage.getItem('gs.v6b.lang')==='en'?'en':'vi',browser,...context(g),data}
    if(JSON.stringify(e).length>39000)return
    const queue=keys()
    if(queue.length>=180)localStorage.removeItem(queue[0])
@@ -156,9 +156,98 @@
    else document.addEventListener('visibilitychange',safe(notice),{once:true})
    person=localStorage.getItem('gs.insights.id')||uid()
    localStorage.setItem('gs.insights.id',person)
+   seenSteps.clear()
    emit('open',{entry:location.search.includes('opening=1')?'menu':'direct',existing:!!localStorage.getItem('bq_save_60_v1')})
    send(true)
  }
+ // Intro v1. Only fixed codes and round numbers, never form values or replay data.
+ const seenSteps=new Set(),menus=new WeakSet()
+ let introSeq=0
+ const checkpoint=safe((step,g,repeat=false)=>{
+   if(!person||!enabled()||previewHud)return
+   const key=step+':'+introSeq
+   if(!repeat&&seenSteps.has(key))return
+   seenSteps.add(key)
+   emit('onboard',{step},g)
+ })
+ const practice=safe((step,g=game,repeat=false)=>{
+   if(g?.onboarding?.stage!=='preseason'||lab?.input)return
+   checkpoint('p'+(g.onboarding.preseason.index+1)+'_'+step,g,repeat)
+ })
+ const menu=safe(frame=>{
+   const doc=frame.contentDocument,video=doc.getElementById('intro-film')
+   if(!video||menus.has(doc))return
+   menus.add(doc)
+   for(const event of ['pointerdown','keydown'])doc.addEventListener(event,start,true)
+   let journey=false
+   doc.addEventListener('click',safe(e=>{
+     const id=e.target.closest('button')?.id
+     if(id==='replay'){journey=false;return}
+     if(id==='begin'||id==='new-journey'){
+       start()
+       journey=id==='new-journey'||frame.contentWindow.GSOpening?.getState().saveKind!=='valid'
+       checkpoint(journey?'begin':'continue')
+     }
+     if(journey&&['skip','confirm-skip'].includes(id))checkpoint('film_skip')
+   }),true)
+   for(const [event,code] of [['playing','film_play'],['ended','film_end'],['error','film_error']]){
+     video.addEventListener(event,()=>{if(journey)checkpoint(code)})
+   }
+   video.addEventListener('timeupdate',safe(()=>{
+     if(journey&&video.duration>0)for(const n of [25,50,75])if(video.currentTime/video.duration>=n/100)checkpoint('film_'+n)
+   }))
+ })
+ const screen=safe(()=>{
+   if(document.querySelector('.v6Boot')||!person||!enabled())return
+   if(!ready){ready=true;emit('ready',{ms:Math.round(performance.now())})}
+   const frame=document.getElementById('campaign-opening')
+   if(frame){menu(frame);if(!frame.inert)checkpoint('menu');return}
+   if(document.getElementById('clubName')){checkpoint('form');return}
+   if(!game||modal.open||waiting)return
+   if(game.onboarding?.stage==='preseason'&&document.querySelector('.practice')){
+     practice('setup')
+     if(drill&&!drill.pending&&drill.ids.length===drill.n&&!drillErrors().length)practice('valid')
+   }else if(chestKind==='found'&&document.querySelector('.chestStage'))checkpoint('chest',game)
+ })
+ const introCommit=safe((prev,next,a)=>{
+   if(prev.onboarding?.stage==='preseason'){
+     if(a.type==='preseason-skip')practice('skip',prev)
+     if(a.type==='result'){
+       const result=next.onboarding.preseason.results.at(-1)
+       if(result?.gameId===a.result?.gameId){
+         practice(result.outcome,prev,true)
+         introSeq++
+       }
+     }
+   }
+   if(a.type==='open-chest')checkpoint('claimed',next)
+ })
+ const watchIntro=safe(()=>{
+   const boot=document.querySelector('.v6Boot')
+   if(boot){
+     const observer=new MutationObserver(()=>{
+       if(!boot.isConnected){observer.disconnect();loadFailure.disconnect();screen()}
+     })
+     observer.observe(boot.parentNode,{childList:true})
+     const loadFailure=new MutationObserver(safe(()=>{
+       const retry=boot.querySelector('.line button.red')
+       if(retry){
+         checkpoint('load_error')
+         retry.addEventListener('click',()=>checkpoint('load_retry'),{once:true})
+       }
+     }))
+     loadFailure.observe(boot,{childList:true})
+   }else screen()
+   document.getElementById('popup')?.addEventListener('close',screen)
+   document.addEventListener('input',e=>{if(e.target.id==='clubName')checkpoint('rename')},true)
+   document.addEventListener('click',safe(e=>{
+     const button=e.target.closest('button')
+     if(!button||!document.getElementById('clubName'))return
+     if(button.closest('.foundMarks'))checkpoint('crest')
+     if(button.closest('.foundSets'))checkpoint(button.getAttribute('aria-disabled')==='true'?'locked':'starter')
+     if(button.getAttribute('onclick')==='randomClub()')checkpoint('rename')
+   }),true)
+ })
  const errors=new Set()
  function problem(kind){
    if(!errors.has(kind)){errors.add(kind);emit('error',{kind})}
@@ -167,9 +256,7 @@
    const now=performance.now()
    if(!document.hidden&&ready&&(now-touch<60000||fight)&&started&&enabled())active+=Math.min(now-last,2000)
    last=now
-   if(!ready&&!document.querySelector('.v6Boot')&&document.readyState!=='loading'){
-     ready=true;emit('ready',{ms:Math.round(now)})
-   }
+   if(!ready&&document.readyState!=='loading'&&enabled())screen()
  })
  function pulse(){
    tick()
@@ -189,6 +276,7 @@
    if(!p)return
    if(m?.type==='BQ60_STARTED'&&m.token===p.token&&m.gameId===p.id){
      start()
+     practice('started',game,true)
      fight={id:uid(),mode:mode(game,p),start:performance.now(),fast:fastMode,frames:0,slow:0,sum:0}
      endStats=null
      emit('battle_start',{match:fight.id,mode:fight.mode,fast:fastMode},game)
@@ -264,6 +352,7 @@
  const commit=safe((prev,next,a)=>{
    if(next.revision<=prev.revision)return
    start()
+   introCommit(prev,next,a)
    if(a.result?.gameId)safe(battle)(prev,a.result)
    if(next.series?.settled&&(!prev.series?.settled||next.series.id!==prev.series.id)){
      const z=next.series
@@ -325,11 +414,12 @@
    }finally{pendingResumes.delete(id)}
  }
  let marketId
- window.GSInsights={resume:(...args)=>{resume(...args).catch(()=>{})},collect:safe(enabled),setting:safe(setting),toggle:safe(toggle),offer,commit,problem,
+ window.GSInsights={checkpoint,practice,menu,screen,resume:(...args)=>{resume(...args).catch(()=>{})},collect:safe(enabled),setting:safe(setting),toggle:safe(toggle),offer,commit,problem,
    market:safe((g,list)=>{const id=[run,g.season,g.week,...list.map(p=>p.quote?.offerId||p.key)].join('|');if(id!==marketId){marketId=id;emit('market',{keys:list.map(p=>p.key)},g)}}),
-   found:safe(g=>{start();emit('found',{tutorial:!!g.onboarding?.enabled,size:g.roster.length},g)}),
+   found:safe(g=>{start();introSeq++;checkpoint('created',g);if(!g.onboarding?.enabled)checkpoint('disabled',g);emit('found',{tutorial:!!g.onboarding?.enabled,size:g.roster.length},g)}),
    blocked:safe((g,a,msg)=>{if(/lưu|quota|storage/i.test(msg))problem('save');emit('blocked',{type:a.type,reason:/bạc|ngân khố|lương/i.test(msg)?'silver':'rule'},g)})}
  safe(init)()
+ watchIntro()
  // Direct entry may have restored a save before this deferred script ran.
  safe(()=>{if(resumeCandidate&&game&&!plan&&!document.getElementById('campaign-opening')){
    resumeCandidate=false;window.GSInsights.resume(game,GSCloud.active,run)

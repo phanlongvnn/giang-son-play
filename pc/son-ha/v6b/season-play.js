@@ -85,6 +85,7 @@ function startRound(fast=false){
  if(showLastCupNotice(fast))return
  if(!arenaInput()&&!dispatch({type:Q.sideOpen(game)?'side-next':game.series?'next-game':'series'},'home'))return
  closeModal();waiting=true;fastMode=fast
+ window.GSInsights?.practice(fast?'quick':'deploy',game,true)
  const input=arenaInput()
  const can=[...new Set(input.teams.flat().map(f=>f.unitTypeId))].join(',')
  const box=$('#combat')
@@ -337,6 +338,7 @@ function guardArena(){
  stopGuard=visibleLimit(90000,()=>{if(waiting&&!entered())arenaError('Sân đấu dựng quá lâu. Ván đấu đã được lưu.')},()=>modal.open)
 }
 function arenaError(message){
+ window.GSInsights?.practice('error',game,true)
  closeModal();exitArena(true)
  if(lab?.input)return labAbort(message)
  pop('Không vào được trận',note(attr(message)),act('Đóng','dismiss()')+primary('Thử lại','startRound(fastMode)'))
@@ -377,7 +379,7 @@ function confirmSuspend(){
   if(waiting){arenaFrame?.contentWindow.postMessage({type:'BQ60_RESUME'},location.origin);arenaFrame?.focus()}
  })
 }
-function suspend(){closeModal();exitArena(true);if(lab?.input)return labAbort();toast(Q.sideOpen(game)?'Đã lưu trận Lôi Đài. Vào đánh lại khi sẵn sàng.':'Đã lưu đội hình. Chọn Tiếp tục để đánh lại ván này.')}
+function suspend(){window.GSInsights?.practice('leave',game,true);closeModal();exitArena(true);if(lab?.input)return labAbort();toast(Q.sideOpen(game)?'Đã lưu trận Lôi Đài. Vào đánh lại khi sẵn sàng.':'Đã lưu đội hình. Chọn Tiếp tục để đánh lại ván này.')}
 window.addEventListener('message',e=>{
  if(e.source!==arenaFrame?.contentWindow||e.origin!==location.origin)return
  if(!waiting){if(e.data?.type==='BQ60_READY')preloadArenaSoon();return}
@@ -460,6 +462,7 @@ function prepareMenu(enter){
   frame.ready=()=>{stop();resolve()}
   frame.enter=founding=>{
    if(!frame.isConnected)return
+   if(founding)window.GSInsights?.checkpoint('to_form')
    history.replaceState(null,'',location.pathname+'?fromOpening=1')
    frame.remove()
    window.focus()
@@ -472,7 +475,7 @@ function prepareMenu(enter){
  pending.catch(()=>{})
  return {
   wait:()=>{const first=pending;pending=null;return first||create()},
-  show:()=>{frame.inert=false;frame.style.opacity='1';frame.style.pointerEvents='auto';frame.contentWindow.focus()}
+  show:()=>{window.GSInsights?.menu(frame);frame.inert=false;frame.style.opacity='1';frame.style.pointerEvents='auto';frame.contentWindow.focus()}
  }
 }
 function initCampaign(){

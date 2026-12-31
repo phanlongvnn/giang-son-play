@@ -1,9 +1,11 @@
+import {validStep} from '../../lib-metrics/journey.mjs'
 import {serverSaves} from '../../lib-metrics/server-saves.mjs'
 import {report} from '../../lib-metrics/report.mjs'
 // Public aggregate reads and bounded gameplay writes.
 const origin='https://giangson.pages.dev', day=86400000
 const initialized=new WeakSet()
 const fields={
+ onboard:'step',
  resume:'source people buildings power silver wins draws losses points plan quest chest phase',open:'entry existing',ready:'ms',play:'',active:'ms',error:'kind',found:'tutorial size',
  battle_start:'match mode fast',battle:'match mode index outcome elapsed units power plan ai enemy fast fps slow speed skipped',
  series:'mode score outcome forfeit',offer:'offer key lv kind options reroll prior',reroll:'offer key lv ms',
@@ -30,6 +32,7 @@ function valid(e,now){
  !code(e.build)||!code(e.balance)||!code(e.lang)||!code(e.browser)||!['pc','mobile'].includes(e.platform)||
  ![e.rev,e.week,e.tier,e.season].every(x=>x===undefined||Number.isSafeInteger(x))||
  !code(e.name)||!Object.hasOwn(fields,e.name)||!subset(e.data,fields[e.name])||!bounded(e.data))return false
+ if(e.name==='onboard')return validStep(e.data.step)
  const d=e.data,list=x=>Array.isArray(x)&&x.every(code)
  if(Object.entries(d).some(([k,v])=>!['units','power','people','buildings','keys','prior','options','score'].includes(k)&&v!==null&&typeof v==='object'))return false
  if(e.name==='resume'){

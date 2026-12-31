@@ -79,6 +79,7 @@ function refreshDrill(){
  $('.practiceCoach').innerHTML=(fm?'Đội hình ':'Đã chọn ')+'<strong>'+ids.length+' / '+n+'</strong>'+(spoken?brief:'　'+attr(step.text))
  if(valid&&!pending)root.querySelector('.practice .commands .red')?.classList.add('beacon')
  drillHand(step)
+ queueMicrotask(()=>window.GSInsights?.screen())
 }
 function selectPractice(i){
  if(drill.pending||drill.fm)return
@@ -89,6 +90,7 @@ function selectPractice(i){
  else if(n===1)drill.ids=[id]
  else if(ids.length<n)drill.ids=[...ids,id]
  else return
+ window.GSInsights?.practice('select')
  try{sessionStorage.setItem(drill.key,JSON.stringify(drill.ids))}catch{}
  refreshDrill()
  inspectDrill(i??indexOfF(drill.ids[0]))
@@ -124,15 +126,17 @@ function trainCell(i){
  if(moving&&moving!==id){
   if(id)cells[id]=cells[moving].slice()
   cells[moving]=drillPos(i)
+  window.GSInsights?.practice('move')
  }
  drill.moving=moving?null:id
  refreshDrill();inspectDrill(indexOfF(moving||id));all('[data-drill]')[i].focus()
 }
-function skipPractice(){ask('Kết thúc tập luyện?',note('Bạn vẫn nhận rương lập phủ và tiếp tục hướng dẫn mùa đầu.'),'Bỏ qua',"dispatch({type:'preseason-skip'},'home')")}
+function skipPractice(){window.GSInsights?.practice('skip_prompt');ask('Kết thúc tập luyện?',note('Bạn vẫn nhận rương lập phủ và tiếp tục hướng dẫn mùa đầu.'),'Bỏ qua',"dispatch({type:'preseason-skip'},'home')")}
 function practiceResult(){
  const r=game.onboarding.preseason.results.at(-1),win=r.outcome==='win'
  const team=j=>panel(tag(j?r.opponentName:attr(game.name))+r.units.filter(u=>u.side===j).map(u=>row(Q.D.units[u.key].displayName,fmt(u.damage))).join(''))
  pop(win?'Thắng trận tập':'Thử lại trận tập',tag('Trận '+(r.index+1)+' · '+r.elapsed+' giây · Sát thương')+'<div class="two">'+team(0)+team(1)+'</div>'+note(win?(coachMode()!=='off'&&drillAfter(r))||'Hoàn thành bài tập. Kết quả không tính vào giải.':'Thua trận tập không mất bạc. Thử đổi vị trí hoặc chọn lại người.'),primary(game.onboarding.stage==='chest'?'Đến rương lập phủ':win?'Bài tiếp theo':'Thử lại','dismiss()'),'wide')
+ window.GSInsights?.checkpoint('p'+(r.index+1)+'_result',game,true)
  window.GSV6Advisor?.result(r)
 }
 function weekNotice(){

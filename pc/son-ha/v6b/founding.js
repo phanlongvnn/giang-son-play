@@ -23,7 +23,8 @@ function paintFounding(){
  input.value=plan.name
  input.oninput=()=>{$('#banner').textContent=plan.name=input.value}
  input.oninput()
- $('#trainingOn').onchange=e=>plan.tutorial=e.target.checked
+ $('#trainingOn').onchange=e=>{plan.tutorial=e.target.checked;window.GSInsights?.checkpoint(plan.tutorial?'guide_on':'guide_off',null,true)}
+ window.GSInsights?.screen()
 }
 function randomClub(){
  const list=foundingRules.clubNames.map(shortName).filter(n=>n!==plan.name)
@@ -35,8 +36,10 @@ function lockedParty(i){$('#foundLock').textContent=starters[i].name+' · '+CD.s
 function setFoundMark(i){plan.crest=BQCrest.APPROVED[i].id;paintFounding();all('.foundMarks button')[i].focus()}
 function returnToSave(){plan=null;render()}
 function submitFounding(){
+ window.GSInsights?.checkpoint('submit',null,true)
  const name=plan.name.trim().replace(/\s+/g,' ')
  if(!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .’-]{0,21}$/u.test(name)){
+  window.GSInsights?.checkpoint('invalid',null,true)
   $('#foundError').textContent='Nhập tên phủ từ 1 đến 22 ký tự, bắt đầu bằng chữ hoặc số.'
   $('#clubName').focus();return
  }
@@ -53,7 +56,7 @@ function commitFounding(){
   next.crest=plan.crest
   saveGame(next,{motion:settings?.motion??true,crest:plan.crest},true)
  }
- catch(e){closeModal();$('#foundError').textContent=e.message;return}
+ catch(e){window.GSInsights?.checkpoint('save_error',null,true);closeModal();$('#foundError').textContent=e.message;return}
  plan=null;guideSeen=''
  if(!previewHud)window.gsProgress?.(4)
  exitArena(!!arenaFrame?.contentWindow?.BQ60Bridge?.input) // sân dựng sẵn chưa đánh ván nào thì giữ lại cho trận tập
@@ -182,6 +185,7 @@ function enterManor(){
  document.body.append(gate)
  setTimeout(()=>{
   chestLive=false;chestRun++;render()
+  window.GSInsights?.checkpoint('manor',game)
   gate.classList.add('open')
   if(!calm)root.animate([{transform:'scale(1.06)'},{transform:'none'}],{duration:1100,delay:120,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})
   setTimeout(()=>gate.remove(),calm?240:1150)
