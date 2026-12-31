@@ -135,14 +135,17 @@
  function notice(){
    if(localStorage.getItem('gs.insights.notice')||!document.body||!enabled())return
    const en=localStorage.getItem('gs.v6b.lang')==='en'
-   const box=document.createElement('aside'),close=document.createElement('button')
-   box.id='gs-insights-notice';box.setAttribute('role','status')
-   box.style.cssText='position:fixed;bottom:3vh;left:50%;transform:translateX(-50%);z-index:2147483646;box-sizing:border-box;width:min(94vw,590px);border:1px solid #d3b47e;background:#172f2cf7;color:#fff6df;padding:12px 40px 12px 16px;border-radius:6px;box-shadow:0 4px 22px #0004;font:14px/1.45 system-ui;text-align:left'
-   box.textContent=en?'Giang Sơn automatically sends pseudonymous gameplay and performance statistics to improve balance. Data is kept for up to 90 days. Turn this off in Manor → Settings.':'Giang Sơn tự động gửi thống kê chơi và hiệu năng theo mã ẩn danh để cân bằng game. Dữ liệu được lưu tối đa 90 ngày. Bạn có thể tắt trong Phủ → Cài đặt.'
-   close.textContent='×';close.setAttribute('aria-label',en?'Close':'Đóng')
-   close.style.cssText='position:absolute;right:0;top:0;width:38px;height:38px;color:#ffedc9;font:24px system-ui;background:none;border:none;cursor:pointer'
-   close.onclick=()=>box.remove();box.append(close);document.body.append(box)
-   localStorage.setItem('gs.insights.notice','1');setTimeout(()=>box.remove(),12000)
+   const boot=document.querySelector('.v6Boot')
+   if(!boot)return
+   const note=document.createElement('small')
+   note.id='gs-insights-notice'
+   note.setAttribute('translate','no')
+   note.style.cssText='display:block;margin-top:.65em;max-width:min(86vw,56em);font:500 clamp(12px,2.1vh,16px)/1.45 var(--sans);color:#ead5aa;text-align:center;text-wrap:balance;pointer-events:none'
+   note.append(en?'Giang Sơn automatically sends pseudonymous gameplay and performance stats to improve balance.':'Giang Sơn tự động gửi thống kê chơi và hiệu năng theo mã ẩn danh để cân bằng game.',
+     document.createElement('br'),
+     en?'Data is kept for up to 90 days. Turn this off in Manor → Settings.':'Dữ liệu được lưu tối đa 90 ngày. Bạn có thể tắt trong Phủ → Cài đặt.')
+   boot.append(note)
+   localStorage.setItem('gs.insights.notice','1')
  }
  function init(){
    if(!enabled())return
