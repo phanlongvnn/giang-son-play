@@ -18,6 +18,7 @@ const stale=()=>fail(409,'Phủ đã thay đổi ở nơi khác. Hãy tải lạ
 const bad=()=>fail(401,'Tên tài khoản, mật khẩu hoặc mã khôi phục không đúng.')
 const ttl=30*86400
 const tables=[...schema,
+ 'CREATE TABLE IF NOT EXISTS gs_test_revision (uid TEXT PRIMARY KEY,rev INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS gs_accounts (uid TEXT PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT NOT NULL,verifier TEXT NOT NULL,recovery TEXT NOT NULL,epoch INTEGER NOT NULL DEFAULT 1,seed INTEGER NOT NULL,rev INTEGER NOT NULL DEFAULT -1,updated INTEGER,save TEXT,unverified INTEGER NOT NULL DEFAULT 0)',
  'CREATE TABLE IF NOT EXISTS gs_sessions (hash TEXT PRIMARY KEY,uid TEXT NOT NULL,epoch INTEGER NOT NULL,expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS gs_limits (key TEXT PRIMARY KEY,expires INTEGER NOT NULL,n INTEGER NOT NULL)',
@@ -81,6 +82,7 @@ async function account(request,db,local=false){
   if(len>131072)fail(413,'Yêu cầu không đúng kích thước.')
   const body=await request.text();if(body.length>131072)fail(413,'Lệnh quá dài.')
   let d;try{d=JSON.parse(body)}catch{fail(400,'Sai định dạng.')}
+  if(!local&&d?.op==='test-status')return reply({testing:(request.headers.get('Cookie')||'').split(/; */).includes('__Secure-gs_test=1')})
   if(!d||!['register','recover','login','logout','load','found','play','rank'].includes(d.op))fail(400,'Lệnh không hợp lệ.')
   const q=(text,...params)=>params.length?db.prepare(text).bind(...params):db.prepare(text)
   if(!initialized.has(db)){await db.batch(tables.map(t=>q(t)));initialized.add(db)}
@@ -124,7 +126,10 @@ async function account(request,db,local=false){
   }
   const u=await get()
   if(!u)fail(401,'Cần đăng nhập.')
-  if(d.op==='rank'){guard(d);return reply(await rank({q,u,d,now,db,random,digest,sid,stale}))}
+  // Only successful save writes from this browser are excluded. No account flag on login.
+  const testRevision=!local&&(request.headers.get('Cookie')||'').split(/; */).includes('__Secure-gs_test=1')?
+    (uid,rev)=>q('INSERT OR REPLACE INTO gs_test_revision(uid,rev) SELECT ?,? WHERE changes()=1',uid,rev):null
+  if(d.op==='rank'){guard(d);return reply(await rank({q,u,d,now,db,random,digest,sid,stale,testRevision}))}
   if(d.op==='load')return reply(view(u))
   let out
   try{out=advance(u,d)}catch(e){if(e.status)throw e;fail(422,'Máy chủ không chấp nhận thao tác này.')}
@@ -133,6 +138,7 @@ async function account(request,db,local=false){
   const batch=[]
   if(u.save&&game.week!==JSON.parse(u.save).week)batch.push(q('INSERT OR REPLACE INTO gs_checkpoints SELECT uid,?,rev,save FROM gs_accounts WHERE uid=? AND rev=? AND epoch=?',game.week%2,u.uid,u.rev,u.epoch))
   batch.push(q('UPDATE gs_accounts SET save=?,rev=?,updated=?,unverified=unverified+? WHERE uid=? AND rev=? AND epoch=? AND EXISTS(SELECT 1 FROM gs_sessions WHERE hash=? AND uid=? AND epoch=?)',save,game.revision,now,matches,u.uid,u.rev,u.epoch,sid,u.uid,u.epoch))
+  if(testRevision)batch.push(testRevision(u.uid,game.revision))
   const results=await db.batch(batch)
   if(!results.at(-1).meta.changes)stale()
   return reply({rev:game.revision,updated:now,unverified:u.unverified+matches,hash:await digest(save)})

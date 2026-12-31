@@ -36,7 +36,8 @@ const props='id key xp growth talent talent2 statCards upgrades injury inherited
 const roster="SELECT json_group_array(json_object("+props.map(k=>"'"+k+"',json_extract(f.value,'$."+k+"')").join(',')+")) FROM json_each(a.save,'$.roster') f"
 const columns=['season','week','tier','silver','lineup','facilities','league','tactics.plan','quest.step','quest.chest','vd.relics','vd.treasures','receipts.tieu-an:gift']
 const projection="json_extract(a.save,"+columns.map(k=>"'$."+k+"'").join(',')+")"
-const whereSave="save IS NOT NULL AND length(save)>0"
+// A test marker follows only the revision written from the opted-out browser.
+const whereSave="a.save IS NOT NULL AND length(a.save)>0 AND NOT EXISTS (SELECT 1 FROM gs_test_revision t WHERE t.uid=a.uid AND t.rev=a.rev)"
 const step=80
 const sql="SELECT a.rowid AS pos,a.updated,CASE WHEN json_valid(a.save) THEN "+projection+" END AS fields,"+
  "CASE WHEN json_valid(a.save) THEN ("+roster+") END AS fighters FROM gs_accounts a WHERE "+whereSave+" AND a.rowid>? AND a.rowid<=? ORDER BY a.rowid LIMIT "+step
@@ -57,8 +58,9 @@ function decode(row){
 // Only transient gameplay metrics are reused, never account records. Recheck changes on every request.
 let cache
 export async function serverSaves(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS gs_test_revision (uid TEXT PRIMARY KEY,rev INTEGER NOT NULL)').run()
  const read=db.withSession?db.withSession('first-primary'):db
- const {results:[meta]}=await read.prepare('SELECT count(*) AS n, max(rowid) AS last, max(updated) AS stamp, sum(rev) AS rev FROM gs_accounts WHERE '+whereSave).all()
+ const {results:[meta]}=await read.prepare('SELECT count(*) AS n, max(rowid) AS last, max(updated) AS stamp, sum(rev) AS rev FROM gs_accounts a WHERE '+whereSave).all()
  const signature=JSON.stringify(meta)
  if(cache?.key===signature&&Date.now()-cache.time<30000)return cache.view
  const events=[]

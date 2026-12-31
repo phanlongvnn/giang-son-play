@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Giang Sơn · Máy thử</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ee;color:#172f30;font:16px/1.55 system-ui}header{background:#172f30;color:#eed3a2;padding:18px 6%;font:700 24px Georgia}main{margin:8vh auto;padding:24px;max-width:580px}h1{font:700 32px Georgia;margin:0 0 18px}p{color:#4c5a58}strong{display:block;border-left:4px solid #197461;padding:12px 18px;background:white}button{font:600 16px system-ui;border:0;border-radius:6px;padding:13px 21px;background:#963a2b;color:white;cursor:pointer}button:disabled{opacity:.6}button[aria-pressed=true]{background:transparent;color:#475956;border:1px solid #a4b2ae}small{display:block;margin:16px 0;color:#536462}
+</style>
+<header>Giang Sơn</header><main>
+<h1>Chế độ thử nghiệm</h1>
+<strong id="state" role="status">Đang kiểm tra…</strong>
+<p>Khi bật, game ngừng gửi lượt chơi, tiến độ và thống kê từ trình duyệt này.</p>
+<p id="cloud">Bản lưu online được ghi khi thử nghiệm vẫn chơi tiếp được và sẽ được loại khỏi báo cáo. Lịch sử trước đó được giữ nguyên.</p>
+<button disabled id="action">Bật chế độ thử nghiệm</button>
+<small>Áp dụng cho hồ sơ trình duyệt hiện tại trên <span id="site"></span>. Xóa dữ liệu trang web sẽ đặt lại lựa chọn.</small>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id),action=el('action'),state=el('state')
+const prod=location.origin==='https://giangson.pages.dev'
+const legacy=location.origin==='https://phanlongvnn.github.io'&&location.pathname.startsWith('/giang-son-play/')
+el('site').textContent=location.host
+el('cloud').hidden=!prod
+const flag='gs.insights.off'
+async function check(){
+ action.disabled=true
+ if(top!==window||(!prod&&!legacy))return state.textContent='Hãy mở trực tiếp trang này trên web Giang Sơn.'
+ try{
+  const off=!!localStorage.getItem(flag)
+  let testing=off
+  if(prod){
+   const r=await fetch('/api/phu',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{"op":"test-status"}'})
+   const data=await r.json()
+   if(!r.ok||typeof data.testing!=='boolean')throw Error()
+   testing=data.testing
+  }
+  const active=off&&testing
+  state.textContent=active?'Đang thử nghiệm · Đã tắt thống kê':off||testing?'Cài đặt chưa đồng bộ. Hãy bật lại chế độ thử nghiệm.':'Đang ghi nhận thống kê'
+  action.textContent=active?'Kết thúc thử nghiệm':'Bật chế độ thử nghiệm'
+  action.setAttribute('aria-pressed',String(active))
+  action.disabled=false
+ }catch{state.textContent='Chưa xác nhận được cài đặt. Hãy kiểm tra mạng và quyền lưu dữ liệu.'}
+}
+action.onclick=async()=>{
+ const enable=action.getAttribute('aria-pressed')!=='true'
+ action.disabled=true
+ try{
+  if(enable){
+   localStorage.setItem(flag,'1')
+   for(const k of Object.keys(localStorage))if(k.startsWith('gs.insights.q.')||k.startsWith('gs-pending-v2:'))localStorage.removeItem(k)
+  }else localStorage.removeItem(flag)
+  if(prod)document.cookie='__Secure-gs_test=1; Path=/api/phu; Secure; SameSite=Strict; Max-Age='+(enable?34560000:0)
+  await check()
+ }catch{state.textContent='Trình duyệt không lưu được cài đặt.'}
+}
+check()
+</script></html>

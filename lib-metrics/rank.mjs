@@ -334,7 +334,7 @@ async function openingScore(q,w,n,uid){
  WHERE t.uid=? AND t.w<? AND t.n=? GROUP BY t.w ORDER BY t.w DESC LIMIT 1`,uid,w,n).first()
  return prev?1000+Math.floor(Math.max(0,prev.score-1000)/2**(w-prev.w)):1000
 }
-export async function rank({q,u,d,now,db,random,digest,sid,stale}){
+export async function rank({q,u,d,now,db,random,digest,sid,stale,testRevision}){
  const w=weekOf(now),day=Math.floor((now+OFFSET)/DAY),uid=u.uid
  const slot=d.online===true?'online':await digest('save:'+d.slot)
  check(d.online===true?!!u.save:typeof d.slot==='string'&&d.slot.length>0&&d.slot.length<=100,'Hãy mở phủ trước.')
@@ -383,7 +383,8 @@ export async function rank({q,u,d,now,db,random,digest,sid,stale}){
    check(new TextEncoder().encode(save).length<=1900000,'Bản lưu vượt dung lượng.')
    const res=await db.batch([
     q('UPDATE gs_accounts SET save=?,rev=?,updated=? WHERE uid=? AND rev=? AND epoch=? AND '+valid+' AND EXISTS(SELECT 1 FROM gs_prizes WHERE uid=? AND w=? AND done=0)',save,game.revision,now,uid,u.rev,u.epoch,...auth,uid,d.w),
-    q('UPDATE gs_prizes SET done=1 WHERE uid=? AND w=? AND changes()=1',uid,d.w)])
+    q('UPDATE gs_prizes SET done=1 WHERE uid=? AND w=? AND changes()=1',uid,d.w),
+    ...(testRevision?[testRevision(uid,game.revision)]:[])])
    if(!res.at(-1).meta.changes)stale()
   }
   return {reward}
