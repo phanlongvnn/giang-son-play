@@ -3,7 +3,7 @@
 globalThis.BQGame60=(()=>{
  // Phạm vi MVP (docs/PHAM_VI_MVP.md): Bản thử tiếp tục thi đấu trong nước 5v5 ở Quốc tuyển đến khi mở Đại Minh. Công cụ mô phỏng 60 cấp đặt MVP.edition='full'.
  const MVP={edition:'demo',endTier:1},demoEnd=tier=>MVP.edition==='demo'&&tier<=MVP.endTier;
- const D=globalThis.BQ60Data,C=D.config.approved,R=D.config.proposed.management60Runtime,U=D.units,clone=x=>JSON.parse(JSON.stringify(x)),ranks=D.rankNames,KEY='bq_save_60_v1',BACKUP_BEFORE_UPDATE='bq_save_60_before_update',VERSION=12,roles={tank:'Đỡ đòn',melee:'Cận chiến',ranged:'Tầm xa',mage:'Pháp sư',support:'Hỗ trợ',siege:'Công thành'};
+ const D=globalThis.BQ60Data,C=D.config.approved,R=D.config.proposed.management60Runtime,U=D.units,clone=x=>JSON.parse(JSON.stringify(x)),ranks=D.rankNames,KEY='bq_save_60_v1',BACKUP_BEFORE_UPDATE='bq_save_60_before_update',VERSION=15,roles={tank:'Đỡ đòn',melee:'Cận chiến',ranged:'Tầm xa',mage:'Pháp sư',support:'Hỗ trợ',siege:'Công thành'};
 
  // Điều chỉnh nền trước khi áp dụng cá tính, tăng trưởng, thẻ và thiên phú.
  for(const [key,factor] of Object.entries(R.baseStatFactors||{})){
@@ -288,7 +288,11 @@ const VD=(()=>{
   if(result==='thuong'){f.injury=3;f.incurredWeek=s.week;add('Nghỉ 3 tuần')}
   if(ok){
    const already=b.nguoi&&d.signed.includes(b.nguoi[0]),special=b.cuoi==='catvung'||(b.cuoi==='nguoi'&&already);
-   if(zone==='vandon'){const n=Math.round(winOf(s)*t.n*q.vandonBacTuan[special?'cat':result]);s.silver+=n;add('+'+n+' bạc')}
+   if(zone==='vandon'){
+    const rates=kind==='lieu'?q.vandonLieuBacTuan:q.vandonBacTuan;
+    const n=Math.round(winOf(s)*t.n*rates[special?'cat':result]);
+    s.silver+=n;add('+'+n+' bạc')
+   }
    if(zone==='thanglong'){
     const list=s.roster.filter(p=>!away(p)&&p!==f);if(list.length)xp(list[Math.floor(r[5]*list.length)],base*q.sachXpTuan[special?'cat':result])
    }
@@ -878,8 +882,9 @@ function personal(f,rounded=true){assert(supported(f),'Mẫu quân chưa có b�
  }
  function signFighter(s,f,paid,season=s.season,week=s.week){
   if(f.retirement)delete f.retirement.successorId;
+  delete f.scoutHistory;
   f.service={joined:season,week,completed:0,last:season-1};
-  f.acquisition={paid,baseline:value(s,f)};
+  f.acquisition={paid,baseline:value(s,f),wages:0};
  }
  function restoreService(s,f){
   if(f.service)return;
@@ -950,7 +955,57 @@ function personal(f,rounded=true){assert(supported(f),'Mẫu quân chưa có b�
  const saleWaitText=(s,f)=>'Bán được sau '+saleWait(s,f)+' tuần';
  function sellPrice(s,f){const v=value(s,f);return v?resale(s,f,Math.max(1,Math.round(v*marketRules.quick))):0}
 
- function quote(s,offer){assert(offer&&offer.f,'Ứng viên không còn');const f=offer.f,base=Math.max(1,value(s,f)),discount=0,candidate=clone(f);if(discount)candidate.discountWageSeason=s.season;const w=wage(s,candidate);return{revision:s.revision,offerId:offer.id,candidate,purchaseCost:base-discount,discount,wage:w,wageBefore:totalWage(s),wageAfter:totalWage(s)+w,remainingSilver:s.silver-(base-discount),space:capacity(s)-s.roster.length-heldBids(s).length}}
+ // Giữ nguyên giá, mã ứng viên và thời hạn kể cả khi làm mới hoặc sang mùa.
+ const terms=extra.marketTerms,marketWeek=s=>(s.season-1)*20+s.week;
+ function refreshFee(s){
+  const prices=terms.refreshFees[s.tier];
+  return prices[Math.min(s.paidRefreshes||0,prices.length-1)];
+ }
+ function holdTerms(s,level=s.facilities.cho){
+  const slots=terms.holdSlots[level-1],weeks=terms.holdWeeks[level-1];
+  return {slots,weeks,used:(s.market||[]).filter(o=>o.hold).length};
+ }
+ function quote(s,offer){
+  assert(offer&&offer.f,'Ứng viên không còn');
+  const f=offer.f,hold=offer.hold,price=hold?.price??Math.max(1,value(s,f));
+  const deposit=hold?.deposit??Math.max(1,Math.round(price*terms.depositPercent/100));
+  const purchaseCost=price-(hold?deposit:0),w=wage(s,f),wageBefore=totalWage(s);
+  return {revision:s.revision,offerId:offer.id,candidate:clone(f),purchaseCost,price,deposit,
+   holdUntil:hold?.until??null,discount:0,wage:w,wageBefore,wageAfter:wageBefore+w,
+   remainingSilver:s.silver-purchaseCost,space:capacity(s)-s.roster.length-heldBids(s).length};
+ }
+ function holdOffer(s,a){
+  assert(s.phase==='season'&&tradingOpen(s),'Mua bán mở sau trận đầu tiên');
+  assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi tuyển');
+  const offer=s.market.find(o=>o.id===a.offerId),q=quote(s,offer);
+  const {slots,weeks,used}=holdTerms(s);
+  assert(!offer.hold,'Đã đặt cọc');
+  assert(slots>0,'Cần Chợ cấp 2');
+  assert(used<slots,'Đã hết chỗ giữ ứng viên');
+  assert(a.expectedPrice==null||a.expectedPrice===q.deposit,'Báo giá đã thay đổi');
+  assert(s.silver>=q.deposit,'Không đủ bạc đặt cọc');
+  s.silver-=q.deposit;
+  offer.hold={price:q.price,deposit:q.deposit,until:marketWeek(s)+weeks};
+ }
+ function transferBalance(s,f,net,wait=0){
+  const cost=f.acquisition,paid=cost?.paid||0,wages=cost?.wages||0;
+  const pending=wait*wage(s,f),outlay=paid+wages+pending;
+  const partial=!cost||!!cost.partial,profit=partial?null:net-outlay;
+  const elapsed=ownedWeeks(s,f);
+  return {paid,wages,pending,outlay,net,partial,profit,weeks:Number.isFinite(elapsed)?elapsed:null,
+   roi:partial||!outlay?null:Math.round(1000*profit/outlay)/10};
+ }
+ function listingBalance(s,f,price,start){
+  return transferBalance(s,f,resale({...s,week:start},f,price),start-s.week);
+ }
+ function chargeWages(s){
+  let total=0;
+  for(const f of s.roster){
+   const amount=wage(s,f),cost=f.acquisition??={paid:0,partial:true};
+   cost.wages=(cost.wages||0)+amount;total+=amount;
+  }
+  return total;
+ }
  // Kho tên theo giới của chân dung V6B. Mỗi tên bốc đúng ba lần (họ, đệm, tên) để giữ dãy ngẫu nhiên của seed cũ.
  const TEN_DAU_SI={quanNu:['codong','songkiem','thanco'],
   ho:'Nguyễn Trần Lê Phạm Hoàng Huỳnh Phan Vũ Võ Đặng Bùi Đỗ Hồ Ngô Dương Lý Đào Đinh Đoàn Trịnh Mai Trương Tạ Hà Cao Lương Phùng Nghiêm Doãn'.split(' '),
@@ -1041,6 +1096,8 @@ function personal(f,rounded=true){assert(supported(f),'Mẫu quân chưa có b�
   throw Error('Invalid market level weights');
  }
  function refreshMarket(s,manual=false,elite=false){
+  if(!manual)s.paidRefreshes=0;
+  const held=(s.market||[]).filter(o=>o.hold&&o.hold.until>=marketWeek(s));
   const base=marketReferenceLevel(s);
   const {offers,marketOne,marketTwo,marketFour,marketFive}=facilityEffects(s);
   // Mọi suất dùng chung tỷ lệ. Lệnh Chiêu Hiền chỉ nâng sàn suất đầu.
@@ -1073,6 +1130,7 @@ function personal(f,rounded=true){assert(supported(f),'Mẫu quân chưa có b�
    const lv=level(f),band=(s.week*3+s.season+i*7)%bands.length;
    if(lv<60)f.xp+=Math.floor((xpAt(lv+1)-xpAt(lv))*bands[band]);
   });
+  s.market.unshift(...held);
  }
  function autoLine(s){const all=s.roster.filter(f=>supported(f)&&!f.travelId&&!f.injury),lim=extra.autoRestForm,fit=Number.isFinite(lim)?all.filter(f=>(f.form||0)>=lim):all,tired=all.filter(f=>!fit.includes(f)).sort((a,b)=>(b.form||0)-(a.form||0)),chosen=[];for(const r of ['tank','melee','ranged','support','mage','siege','tank']){const f=fit.filter(f=>!chosen.includes(f.id)&&role(f)===r).sort((a,b)=>level(b)-level(a))[0];if(f)chosen.push(f.id);if(chosen.length===teamSize(s))break}for(const f of fit.concat(tired))if(chosen.length<teamSize(s)&&!chosen.includes(f.id))chosen.push(f.id);s.lineup=chosen}
  // Chốt 09/12/2026 (docs/tinh-nang/chan-thuong.md): người bị thương tự rời đội ra sân, không đưa lại được tới khi khỏi hẳn.
@@ -1502,7 +1560,7 @@ function personal(f,rounded=true){assert(supported(f),'Mẫu quân chưa có b�
  // Phong độ máy (chủ dự án chốt 16/12/2026): cùng luật người chơi (mỗi ván −playCost, thua thêm −defeatCost, tuần không ra sân +restRecovery, nhân Tâm lý), giảm mất phong độ theo Y Quán của phủ máy.
  // Công trình của phủ máy tự lên cấp 1–5 theo cấp trung bình cả phủ, không tốn bạc (chủ máy giao 23/12/2026).
  // Dùng bảng hiệu quả của người chơi: Võ Đường (XP ra sân), Tĩnh Thất (XP trong ô), Y Quán (giảm mất phong độ).
- const aiFacilities=club=>{const lv=club.roster.reduce((v,f)=>v+level(f),0)/(club.roster.length||1),n=C.aiOpponents.facilityLevelAt.filter(x=>lv>=x).length||1;return{level:n,meditationShare:extra.meditationShare[n-1],matchBonus:extra.matchBonus[n-1],formProtection:extra.formProtection[n-1]}};
+ const aiFacilities=club=>{const lv=club.roster.reduce((v,f)=>v+level(f),0)/(club.roster.length||1),n=C.aiOpponents.facilityLevelAt.filter(x=>lv>=x).length||1;return{level:n,meditationShare:extra.meditationShare[n-1],matchBonus:extra.aiMatchBonus[n-1],formProtection:extra.formProtection[n-1]}};
  function aiFormAfter(s,club,f,games,defeats){adjustForm(f,-games*extra.playCost-defeats*extra.defeatCost,aiFacilities(club));f.formWeek=s.season+':'+s.week}
  function aiFormRest(s){const tag=s.season+':'+s.week;for(const club of s.competition?.clubs||[]){if(club.id==='player'||club.formRestWeek===tag)continue;club.formRestWeek=tag;for(const f of club.roster)if(f.formWeek!==tag)adjustForm(f,extra.restRecovery,aiFacilities(club))}}
  // Tĩnh Thất của phủ máy (chủ máy giao 23/12/2026): số ô theo bậc, nhận dự bị khỏe còn trẻ, chưa kịch trần → tiềm năng cao → cấp thấp. Người trong ô nhận XP theo cấp Tĩnh Thất.
@@ -1649,7 +1707,31 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   s=>{for(const o of s.aiMarket?.offers||[])o.legacyOffer=true},
   // 11→12: tính các tuần đã qua trong mùa, không gieo người khi tải save.
   // Tổng kết đã tạo theo luật cũ giữ nguyên danh sách, mùa sau bắt đầu từ 0.
-  s=>{s.youth={elapsed:s.phase==='season'?Math.min(s.week-1,YOUTH.weeks[s.facilities.ldt-1]-1):0,offer:null}}
+  s=>{s.youth={elapsed:s.phase==='season'?Math.min(s.week-1,YOUTH.weeks[s.facilities.ldt-1]-1):0,offer:null}},
+  // 12→13: thêm tin đăng và quân đã bán lên hạng trên, giữ các lời mời cũ.
+  s=>{if(s.aiMarket){s.aiMarket.listings??=[];s.aiMarket.upper??={}}},
+  // 13→14: tính lại từ ngày ký cũ. Chỉ hủy giao dịch bán bị khóa lại.
+  s=>{
+   const held=new Set(),m=s.aiMarket;
+   for(const f of [...s.roster,...(s.summary?.candidates||[]).map(c=>c.f)]){
+    if(!f?.saleHold)continue;
+    f.saleHold=f.academyOrigin?YOUTH.saleHoldWeeks:C.seasonFighterReward.resale.saleHoldWeeks;
+    if(saleWait(s,f))held.add(f.id);
+   }
+   if(!held.size||!m)return;
+   m.offers=m.offers.filter(o=>!held.has(o.fighterId));
+   m.listings=(m.listings||[]).filter(l=>!held.has(l.fid));
+   if(m.bids)m.bids=m.bids.filter(b=>b.type!=='league-sale'||!held.has(b.fid));
+  },
+  // 14→15: lịch sử cũ chỉ có lương cả đội, không suy ngược từ lương hiện tại.
+  s=>{
+   s.paidRefreshes=(s.ledger?.entries||[]).filter(e=>e.value<0&&e.label==='Làm mới Chợ').length;
+   for(const f of s.roster){
+    const cost=f.acquisition??={paid:0,partial:true};
+    cost.wages=0;
+    if(ownedWeeks(s,f)>0||s.phase==='off')cost.partial=true;
+   }
+  }
  ];
  function upgradeSchema(s){let v=s.schemaVersion??1;assert(Number.isInteger(v)&&v>=1,'Phiên bản save không hợp lệ');assert(v<=VERSION,'Save này từ bản game mới hơn; hãy mở bằng bản mới nhất');for(;v<VERSION;v++){SCHEMA_STEPS[v-1](s);s.schemaVersion=v+1}}
  // Mã quân và thiên phú đã phát hành không được xóa hay đổi tên. Buộc phải đổi thì ghi mã cũ → mã mới ở đây; save cũ tự đổi khi nạp.
@@ -1665,7 +1747,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   retireAchievementTalent(f)
  }
  for(const g of s.vd?.guests||[])if(g.f&&isKhe(g.f))initKheStats(g.f);
- upgradeSchema(s);s.rulesVersion=D.version;s.progress??={bestTier:s.tier,firstMatch:s.season>1||s.week>1||(s.history||[]).length>0};if(!('scout' in s))s.scout=null;if(!('scoutOrder' in s))s.scoutOrder=null;s.aiMarket??={season:s.season,clubs:{},offers:[]};syncAcademy(s);if(!('side' in s))s.side=null;s.teaching??={};s.transferReceipts??=[];s.aiMarket.offers=s.aiMarket.offers.filter(o=>o.season===s.season&&o.expiresWeek>=s.week);for(const f of s.roster||[])restoreService(s,f);s.formation??={};s.tactics??={plan:C.battleTactics.defaultPlan,personal:{}};if(!C.battleTactics.teamPlans.includes(s.tactics.plan))s.tactics.plan=C.battleTactics.defaultPlan;normalizeRoundOrders(s.series?.pending);s.onboarding??=doneOnboarding();if(s.edicts&&!s.edicts.removed)initEdicts(s);
+ upgradeSchema(s);s.rulesVersion=D.version;s.progress??={bestTier:s.tier,firstMatch:s.season>1||s.week>1||(s.history||[]).length>0};if(!('scout' in s))s.scout=null;if(!('scoutOrder' in s))s.scoutOrder=null;s.aiMarket??={season:s.season,clubs:{},offers:[],listings:[],upper:{}};syncAcademy(s);if(!('side' in s))s.side=null;s.teaching??={};s.transferReceipts??=[];s.aiMarket.offers=s.aiMarket.offers.filter(o=>o.season===s.season&&o.expiresWeek>=s.week);for(const f of s.roster||[])restoreService(s,f);s.formation??={};s.tactics??={plan:C.battleTactics.defaultPlan,personal:{}};if(!C.battleTactics.teamPlans.includes(s.tactics.plan))s.tactics.plan=C.battleTactics.defaultPlan;normalizeRoundOrders(s.series?.pending);s.onboarding??=doneOnboarding();if(s.edicts&&!s.edicts.removed)initEdicts(s);
  s.scoutAlert??={enabled:false,min:5,role:''};
  if(s.market)for(const offer of s.market)if(offer.free)offer.free=false;
  // Lượt thẻ lưu từ bản cũ giữ cả tên và mô tả. Không bốc lại hay đổi thứ tự.
@@ -1705,8 +1787,43 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
  const need=ROLE_IDS.filter(r=>r!=='siege'&&(count[r]<1||shortage(r))),pref=prefsOf(club);return need.sort((a,b)=>shortage(b)-shortage(a)||(pref.includes(b)-pref.includes(a))||ROLE_IDS.indexOf(a)-ROLE_IDS.indexOf(b))}
  // Quỹ phủ máy = vốn đầu mùa + thưởng mỗi cuộc giải đã thắng (chủ máy giao 23/12/2026), trừ tiền đã tiêu và tiền đang giữ cho đề nghị.
  const leagueWins=(s,id)=>Object.values(s.competition.results).filter(r=>r.kind==='league'&&r.winner!==null&&r.teams[r.winner]===id).length;
+ // Hai phủ hạng liền trên dành mỗi phủ một chỗ tuyển cho mùa này.
+ function upperBuyers(s){
+  if(s.tier<=1)return [];
+  const clubs=s.competition.clubs.filter(c=>c.id!=='player');
+  return [0,1].map(i=>{
+   const source=clubs[(s.season-1+i)%clubs.length];
+   return {id:'upper:'+source.id,localId:source.id,name:source.name,upperTier:s.tier-1,
+    personality:source.personality,roster:s.aiMarket.upper?.[source.id]||[]};
+  });
+ }
+ // Hai phủ khách chỉ dự chuyển nhượng Quốc tuyển, không thêm trận vào lịch giải.
+ function guestBuyers(s){
+  if(s.tier!==1)return upperBuyers(s);
+  return AO.scouting.elite.names.map((name,i)=>({
+   id:'elite:'+i,localId:'elite:'+i,name,elite:true,roster:s.aiMarket.elite?.['elite:'+i]||[]
+  }));
+ }
+ const buyerTier=(s,club)=>club.upperTier||s.tier;
+ const wageLimit=(s,club)=>RN.aiWageLimitWinFraction*R.income.economyBaseByTier[buyerTier(s,club)];
+ const canPayWage=(s,club,f)=>wage(s,f,s.season,buyerTier(s,club))<=wageLimit(s,club);
+ function bringRecruits(s,upper){
+  for(const club of s.competition.clubs){
+   const recruit=upper?.[club.id]?.[0];
+   if(!recruit||club.id==='player')continue;
+   const reserve=club.roster.filter(g=>!g.captain).reverse();
+   const out=reserve.find(g=>role(g)===role(recruit))||reserve[0];
+   if(!out)continue;
+   recruit.age++;recruit.seasonApps=0;recruit.form=0;
+   recruit.injury=Math.max(0,(recruit.injury||0)-1);
+   club.roster[club.roster.indexOf(out)]=recruit;
+   if(club.academy)club.academy=club.academy.filter(id=>id!==out.id);
+  }
+ }
  function clubFund(s,id){
-  const st=s.aiMarket.clubs[id]??{budget:RN.aiBudgetWinMultiples[s.tier]*winOf(s),spent:0,purchases:0};
+  const tier=id.startsWith('upper:')?s.tier-1:s.tier;
+  const wins=s.tier===1&&id.startsWith('elite:')?AO.scouting.elite.budgetWins:RN.aiBudgetWinMultiples[tier];
+  const st=s.aiMarket.clubs[id]??{budget:wins*R.income.economyBaseByTier[tier],spent:0,purchases:0};
   const asked=s.aiMarket.offers.filter(o=>o.clubId===id).reduce((v,o)=>v+aiGross(s,o),0)
    +(s.aiMarket.bids||[]).filter(b=>b.type==='league-sale'&&b.clubId===id).reduce((v,b)=>v+b.price,0);
   // Chỉ giữ phần cần bù. Chưa cộng tiền bán vào quỹ khi chưa đổi quân.
@@ -1722,6 +1839,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
  }
  // Chỉ lập phương án. Không bán trước khi cả hai bên chốt và đủ bạc bù chênh lệch.
  function aiRoom(s,club){
+  if(club.upperTier||club.elite)return club.roster.length?null:{out:null,credit:0};
   const cap=aiRosterCap(s);
   if(club.roster.length<cap)return {out:null,credit:0};
   const out=weakestForSale(s,club);
@@ -1812,6 +1930,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
    const needs=aiNeeds(s,club),preferred=styleOf(club)?.keys||[];
    const fitScore=f=>Number(needs.includes(role(f)))*2+Number(preferred.includes(f.key));
    const deals=s.market.flatMap(offer=>{
+    if(offer.hold)return [];
     const f=offer.f,price=supported(f)?value(s,f):0;
     if(!price||price>fund.free+room.credit||!improves(room,f)||level(f)>aiLevelCap(s)||wage(s,f)>RN.aiWageLimitWinFraction*winOf(s))return [];
     if(room.out)return [{offer,price,gain:aiWorth(f)-aiWorth(room.out)}];
@@ -1845,7 +1964,8 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
  // So với người thay thế mua được ngay, giữ cả chất lượng dài hạn và trần lương.
  function comparablePrice(s,f){
   let best=Infinity;
-  for(const {f:g} of s.market){
+  for(const {f:g,hold} of s.market){
+   if(hold)continue;
    if(!supported(g)||g.injury||g.retirement||role(g)!==role(f)||g.age>f.age+AO.peerAgeGap||
       aiWorth(g)<aiWorth(f)||potential(g)<potential(f)||talentRank(g)<talentRank(f)||
       level(g)>aiLevelCap(s)||wage(s,g)>RN.aiWageLimitWinFraction*winOf(s))continue;
@@ -1853,12 +1973,78 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   }
   return best;
  }
- function buyerInterest(s,club,f){
+ function listingInfo(s,f){
+  const base=value(s,f),min=Math.max(1,Math.round(base*.7)),report=scouting(s,f),max=Math.round(base*(s.tier===1&&report.elite?AO.scouting.elite.cap:offerCap(s,f,report))/100);
+  const wait=f.acquisition?.paid>0?AO.minPaidWeeks-ownedWeeks(s,f):0;
+  const start=s.week+Math.max(1,wait),until=Math.min(20,start+2);
+  const reason=!aiOffersOpen(s)||!tradingOpen(s)?'Mua bán mở sau trận đầu tiên':
+   s.series&&!s.series.settled?'Hoàn tất cuộc đấu trước':
+   s.roster.length<=teamSize(s)?'Cần giữ đủ quân':
+   f.travelId?'Đang đi Vân Du':saleWait(s,f)?saleWaitText(s,f):
+   !base||!supported(f)||start>20?'Đã hết hạn mùa này':
+   s.aiMarket.bids?.some(b=>b.fid===f.id)?'Đang chờ phản hồi':'';
+  return {min,max,start,until,reason,listing:s.aiMarket.listings?.find(l=>l.fid===f.id)};
+ }
+ function listSale(s,a){
+  const f=s.roster.find(r=>r.id===a.fid);
+  assert(f,'Người không còn');
+  const {min,max,start,until,reason,listing}=listingInfo(s,f);
+  if(a.type==='sale-unlist')assert(listing,'Tin đăng đã hết hạn');
+  else{
+   assert(!reason,reason);
+   assert(Number.isSafeInteger(a.price)&&a.price>=min&&a.price<=max,'Giá đề nghị không hợp lệ');
+  }
+  const posts=(s.aiMarket.listings||[]).filter(l=>l.fid!==a.fid);
+  if(a.type==='sale-list')posts.push({fid:f.id,price:a.price,start,until});
+  s.aiMarket.listings=posts;
+ }
+ function cleanListings(s){
+  const m=s.aiMarket;
+  if(!m.listings)return;
+  m.listings=m.listings.filter(l=>s.phase==='season'&&s.roster.length>teamSize(s)&&l.until>=s.week&&
+    s.roster.some(f=>f.id===l.fid&&!f.travelId&&!saleWait(s,f)));
+ }
+ // Chỉ dùng thành tích mùa hiện tại, tránh cộng lại danh hiệu suốt sự nghiệp.
+ function scouting(s,f){
+  const rules=AO.scouting,e=rules.elite,stars=potential(f);
+  const row=s.competition.individual?.[f.id],year=f.clubCareer?.[s.season];
+  const rating=row?.games>=4?row.points/row.games:0,mvp=year?.mvp||0;
+  const form=Math.min(rules.formCap,(rating>=65?20:rating>=55?14:rating>=45?7:0)+Math.min(3,mvp)*5);
+  const h=f.scoutHistory||[];
+  let penalty=0;
+  if(f.age<=23&&h.length>=rules.window){
+   if(h.filter(x=>x.played).length<rules.minApps)penalty+=rules.lowApps;
+   if(level(f)<60&&level(f)<=h[0].level)penalty+=rules.stalled;
+  }
+  const youth=penalty?0:f.age<=23&&stars>=3?10+5*(stars-3):f.age<=RN.aiMarketBuy.raiseMaxAge&&stars>=3?5*(stars-2):0;
+  const elite=!penalty&&!f.injury&&!f.retirement&&((row?.games>=e.minGames&&rating>=e.minRating)||mvp>=e.minMvp);
+  const listing=s.aiMarket.listings?.find(l=>l.fid===f.id&&l.start<=s.week&&s.week<=l.until);
+  return {youth,form,listing,penalty,elite};
+ }
+ function offerCap(s,f,report,club){
+  if(club?.elite)return AO.scouting.elite.cap;
+  // Không để trần sao thấp xóa hết phần thưởng thi đấu và đúng vai.
+  return Math.min(AO.caps.at(-1),bidCap(f)+Math.floor(report.form/2));
+ }
+ function buyerInterest(s,club,f,report=scouting(s,f)){
+  const {youth,form,listing,penalty,elite}=report,fit=prefsOf(club).includes(role(f));
+  if(club.elite){
+   if(!elite)return null;
+   return {priority:0,rate:100+form+youth+AO.scouting.elite.bonus};
+  }
+  if(club.upperTier){
+   if(penalty||f.injury||f.retirement||(!youth&&form<10)||level(f)>AI_TIERS[club.upperTier].levelCap)return null;
+   if(!fit&&!listing&&youth<10&&form<10)return null;
+   return {priority:0,rate:100+youth+form+(fit?10:5)};
+  }
   const same=club.roster.filter(a=>role(a)===role(f)),need=demand(s,club,f);
+  if(penalty&&!need)return null;
   const stronger=same.some(a=>!a.captain&&aiWorth(a)<aiWorth(f));
   const young=f.age<=RN.aiMarketBuy.raiseMaxAge&&same.some(a=>a.retirement||a.age>=C.retirement.minAge-1);
-  const priority=need?0:stronger?1:young?2:3;
-  return {priority,rate:Math.round(100*(need||(stronger?1:young?.95:.9)))};
+  const priority=penalty?3:need||form>=10||youth>=10?0:stronger||form||youth?1:young||listing?2:3;
+  const normal=Math.round(100*(need||(stronger?1:young?.95:.9)));
+  const rate=Math.max(normal,listing&&fit?105:0,form||youth?100:0)+youth+form+(need?AO.scouting.need:0)-penalty;
+  return {priority,rate};
  }
  function raiseOffers(s,offers,clubs){
   for(const fid of new Set(offers.map(o=>o.fighterId))){
@@ -1873,10 +2059,10 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
     const club=clubs.find(c=>c.id===o.clubId);
     if(!club)continue;
     const room=aiRoom(s,club),fund=clubFund(s,club.id),interest=buyerInterest(s,club,f);
-    if(!improves(room,f)||interest.priority===3||fund.purchases>=RN.aiMaxPurchasesPerSeason||
-       wage(s,f)>RN.aiWageLimitWinFraction*winOf(s))continue;
+    if(!interest||!improves(room,f)||interest.priority===3||fund.purchases>=RN.aiMaxPurchasesPerSeason||
+       !canPayWage(s,club,f))continue;
     const old=aiGross(s,o),top=aiGross(s,leader),available=fund.free+fund.reserved+room.credit;
-    const start=Math.round(o.multiplier*100),limit=Math.min(bidCap(f),start+AO.maxRaise,interest.rate+AO.maxRaise);
+    const start=Math.round(o.multiplier*100),limit=Math.min(offerCap(s,f,scouting(s,f),club),start+AO.maxRaise,interest.rate+AO.maxRaise);
     // Còn đối thủ phía sau thì chỉ vượt giá dẫn đầu một bước.
     const target=index+1<challengers.length?Math.min(limit,Math.round(leader.multiplier*100)+AO.minRaise):limit;
     for(let rate=target;rate>=start+AO.minRaise;rate--){
@@ -1893,29 +2079,42 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   const market=s.aiMarket,offers=market.offers=market.offers.filter(o=>o.season===s.season&&o.expiresWeek>=s.week);
   if(!aiOffersOpen(s)||s.roster.length<=teamSize(s))return;
   const clubs=s.competition.clubs.filter(c=>c.id!=='player');
-  raiseOffers(s,offers,clubs);
+  cleanListings(s);
   for(let i=clubs.length-1;i>0;i--){const j=Math.floor(rand(s)*(i+1));[clubs[i],clubs[j]]=[clubs[j],clubs[i]]}
-  const pool=s.roster.filter(f=>!f.travelId&&!saleWait(s,f)&&supported(f)&&wage(s,f)<=RN.aiWageLimitWinFraction*winOf(s)
+  // Không đổi chuỗi gieo đội trong hạng khi thêm phủ hạng trên.
+  clubs.push(...guestBuyers(s));
+  // Thực lực và quỹ mua có thể thay đổi khi đấu sĩ lên cấp hoặc phủ mua thêm người.
+  for(let i=offers.length-1;i>=0;i--){
+   const o=offers[i],club=clubs.find(c=>c.id===o.clubId),f=s.roster.find(g=>g.id===o.fighterId);
+   const room=club&&aiRoom(s,club),fund=club&&clubFund(s,club.id);
+   if(!club||!f||saleWait(s,f)||!improves(room,f)||!canPayWage(s,club,f)||fund.free<0||
+      fund.purchases>=RN.aiMaxPurchasesPerSeason)offers.splice(i,1);
+  }
+  raiseOffers(s,offers,clubs);
+  const pool=s.roster.filter(f=>!f.travelId&&!saleWait(s,f)&&supported(f)&&!market.bids?.some(b=>b.fid===f.id)
    &&(!(f.acquisition?.paid>0)||ownedWeeks(s,f)>=AO.minPaidWeeks)&&!offers.some(o=>o.fighterId===f.id))
-   .map(f=>({f,base:value(s,f),peer:comparablePrice(s,f)}));
+   .map(f=>({f,base:value(s,f),peer:comparablePrice(s,f),report:scouting(s,f)}));
   const candidates=[];
   for(const club of clubs){
    if(offers.some(o=>o.clubId===club.id))continue;
    const fund=clubFund(s,club.id),room=aiRoom(s,club);
    if(!room||fund.purchases>=RN.aiMaxPurchasesPerSeason)continue;
-   for(const {f,base,peer} of pool){
-    const {priority,rate}=buyerInterest(s,club,f);
-    const multiplier=Math.min(rate,bidCap(f))/100,price=Math.round(base*multiplier);
-    if(price<=0||price>peer||!improves(room,f)||price>fund.free+room.credit)continue;
+   for(const {f,base,peer,report} of pool){
+    const {youth,form,listing,penalty}=report,interest=buyerInterest(s,club,f,report);
+    if(!interest||!canPayWage(s,club,f))continue;
+    const {priority,rate}=interest;
+    const multiplier=Math.min(rate,offerCap(s,f,report,club))/100,price=Math.round(base*multiplier);
+    if(price<=0||price>peer||price<(listing?.price||0)||!improves(room,f)||price>fund.free+room.credit)continue;
     const recent=s.week-(market.declined?.[f.id]??-10)<=3;
-    candidates.push({club,f,priority,multiplier,price,recent});
+    const score=priority*10-youth-form+penalty-(listing?60:0)-(club.elite?AO.scouting.elite.bonus:0);
+    candidates.push({club,f,priority,multiplier,price,recent,score,listed:!!listing});
    }
   }
-  candidates.sort((a,b)=>a.recent-b.recent||a.priority-b.priority||b.price-a.price);
+  candidates.sort((a,b)=>a.recent-b.recent||a.score-b.score||b.price-a.price);
   const sent=new Set(offers.filter(o=>o.week===s.week).map(o=>o.fighterId));
-  function send({club,f,multiplier,price}){
+  function send({club,f,multiplier,price,listed}){
    sent.add(f.id);market.offeredWeek=s.week;
-   offers.push({id:'ai:'+s.season+':'+s.week+':'+club.id,clubId:club.id,clubName:club.name,fighterId:f.id,fighterName:f.name,role:role(f),price,multiplier,season:s.season,week:s.week,expiresWeek:Math.min(20,s.week+AO.expiresAfterWeeks-1)});
+   offers.push({id:'ai:'+s.season+':'+s.week+':'+club.id,clubId:club.id,clubName:club.name,...(club.upperTier?{upperTier:club.upperTier}:{}),...(listed?{listed:true}:{}),fighterId:f.id,fighterName:f.name,role:role(f),price,multiplier,season:s.season,week:s.week,expiresWeek:Math.min(20,s.week+AO.expiresAfterWeeks-1)});
   }
   // Ưu tiên phủ có nhu cầu thật. Một phủ không giữ quỹ cho hai người cùng lúc.
   for(const c of candidates){
@@ -1926,7 +2125,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   // Chừa phủ trống cho tuần sau nếu còn nhiều người chưa được hỏi.
   const reserve=s.week===20?0:Math.min(AO.maxNewOffersPerWeek,pool.length-sent.size);
   for(const c of candidates){
-   if(clubs.length-offers.length<=reserve)break;
+   if(!c.club.upperTier&&!c.club.elite&&clubs.filter(k=>!k.upperTier&&!k.elite&&!offers.some(o=>o.clubId===k.id)).length<=reserve)continue;
    if(c.priority===3||c.recent||!sent.has(c.f.id)||offers.some(o=>o.clubId===c.club.id))continue;
    if(offers.filter(o=>o.fighterId===c.f.id).length<AO.maxBidders)send(c);
   }
@@ -1952,7 +2151,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   return .9;
  }
  function aiGross(s,o){
-  if(o.direct)return o.price;
+  if(o.direct||o.listed)return o.price;
   const f=s.roster.find(a=>a.id===o.fighterId);
   return f?Math.round(value(s,f)*(o.multiplier||1)):o.price;
  }
@@ -1961,27 +2160,33 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   return o.direct?o.net:f?resale(s,f,gross):0;
  }
  function transferToAi(s,o,expectedPrice=o.price){
-  const a=s.roster.find(f=>f.id===o.fighterId),club=s.competition.clubs.find(c=>c.id===o.clubId&&c.id!=='player');
+  const a=s.roster.find(f=>f.id===o.fighterId),club=(o.upperTier||o.clubId.startsWith('elite:')?guestBuyers(s):s.competition.clubs).find(c=>c.id===o.clubId&&c.id!=='player');
   assert(a&&club,'Người hoặc phủ mua không còn');
+  assert(!saleWait(s,a),saleWaitText(s,a));
   assert(s.roster.length>teamSize(s),'Không bán dưới số quân tối thiểu');
+  assert(canPayWage(s,club,a),'Vượt trần lương của phủ mua');
   const price=aiOfferPrice(s,o),gross=aiGross(s,o),st=clubFund(s,club.id);
   assert(price>0&&expectedPrice===price,'Giá đã đổi, hãy kiểm tra lại');
   const room=aiRoom(s,club);
   assert(improves(room,a),'Phủ đầy, cần người mạnh hơn');
   assert(st.purchases<RN.aiMaxPurchasesPerSeason&&st.free+room.credit>=gross,'Phủ mua không đủ quỹ hoặc đã mua đủ');
+  const balance=transferBalance(s,a,price);
   finishTraining(s,a);removeFromRoster(s,a,'sold');
-  delete a.service;delete a.foundedClub;delete a.acquisition;delete a.saleHold;
+  delete a.scoutHistory;delete a.service;delete a.foundedClub;delete a.acquisition;delete a.saleHold;
   if(room.out)sellToMarket(s,club,room.out);
   club.roster.unshift(a);
+  if(club.upperTier)(s.aiMarket.upper??={})[club.localId]=club.roster;
+  if(club.elite)(s.aiMarket.elite??={})[club.id]=club.roster;
   const c=s.aiMarket.clubs[club.id]??={budget:st.budget,spent:0,purchases:0};c.spent+=gross;c.purchases++;
   s.silver+=price;
-  s.transferReceipts.push({id:o.id,fighterId:a.id,clubId:club.id,price,gross,fee:gross-price,season:s.season,week:s.week,direction:'out'});
+  s.transferReceipts.push({id:o.id,fighterId:a.id,fighterName:a.name,clubId:club.id,price,gross,fee:gross-price,balance,season:s.season,week:s.week,direction:'out'});
  }
  function dealQuote(s,a){
   const buy=a.type==='league-bid',club=s.competition.clubs.find(c=>c.id===a.clubId&&c.id!=='player');
   const f=(buy?club?.roster:s.roster)?.find(t=>t.id===a.fid);
   assert(club&&f&&supported(f),'Không tìm thấy đấu sĩ');
-  const multiplier=buy?1:demand(s,club,f),percent=a.percent;
+  const need=buy?0:demand(s,club,f),report=buy?null:scouting(s,f);
+  const multiplier=buy?1:need?Math.min(offerCap(s,f,report,club),100*need+AO.scouting.need+report.form-report.penalty)/100:0,percent=a.percent;
   assert(Number.isInteger(percent)&&percent>=(buy?100:70)&&percent<=(buy?300:multiplier>=1.3?200:150),'Giá đề nghị không hợp lệ');
   const price=Math.round(value(s,f)*percent/100),net=buy?price:resale(s,f,price);
   const ratio=percent/multiplier;
@@ -1993,6 +2198,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
  function dealBlock(s,a,q,settling=false){
   const buy=a.type==='league-bid',club=s.competition.clubs.find(c=>c.id===a.clubId);
   const f=(buy?club.roster:s.roster).find(t=>t.id===a.fid);
+  if(!buy&&s.aiMarket.listings?.some(l=>l.fid===f.id))return 'Hãy gỡ tin đăng trước khi chào bán riêng';
   if(!buy&&f?.travelId)return 'Đang đi Vân Du';if(!buy&&saleWait(s,f))return saleWaitText(s,f);if(!buy&&s.aiMarket.offers.some(o=>o.fighterId===a.fid))return 'Đang có đề nghị hỏi mua';
   if(!q.price||!q.chance)return 'Giá vượt mức chấp nhận';
   if(buy){
@@ -2007,7 +2213,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   }else{
    if(s.roster.length<=teamSize(s))return 'Cần giữ đủ quân';
    if(!demand(s,club,f))return 'Phủ không cần người này';
-   if(!settling&&q.price>Math.round(value(s,f)*bidCap(f)/100))return 'Vượt trần giá của phủ';
+   if(!settling&&q.price>Math.round(value(s,f)*offerCap(s,f,scouting(s,f),club)/100))return 'Vượt trần giá của phủ';
    if(!settling&&q.price>comparablePrice(s,f))return 'Chợ có người tương đương rẻ hơn';
    const fund=clubFund(s,club.id);
    if(fund.purchases>=RN.aiMaxPurchasesPerSeason||s.aiMarket.offers.some(o=>o.clubId===club.id))return 'Phủ đã có giao dịch';
@@ -2164,7 +2370,7 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
  }
  function skipSide(s){const info=sideInfo(s);assert(info,'Tuần này không có Lôi Đài');assert(!s.series&&!s.side,'Đã tham dự tuần này');s.side={id:'side:'+s.season+':'+s.week,kind:info.kind,skipped:true,receipt:{id:'side:'+s.season+':'+s.week,result:'Bỏ qua',reason:info.name+' · không phạt, không XP trận',reward:0,xp:[]}};s.history.unshift(clone(s.side.receipt))}
 
- function newGame(name='Long Vân',seed=307,options=null){const s={youth:{elapsed:0,offer:null},chieuHien:null,cardSchedule:19,tuyetHoc:1,xpCurve:3,schemaVersion:VERSION,rulesVersion:D.version,revision:0,rngState:seed||307,nextId:1,name:name||'Long Vân',season:1,week:1,tier:4,silver:R.startingSilver,phase:'season',roster:[],lineup:[],market:[],facilities:{dt:1,tb:1,ldt:1,kb:1,tt:1,cho:1,vd:1,yt:1},academy:[null,null,null],edicts:{season:1,economy:null,military:null,decided:{economy:false,military:false},offers:{}},league:{points:0,wins:0,draws:0,losses:0},history:[],retired:[],lineages:{},receipts:{},series:null,summary:null,migration:null,progress:{bestTier:4,firstMatch:false},scout:null,aiMarket:{season:1,clubs:{},offers:[]},tinhThat:null,side:null,teaching:{},transferReceipts:[],onboarding:doneOnboarding(),coach:newCoach(false),quest:options?newQuest():null};s.phanXu=PX.moi(s);if(options){const st=FD.starters.find(x=>x.id===options.starter);assert(st,'Bộ khởi đầu không hợp lệ');
+ function newGame(name='Long Vân',seed=307,options=null){const s={youth:{elapsed:0,offer:null},chieuHien:null,cardSchedule:19,tuyetHoc:1,xpCurve:3,schemaVersion:VERSION,rulesVersion:D.version,revision:0,rngState:seed||307,nextId:1,name:name||'Long Vân',season:1,week:1,tier:4,silver:R.startingSilver,phase:'season',roster:[],lineup:[],market:[],facilities:{dt:1,tb:1,ldt:1,kb:1,tt:1,cho:1,vd:1,yt:1},academy:[null,null,null],edicts:{season:1,economy:null,military:null,decided:{economy:false,military:false},offers:{}},league:{points:0,wins:0,draws:0,losses:0},history:[],retired:[],lineages:{},receipts:{},series:null,summary:null,migration:null,progress:{bestTier:4,firstMatch:false},scout:null,aiMarket:{season:1,clubs:{},offers:[],listings:[],upper:{}},tinhThat:null,side:null,teaching:{},transferReceipts:[],onboarding:doneOnboarding(),coach:newCoach(false),quest:options?newQuest():null};s.phanXu=PX.moi(s);if(options){const st=FD.starters.find(x=>x.id===options.starter);assert(st,'Bộ khởi đầu không hợp lệ');
  const veteranIndex=st.xp.indexOf(Math.max(...st.xp)),v=FD.foundingVeteran;
  st.keys.forEach((k,i)=>{
   const options={quality:1,startXp:st.xp[i]};
@@ -2502,6 +2708,13 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   const fielded=s.roster.filter(f=>participation.get(f.id)&&!f.injury),average=fielded.length?fielded.reduce((v,f)=>v+fieldGain(f,participation.get(f.id)),0)/fielded.length:0,reserveShare=Math.min(1,D.config.inherited.facilities.reserveShares[s.facilities.dt-1]+(eco==='nuoi-quan-du-bi'?edictDef('economy','nuoi-quan-du-bi').benefitPoints:0));
   const xp=[],levelUps=[],injuries=[];for(const f of s.roster){if(f.travelId)continue;const count=participation.get(f.id)||0,lv0=level(f);let gain=count?fieldGain(f,count):academy.includes(f.id)?average*effects.meditationShare:average*reserveShare*(Object.hasOwn(s.vd.treasures,"nieucom")?1.1:1);const bonus=seasonTalentGain(f,count);
  if(count)gain*=bonus.field;else if(academy.includes(f.id))gain*=bonus.study;
+
+ // Sáu trận chính thức đủ điều kiện gần nhất của lần gia nhập này, kể cả qua mùa.
+ if(f.age<=23&&!f.injury&&(z.kind==='league'||z.kind==='cup')){
+  const h=f.scoutHistory??=[];
+  h.push({level:lv0,played:count>0});
+  if(h.length>AO.scouting.window)h.shift();
+ }
  if(f.injury)gain=0;const xpBefore=f.xp;
  if(gain&&!count&&!academy.includes(f.id)&&level(f)<60){
   const cfg=C.xp.reserveTraining,training=gain*cfg.fraction;
@@ -2524,7 +2737,7 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   s.silver+=reward+tickets;
   if(z.kind==='league'){s.league.points+=win?3:draw?1:0;s.league.wins+=win?1:0;s.league.draws+=draw?1:0;s.league.losses+=!win&&!draw?1:0}else if(z.kind==='cup'&&!win)s.cupEliminated=true;PX.sauTran(s,z,participation,win?'thang':draw?'hoa':'thua');if(!side)saveFixtureResult(s,z);s.progress.firstMatch=true;if(s.onboarding)s.onboarding.rookies=[];z.settled=true;z.receipt={id:z.id,kind:z.kind,result:win?'Thắng':draw?'Hòa':'Thua',reason:z.decision.reason,reward,fee:side&&!s.side.cup.winners.length?s.side.fee:0,tickets,xp,levelUps,injuries,wins:z.decision.wins,games:n};z.receipt.replacements=replaceInjured(s);s.history.unshift(clone(z.receipt));if(side)sideAfter(s,win);s.history=s.history.slice(0,80);if(s.coach&&!s.coach.ended&&z.kind==='league'&&(s.season!==CO.season||leagueRound(s)>=CO.guidedSeries))s.coach.ended=true}
 
- function closeWeek(s,prev){assert(!s.chieuHien||s.chieuHien.stage==='done','Hãy hoàn tất Đại Hội Chiêu Hiền trước khi sang tuần');s.chieuHien=null;assert(!VD.pending(s),'Cần nghe chuyện Vân Du trước');s.vd.guests=s.vd.guests.filter(g=>g.khe);assert(s.phase==='season','Đang nghỉ mùa');const ek=event(s).kind;assert(ek==='rest'||(['duel','trio'].includes(ek)?!!s.side?.receipt:s.series?.settled),'Phải hoàn tất cuộc đấu');finishOtherFixtures(s);settleAdvertising(s);aiWeekly(s);aiShop(s);const w=totalWage(s),broadcast=Math.round((R.income.broadcastByTier[s.tier])*(null==='mo-hoi-vo-phu'?1-edictDef('economy','mo-hoi-vo-phu').penaltyRate:null==='tich-bac-duong-phu'?1+edictDef('economy','tich-bac-duong-phu').benefitRate:1));s.silver+=broadcast-w;for(const f of s.roster){if(f.travelId)continue;if(!s.side?.out?.includes(f.id)&&!s.series?.results?.some(g=>g.units.some(u=>u.side===0&&u.fighterId===f.id)))adjustForm(f,extra.restRecovery,facilityEffects(s));if(f.injury&&f.incurredWeek!==s.week)f.injury=Math.max(0,f.injury-1);else if(!f.injury)grantXp(s,f,C.xp.healthyWeek)}for(const c of s.competition.clubs)if(c.id!=='player')for(const f of c.roster)if(f.injury&&f.incurredWeek!==s.week)f.injury=Math.max(0,f.injury-1);
+ function closeWeek(s,prev){assert(!s.chieuHien||s.chieuHien.stage==='done','Hãy hoàn tất Đại Hội Chiêu Hiền trước khi sang tuần');s.chieuHien=null;assert(!VD.pending(s),'Cần nghe chuyện Vân Du trước');s.vd.guests=s.vd.guests.filter(g=>g.khe);assert(s.phase==='season','Đang nghỉ mùa');const ek=event(s).kind;assert(ek==='rest'||(['duel','trio'].includes(ek)?!!s.side?.receipt:s.series?.settled),'Phải hoàn tất cuộc đấu');finishOtherFixtures(s);settleAdvertising(s);aiWeekly(s);aiShop(s);const w=chargeWages(s),broadcast=Math.round((R.income.broadcastByTier[s.tier])*(null==='mo-hoi-vo-phu'?1-edictDef('economy','mo-hoi-vo-phu').penaltyRate:null==='tich-bac-duong-phu'?1+edictDef('economy','tich-bac-duong-phu').benefitRate:1));s.silver+=broadcast-w;for(const f of s.roster){if(f.travelId)continue;if(!s.side?.out?.includes(f.id)&&!s.series?.results?.some(g=>g.units.some(u=>u.side===0&&u.fighterId===f.id)))adjustForm(f,extra.restRecovery,facilityEffects(s));if(f.injury&&f.incurredWeek!==s.week)f.injury=Math.max(0,f.injury-1);else if(!f.injury)grantXp(s,f,C.xp.healthyWeek)}for(const c of s.competition.clubs)if(c.id!=='player')for(const f of c.roster)if(f.injury&&f.incurredWeek!==s.week)f.injury=Math.max(0,f.injury-1);
  trainReserves(s);
  trainYouth(s,true);
  PX.hetTuan(s);
@@ -2586,7 +2799,7 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   for(const [level,kind]of Object.entries(D.config.proposed.cards.milestones))if(+level>from&&+level<=BQLevel(f)&&!f.choices[level])f.choices[level]=makeChoice(s,f,+level,kind);
   beforeInheritance.delete(f.id);
  }
- l.receipt={recipientId:f.id,xp:received};const retired=s.retired.find(g=>String(g.id)===String(l.teacherId));if(retired)retired.inheritedTo={...l.receipt,recipientName:f.name,card:cardName(l.options[l.plan.index])}}s.lastTransition={id:t.id,wage:p.wageAfter,retired:t.retireIds,newIds:t.candidates.filter(c=>c.accepted).map(c=>c.f.id),legacies:clone(t.legacies)};s.lastSeasonStandings=standings(s);s.season++;if(s.vd.scarfSeason<=s.season){s.vd.treasures.khando=null;delete s.vd.scarfSeason};s.tier=t.nextTier;if(domestic)s.quocTuyen5=true;else delete s.quocTuyen5;s.progress.bestTier=Math.min(s.progress.bestTier,s.tier);s.aiMarket={season:s.season,clubs:{},offers:[]};s.teaching={};s.week=1;s.phase='season';s.summary=null;s.league={points:0,wins:0,draws:0,losses:0};s.cupEliminated=false;for(const f of s.roster){f.seasonApps=0;f.form=0}initEdicts(s);autoLine(s);competition(s);for(const c of s.competition?.clubs||[])if(c.id!=='player')for(const f of c.roster||[])f.form=0;refreshMarket(s);generateOffers(s);assert(totalWage(s)===p.wageAfter,'Lương thực nhận khác dự toán')}const BQLevel=level;
+ l.receipt={recipientId:f.id,xp:received};const retired=s.retired.find(g=>String(g.id)===String(l.teacherId));if(retired)retired.inheritedTo={...l.receipt,recipientName:f.name,card:cardName(l.options[l.plan.index])}}s.lastTransition={id:t.id,wage:p.wageAfter,retired:t.retireIds,newIds:t.candidates.filter(c=>c.accepted).map(c=>c.f.id),legacies:clone(t.legacies)};s.lastSeasonStandings=standings(s);const promoted=t.nextTier===s.tier-1?s.aiMarket.upper:null;s.season++;if(s.vd.scarfSeason<=s.season){s.vd.treasures.khando=null;delete s.vd.scarfSeason};s.tier=t.nextTier;if(domestic)s.quocTuyen5=true;else delete s.quocTuyen5;s.progress.bestTier=Math.min(s.progress.bestTier,s.tier);s.aiMarket={season:s.season,clubs:{},offers:[],listings:[],upper:{}};s.teaching={};s.week=1;s.phase='season';s.summary=null;s.league={points:0,wins:0,draws:0,losses:0};s.cupEliminated=false;for(const f of s.roster){f.seasonApps=0;f.form=0}initEdicts(s);autoLine(s);competition(s);if(promoted)bringRecruits(s,promoted);for(const c of s.competition?.clubs||[])if(c.id!=='player')for(const f of c.roster||[])f.form=0;refreshMarket(s);generateOffers(s);assert(totalWage(s)===p.wageAfter,'Lương thực nhận khác dự toán')}const BQLevel=level;
  function cardsOk(f){assert(f?.face===undefined||Number.isInteger(f.face)&&f.face>=1&&f.face<=FACE_COUNT,'Số khuôn mặt không hợp lệ');assert(f.form==null||Number.isFinite(f.form)&&Math.abs(f.form)<=extra.formLimit,'Phong độ không hợp lệ');assert(TRAIT_KEYS.every(k=>f[k]==null||Number.isInteger(f[k])&&f[k]>=1&&f[k]<=5),'Thể trạng/Tâm lý không hợp lệ');if(f?.baseDelta)assert(Object.entries(f.baseDelta).every(([k,v])=>Object.hasOwn(labels,k)&&Number.isInteger(v)&&Math.abs(v)<=policy.baseSpreadPercent),'Chỉ số gốc không hợp lệ');if(f?.careerKills!==undefined)assert(Number.isSafeInteger(f.careerKills)&&f.careerKills>=0,'Số mạng hạ không hợp lệ');if(!f||typeof f!=='object'||f.statCards===undefined)return;assert(Array.isArray(f.statCards),'Thẻ chỉ số không hợp lệ');for(const c of f.statCards)assert(c&&typeof c==='object'&&!Array.isArray(c)&&typeof c.stat==='string'&&Number.isFinite(c.value)&&(c.flat===undefined||typeof c.flat==='boolean'),'Thẻ chỉ số save hỏng')}
  // Bản lưu nhập từ tệp có thể do người khác gửi: đổi ký tự mã HTML sang ký tự nhìn giống, để tên không chạy thành mã.
  const CHU_LANH={'<':'‹','>':'›','"':'”',"'":'’','`':'‘','&':'＆'};
@@ -2631,6 +2844,32 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   return s;
  }
  function validate(s){ensure(s);chValidate(s);
+ assert(Number.isSafeInteger(s.paidRefreshes)&&s.paidRefreshes>=0,'Save hỏng số liệu');
+ if(Array.isArray(s.market)&&s.facilities){
+  const ids=new Set();
+  for(const o of s.market)if(o?.hold){
+   const {price,deposit,until}=o.hold;
+   assert(Number.isSafeInteger(price)&&price>=1&&deposit===Math.max(1,Math.round(price*terms.depositPercent/100))&&
+    Number.isSafeInteger(until)&&until>=marketWeek(s)&&until<=marketWeek(s)+holdTerms(s).weeks&&
+    !ids.has(o.id)&&!s.roster.some(f=>f.id===o.f.id),'Save hỏng số liệu');
+   ids.add(o.id);
+  }
+  assert(ids.size<=holdTerms(s).slots,'Save hỏng số liệu');
+ }
+ for(const f of s.roster||[])if(f?.acquisition?.wages!=null)
+  assert(Number.isSafeInteger(f.acquisition.wages)&&f.acquisition.wages>=0,'Save hỏng số liệu');
+ const upper=s.aiMarket.upper??{},signed=new Set();
+ for(const [id,roster] of [...Object.entries(upper),...Object.entries(s.aiMarket.elite??{})]){
+  const recruit=roster?.[0];
+  assert(Array.isArray(roster)&&roster.length===1&&recruit?.id&&supported(recruit)&&
+   guestBuyers(s).some(c=>c.localId===id&&c.roster===roster)&&!signed.has(recruit.id)&&
+   !s.roster.some(f=>f.id===recruit.id)&&!s.competition.clubs.some(c=>c.roster?.some(f=>f.id===recruit.id)),'Save hỏng số liệu');
+  cardsOk(recruit);signed.add(recruit.id);
+ }
+ const listings=s.aiMarket.listings??[];
+ assert(Array.isArray(listings)&&new Set(listings.map(l=>l.fid)).size===listings.length&&listings.every(l=>
+  Number.isSafeInteger(l.price)&&l.price>0&&Number.isInteger(l.start)&&Number.isInteger(l.until)&&
+  l.start>=1&&l.start<=l.until&&l.until<=20&&l.until-l.start<=2&&s.roster.some(f=>f.id===l.fid)),'Save hỏng số liệu');
  const y=s.youth,o=y?.offer;
  assert(Number.isInteger(y?.elapsed)&&y.elapsed>=0&&y.elapsed<YOUTH.weeks[s.facilities.ldt-1]&&
   (o===null||Number.isInteger(o?.left)&&o.left>0&&o.left<=YOUTH.decisionWeeks&&o.f?.id&&supported(o.f)&&
@@ -2698,7 +2937,10 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
  function command(state,action){const s=ensure(clone(state));assert(!/^(tieu-an|phu-chu|gift):/.test(String(action.id)),'Mã dành riêng cho truyện');if(action.id&&s.receipts[action.id])return s;assert(action.expectedRevision===undefined||action.expectedRevision===s.revision,'Dữ liệu đã thay đổi, tải lại trước khi xác nhận');const f=id=>s.roster.find(f=>f.id===id);if(['sell','teach','teach-preview','place','personal-tactic'].includes(action.type))for(const id of [action.fid,action.teacherId,action.recipientId])assert(!f(id)?.travelId,'Người đang đi Vân Du');
  assert(!sideOpen(s)||SIDE_ACTIONS.includes(action.type),'Đánh xong Lôi Đài rồi mới làm việc khác');
  if(VD.pending(s))assert(action.type==='van-du'||action.type==='tieu-an'||action.type==='phu-chu-skip','Cần nghe chuyện Vân Du trước');
- switch(action.type){case'youth':decideYouth(s,action);break;case'gift-code':redeemGift(s,action.code);break;case'chieu-hien':chCommand(s,action);break;case'van-du':{const rng=s.rngState;s.rngState=VD.pending(s)?.seed||s.vd.rngState;VD.handle(s,action);s.rngState=rng;PX.sauVanDu(s,state);break}case'auto':assert(!s.series?.pending,'Hoàn tất ván trước khi xếp lại đội');autoLine(s);break;case'lineup':assert(!s.series?.pending,'Đang có ván chưa xong');assert((action.ids.length===teamSize(s)||(action.allowPartial===true&&action.ids.length>0&&action.ids.length<teamSize(s)))&&new Set(action.ids).size===action.ids.length,'Đội hình sai số người hoặc trùng đấu sĩ');assert(!action.ids.some(id=>f(id)?.injury>0),'Người bị thương chưa thể vào đội ra sân, chờ khỏi hẳn');assert(action.ids.every(id=>f(id)&&supported(f(id))&&!f(id).travelId&&!f(id).injury),'Người chưa thể ra sân');s.lineup=action.ids.slice();break;case'edict':throw Error('Chiếu chỉ đã bỏ khỏi game');case'buy':{assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi tuyển');assert(tradingOpen(s),'Mua bán mở sau trận đầu tiên');const offer=s.market.find(o=>o.id===action.offerId),q=quote(s,offer);assert(q.space>0,'Đội đã đầy');assert(s.silver>=q.purchaseCost,'Không đủ bạc');s.silver-=q.purchaseCost;signFighter(s,q.candidate,q.purchaseCost,s.phase==='off'?s.season+1:s.season,s.phase==='off'?1:s.week);s.roster.push(q.candidate);s.market=s.market.filter(o=>o!==offer);break}case'sell':{assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi bán');assert(tradingOpen(s),'Mua bán mở sau trận đầu tiên');const a=f(action.fid);assert(a,'Người không còn');assert(!saleWait(s,a),saleWaitText(s,a));assert(!s.summary?.retireIds.includes(a.id),'Người này đã chốt giải nghệ; giữ thêm trước nếu muốn bán');if(a.inherited?.lineage?.id)s.lineages[a.inherited.lineage.id]={ownerType:'sold',ownerId:a.id};assert(s.roster.length>teamSize(s),'Không bán dưới số quân tối thiểu');const price=sellPrice(s,a);assert(price>0&&(action.expectedPrice==null||action.expectedPrice===price),'Giá bán đã thay đổi');s.silver+=price;s.roster=s.roster.filter(g=>g!==a);s.lineup=s.lineup.filter(id=>id!==a.id);if(s.tinhThat===a.id)s.tinhThat=null;s.aiMarket.offers=s.aiMarket.offers.filter(o=>o.fighterId!==a.id);delete s.teaching[a.id];if(s.summary){s.summary.wageBefore=state.summary.wageBefore;}if(s.summary)for(const l of s.summary.legacies)if(l.plan?.recipientId===a.id)l.plan=null;break}case'upgrade':{assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi nâng cơ sở');const k=action.key;assert(buildings.includes(k),'Cơ sở không hợp lệ');const l=s.facilities[k];assert(l<5,'Cơ sở đã tối đa');assert(l<facilityCap(s,k),'Chưa có quyền nâng lên cấp '+(l+1)+' (tiến trình mở khóa)');const cost=D.config.inherited.facilities.upgradeCosts[k][l-1];assert(s.silver>=cost,'Không đủ bạc');s.silver-=cost;s.facilities[k]++;if(k==='ldt')trainYouth(s,false);break}case'choice':{const a=f(action.fid),c=a?.choices[action.level];assert(c&&c.selected===null&&c.options[action.index],'Lựa chọn không còn');const o=c.options[action.index];if(o.type==='stat')a.statCards.push(clone(o));else {
+ switch(action.type){case'youth':decideYouth(s,action);break;case'gift-code':redeemGift(s,action.code);break;case'chieu-hien':chCommand(s,action);break;case'van-du':{const rng=s.rngState;s.rngState=VD.pending(s)?.seed||s.vd.rngState;VD.handle(s,action);s.rngState=rng;PX.sauVanDu(s,state);break}case'auto':assert(!s.series?.pending,'Hoàn tất ván trước khi xếp lại đội');autoLine(s);break;case'lineup':assert(!s.series?.pending,'Đang có ván chưa xong');assert((action.ids.length===teamSize(s)||(action.allowPartial===true&&action.ids.length>0&&action.ids.length<teamSize(s)))&&new Set(action.ids).size===action.ids.length,'Đội hình sai số người hoặc trùng đấu sĩ');assert(!action.ids.some(id=>f(id)?.injury>0),'Người bị thương chưa thể vào đội ra sân, chờ khỏi hẳn');assert(action.ids.every(id=>f(id)&&supported(f(id))&&!f(id).travelId&&!f(id).injury),'Người chưa thể ra sân');s.lineup=action.ids.slice();break;case'edict':throw Error('Chiếu chỉ đã bỏ khỏi game');case'buy':{assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi tuyển');assert(tradingOpen(s),'Mua bán mở sau trận đầu tiên');const offer=s.market.find(o=>o.id===action.offerId),q=quote(s,offer);assert(q.space>0,'Đội đã đầy');assert(s.silver>=q.purchaseCost,'Không đủ bạc');s.silver-=q.purchaseCost;signFighter(s,q.candidate,q.price,s.phase==='off'?s.season+1:s.season,s.phase==='off'?1:s.week);s.roster.push(q.candidate);s.market=s.market.filter(o=>o!==offer);break}case'sell':{assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi bán');assert(tradingOpen(s),'Mua bán mở sau trận đầu tiên');const a=f(action.fid);assert(a,'Người không còn');assert(!saleWait(s,a),saleWaitText(s,a));assert(!s.summary?.retireIds.includes(a.id),'Người này đã chốt giải nghệ; giữ thêm trước nếu muốn bán');if(a.inherited?.lineage?.id)s.lineages[a.inherited.lineage.id]={ownerType:'sold',ownerId:a.id};assert(s.roster.length>teamSize(s),'Không bán dưới số quân tối thiểu');const price=sellPrice(s,a);assert(price>0&&(action.expectedPrice==null||action.expectedPrice===price),'Giá bán đã thay đổi');const gross=Math.max(1,Math.round(value(s,a)*marketRules.quick));
+ s.transferReceipts.push({id:'quick:'+s.revision,fighterId:a.id,fighterName:a.name,clubId:null,price,gross,fee:gross-price,
+  balance:transferBalance(s,a,price),season:s.season,week:s.week,direction:'out'});
+ s.silver+=price;s.roster=s.roster.filter(g=>g!==a);s.lineup=s.lineup.filter(id=>id!==a.id);if(s.tinhThat===a.id)s.tinhThat=null;s.aiMarket.offers=s.aiMarket.offers.filter(o=>o.fighterId!==a.id);delete s.teaching[a.id];if(s.summary){s.summary.wageBefore=state.summary.wageBefore;}if(s.summary)for(const l of s.summary.legacies)if(l.plan?.recipientId===a.id)l.plan=null;break}case'upgrade':{assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước khi nâng cơ sở');const k=action.key;assert(buildings.includes(k),'Cơ sở không hợp lệ');const l=s.facilities[k];assert(l<5,'Cơ sở đã tối đa');assert(l<facilityCap(s,k),'Chưa có quyền nâng lên cấp '+(l+1)+' (tiến trình mở khóa)');const cost=D.config.inherited.facilities.upgradeCosts[k][l-1];assert(s.silver>=cost,'Không đủ bạc');s.silver-=cost;s.facilities[k]++;if(k==='ldt')trainYouth(s,false);break}case'choice':{const a=f(action.fid),c=a?.choices[action.level];assert(c&&c.selected===null&&c.options[action.index],'Lựa chọn không còn');const o=c.options[action.index];if(o.type==='stat')a.statCards.push(clone(o));else {
   assert((a.upgrades[o.id]||0)+1===o.rank,'Bậc thẻ không hợp lệ');
   a.upgrades[o.id]=o.rank;
   const card=cardOf(a,o.id);
@@ -2758,6 +3000,7 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
  assert([4,5].includes(action.min)&&(!action.role||Object.hasOwn(roles,action.role)),'Bộ lọc không hợp lệ');
  s.scoutAlert={enabled:!!action.enabled,min:action.min,role:action.role||''};break}
  case'rescue':assert(canRescue(s),'Quân sư chỉ giúp một lần, khi bạc xuống âm');s.rescued=true;s.silver+=RESCUE;break;
+ case'market-hold':holdOffer(s,action);break;
  case'market-refresh':{
   assert(s.phase==='season'&&(!s.series||s.series.settled),'Hoàn tất cuộc đấu trước');
   if(action.ticket!==undefined){
@@ -2767,12 +3010,15 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
    s.vd.items[k]--
    refreshMarket(s,true,k==='chieuhien')
   }else{
-   assert(s.silver>=extra.refreshCost,'Không đủ bạc làm mới Chợ')
-   s.silver-=extra.refreshCost
+   const fee=refreshFee(s)
+   assert(action.expectedPrice==null||action.expectedPrice===fee,'Báo giá đã thay đổi')
+   assert(s.silver>=fee,'Không đủ bạc làm mới Chợ')
+   s.silver-=fee
+   s.paidRefreshes++
    refreshMarket(s,true)
   }
   break;
- }case'league-counter':acceptCounter(s,action);break;case'league-bid':case'league-sale':queueDeal(s,action);break;case'scout-order':{const P=RN.paidScout;assert(s.phase==='season','Tìm người làm trong mùa giải');assert(!s.scoutOrder,'Đã có lệnh tìm người đang chờ');assert(Object.values(U).some(u=>u.roleId===action.role),'Vai không hợp lệ');assert(s.silver>=P.silverCost,'Cần '+P.silverCost+' bạc');s.silver-=P.silverCost;s.scoutOrder={role:action.role,season:s.season,week:s.week,cost:P.silverCost};break}case'ai-offer':{assert(s.phase==='season','Đề nghị đã hết hạn');assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước');const o=s.aiMarket.offers.find(o=>o.id===action.offerId);assert(o&&o.season===s.season&&o.expiresWeek>=s.week,'Đề nghị không còn');s.aiMarket.offeredWeek=s.week;s.aiMarket.offers=s.aiMarket.offers.filter(x=>x!==o);if(action.accept){const person=f(o.fighterId);assert(person&&wage(s,person)<=RN.aiWageLimitWinFraction*winOf(s),'Vượt trần lương của phủ mua');transferToAi(s,o,action.expectedPrice)}else{(s.aiMarket.declined??={})[o.fighterId]=s.week}break}case'teach-preview':assert(s.phase==='season','Đang nghỉ mùa');teachOffer(s,action.teacherId);break;case'teach':teach(s,action);break;case'tinh-that':{
+ }case'sale-list':case'sale-unlist':listSale(s,action);break;case'league-counter':acceptCounter(s,action);break;case'league-bid':case'league-sale':queueDeal(s,action);break;case'scout-order':{const P=RN.paidScout;assert(s.phase==='season','Tìm người làm trong mùa giải');assert(!s.scoutOrder,'Đã có lệnh tìm người đang chờ');assert(Object.values(U).some(u=>u.roleId===action.role),'Vai không hợp lệ');assert(s.silver>=P.silverCost,'Cần '+P.silverCost+' bạc');s.silver-=P.silverCost;s.scoutOrder={role:action.role,season:s.season,week:s.week,cost:P.silverCost};break}case'ai-offer':{assert(s.phase==='season','Đề nghị đã hết hạn');assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước');const o=s.aiMarket.offers.find(o=>o.id===action.offerId);assert(o&&o.season===s.season&&o.expiresWeek>=s.week,'Đề nghị không còn');s.aiMarket.offeredWeek=s.week;s.aiMarket.offers=s.aiMarket.offers.filter(x=>x!==o);if(action.accept){const person=f(o.fighterId);assert(person,'Người không còn');transferToAi(s,o,action.expectedPrice)}else{(s.aiMarket.declined??={})[o.fighterId]=s.week}break}case'teach-preview':assert(s.phase==='season','Đang nghỉ mùa');teachOffer(s,action.teacherId);break;case'teach':teach(s,action);break;case'tinh-that':{
   assert(!s.series||s.series.settled,'Hoàn tất cuộc đấu trước');
   const id=action.fid,slot=action.slot??(id===null?s.academy.indexOf(s.tinhThat):s.academy.indexOf(null));
   assert(Number.isInteger(slot)&&slot>=0&&slot<3,'Chọn một trong ba ô Tĩnh Thất');
@@ -2798,6 +3044,7 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
   const rng=s.rngState;generateOffers(s);s.rngState=rng
  }
  if(s.roster.length<=teamSize(s))s.aiMarket.offers=[];
+ cleanListings(s);
  PX.don(s);
  fillAcademy(s);
  const reserved=heldBids(s).length;
@@ -2807,7 +3054,7 @@ function initEdicts(s){s.edicts={season:s.season,economy:null,military:null,deci
  recordAction(s,state,action);
  questRun(s,state,action);
  s.revision++;if(action.id)s.receipts[action.id]={revision:s.revision};return validate(s)}
- function migrate(old){assert(old&&Array.isArray(old.roster),'Save trước không nhận diện được');assert(old.phase==='off'||(old.week||0)<18,'Save trước đang giữa chặng cúp cần bộ chuyển lịch riêng; bản gốc vẫn được giữ, chưa tự đổi tiến độ.');const s=newGame(old.name||'Long Vân',old.seed||307);s.roster=[];s.migration={source:'bq_save_v1',warnings:[],performedAtVersion:D.version};const thresholds=[0,4,10,18,28,40,54,70,90],convertXp=x=>{let lv=1;while(lv<9&&(x||0)>=thresholds[lv])lv++;const progress=lv<9?Math.max(0,Math.min(1,((x||0)-thresholds[lv-1])/(thresholds[lv]-thresholds[lv-1]))):0,target=1+(lv-1+progress)*59/8,low=Math.floor(target),part=target-low;return Math.min(xpAt(60),xpAt(low)+(low<60?part*(xpAt(low+1)-xpAt(low)):0))};for(const g of old.roster){const f=clone(g),mapped={kybinh:'tangnhan',voichien:'dovat'}[g.key]||g.key;const xp=convertXp(g.mx||0);const a={...f,id:String(g.id),key:mapped,name:g.name||'Người đã lưu',age:g.age||20,xp:Math.min(xpAt(60),xp),growth:{THE:ranks[g.gr?.hp??2],LUC:ranks[g.gr?.dmg??2],THU:ranks[g.gr?.def??2],TOC:ranks[g.gr?.spd??2]},talent:(g.tp||[]).find(id=>D.talents[id])||null,statCards:[],upgrades:clone(g.skillUpgrades||{}),choices:{},inherited:clone(g.inh||null),apps:g.apps||g.tot||0,seasonApps:g.apps||0,injury:g.inj||0,acquisition:{paid:g.priceAcquisition?.paid||0,baseline:0},retirement:g.retirement?{...g.retirement}:g.ret?{finalSeason:old.season+1,extended:false}:null,legacyData:clone(g)};if(!supported(a))s.migration.warnings.push('Giữ '+a.name+' trong đội; '+a.key+' chưa có bộ chiêu60.');for(const c of g.cards||[])if(c.t==='st'&&['hp','dmg','pow','armor','spd'].includes(c.k))a.statCards.push({type:'stat',stat:{dmg:'attack',pow:'skillBonus',spd:'attackRate'}[c.k]||c.k,value:c.v,flat:c.k==='armor'});else s.migration.warnings.push('Giữ thẻ cũ của '+a.name+' trong dữ liệu gốc, cần ánh xạ để dùng60.');for(const [l,kind]of Object.entries(D.config.proposed.cards.milestones))if(+l<=level(a))a.choices[l]={id:a.id+':'+l,level:+l,kind,options:[],selected:'legacy-preserved'};s.roster.push(a)}s.nextId=Math.max(old.nid||1,...s.roster.map(f=>parseInt(f.id.replace(/^f/,''),10)||0))+1;s.silver=Number.isFinite(old.silver)?old.silver:600;s.season=Math.max(1,old.season||1);s.tier=Math.min(4,Math.max(1,old.tier||4));s.week=Math.min(20,Math.max(1,old.week||1));s.facilities={dt:old.fac?.dt||1,tb:old.fac?.tb||1,ldt:old.fac?.ldt||1,kb:old.fac?.kb||1};s.retired=clone(old.retiredFighters||[]);s.lineages=clone(old.lineages||{});s.migration.legacyEnvelope=clone(old);s.migration.warnings.push('Lịch đang dở được tiếp nhận ở tuần hiện tại; kết quả cũ giữ trong bản gốc. Chiếu mùa cũ không tự đổi thành chiếu trọn mùa.');initEdicts(s);if(s.week>1)s.edicts.decided={economy:true,military:true};autoLine(s);const kept=Object.values(old.line||{}).map(String).filter(id=>s.roster.some(f=>f.id===id&&supported(f)&&!f.travelId&&!f.injury));if(kept.length>=teamSize(s))s.lineup=kept.slice(0,teamSize(s));competition(s);refreshMarket(s);s.aiMarket={season:s.season,clubs:{},offers:[]};beginManagement(s);if(old.phase==='off'){s.phase='off';s.week=20;const legacies=[];for(const l of old.legacy||[]){const options=(l.o||[]).filter(c=>c.t==='hr'&&C.heritage.cards[c.k]||c.t==='pk'&&D.talents[c.k]).map(clone);if(options.length){const donor=(old.retiredFighters||[]).find(f=>String(f.id)===String(l.donorId));legacies.push({teacherId:String(l.donorId??l.id),name:l.name||'Sư phụ đã lưu',teacherXp:convertXp(donor?.mx||0),options,plan:null,discarded:false})}if(options.length!==(l.o||[]).length){(s.migration.unmappedPendingLegacies??=[]).push(clone(l));s.migration.warnings.push('Di sản '+l.name+' có lựa chọn chưa ánh xạ60, đã giữ nguyên bản gốc để chuyển tiếp.')}}const candidates=[];for(let i=0;i<Math.max(0,s.facilities.ldt-1);i++){const f=newFighter(s,pick(s,Object.keys(U)),{age:18});candidates.push({id:'candidate:'+f.id,f,source:'Lò Đào Tạo',accepted:false,decision:null})}s.summary={id:'transition:'+s.season,wageBefore:totalWage(s),nextTier:s.tier,retireIds:[],candidates,legacies,award:0,discardConfirmed:false,committed:false};s.migration.warnings.push('Giữ nghỉ mùa và di sản hợp lệ đang chờ; không trả thưởng mùa thêm lần nữa.')}return validate(s)}
+ function migrate(old){assert(old&&Array.isArray(old.roster),'Save trước không nhận diện được');assert(old.phase==='off'||(old.week||0)<18,'Save trước đang giữa chặng cúp cần bộ chuyển lịch riêng; bản gốc vẫn được giữ, chưa tự đổi tiến độ.');const s=newGame(old.name||'Long Vân',old.seed||307);s.roster=[];s.migration={source:'bq_save_v1',warnings:[],performedAtVersion:D.version};const thresholds=[0,4,10,18,28,40,54,70,90],convertXp=x=>{let lv=1;while(lv<9&&(x||0)>=thresholds[lv])lv++;const progress=lv<9?Math.max(0,Math.min(1,((x||0)-thresholds[lv-1])/(thresholds[lv]-thresholds[lv-1]))):0,target=1+(lv-1+progress)*59/8,low=Math.floor(target),part=target-low;return Math.min(xpAt(60),xpAt(low)+(low<60?part*(xpAt(low+1)-xpAt(low)):0))};for(const g of old.roster){const f=clone(g),mapped={kybinh:'tangnhan',voichien:'dovat'}[g.key]||g.key;const xp=convertXp(g.mx||0);const a={...f,id:String(g.id),key:mapped,name:g.name||'Người đã lưu',age:g.age||20,xp:Math.min(xpAt(60),xp),growth:{THE:ranks[g.gr?.hp??2],LUC:ranks[g.gr?.dmg??2],THU:ranks[g.gr?.def??2],TOC:ranks[g.gr?.spd??2]},talent:(g.tp||[]).find(id=>D.talents[id])||null,statCards:[],upgrades:clone(g.skillUpgrades||{}),choices:{},inherited:clone(g.inh||null),apps:g.apps||g.tot||0,seasonApps:g.apps||0,injury:g.inj||0,acquisition:{paid:g.priceAcquisition?.paid||0,baseline:0},retirement:g.retirement?{...g.retirement}:g.ret?{finalSeason:old.season+1,extended:false}:null,legacyData:clone(g)};if(!supported(a))s.migration.warnings.push('Giữ '+a.name+' trong đội; '+a.key+' chưa có bộ chiêu60.');for(const c of g.cards||[])if(c.t==='st'&&['hp','dmg','pow','armor','spd'].includes(c.k))a.statCards.push({type:'stat',stat:{dmg:'attack',pow:'skillBonus',spd:'attackRate'}[c.k]||c.k,value:c.v,flat:c.k==='armor'});else s.migration.warnings.push('Giữ thẻ cũ của '+a.name+' trong dữ liệu gốc, cần ánh xạ để dùng60.');for(const [l,kind]of Object.entries(D.config.proposed.cards.milestones))if(+l<=level(a))a.choices[l]={id:a.id+':'+l,level:+l,kind,options:[],selected:'legacy-preserved'};s.roster.push(a)}s.nextId=Math.max(old.nid||1,...s.roster.map(f=>parseInt(f.id.replace(/^f/,''),10)||0))+1;s.silver=Number.isFinite(old.silver)?old.silver:600;s.season=Math.max(1,old.season||1);s.tier=Math.min(4,Math.max(1,old.tier||4));s.week=Math.min(20,Math.max(1,old.week||1));s.facilities={dt:old.fac?.dt||1,tb:old.fac?.tb||1,ldt:old.fac?.ldt||1,kb:old.fac?.kb||1};s.retired=clone(old.retiredFighters||[]);s.lineages=clone(old.lineages||{});s.migration.legacyEnvelope=clone(old);s.migration.warnings.push('Lịch đang dở được tiếp nhận ở tuần hiện tại; kết quả cũ giữ trong bản gốc. Chiếu mùa cũ không tự đổi thành chiếu trọn mùa.');initEdicts(s);if(s.week>1)s.edicts.decided={economy:true,military:true};autoLine(s);const kept=Object.values(old.line||{}).map(String).filter(id=>s.roster.some(f=>f.id===id&&supported(f)&&!f.travelId&&!f.injury));if(kept.length>=teamSize(s))s.lineup=kept.slice(0,teamSize(s));competition(s);refreshMarket(s);s.aiMarket={season:s.season,clubs:{},offers:[],listings:[],upper:{}};beginManagement(s);if(old.phase==='off'){s.phase='off';s.week=20;const legacies=[];for(const l of old.legacy||[]){const options=(l.o||[]).filter(c=>c.t==='hr'&&C.heritage.cards[c.k]||c.t==='pk'&&D.talents[c.k]).map(clone);if(options.length){const donor=(old.retiredFighters||[]).find(f=>String(f.id)===String(l.donorId));legacies.push({teacherId:String(l.donorId??l.id),name:l.name||'Sư phụ đã lưu',teacherXp:convertXp(donor?.mx||0),options,plan:null,discarded:false})}if(options.length!==(l.o||[]).length){(s.migration.unmappedPendingLegacies??=[]).push(clone(l));s.migration.warnings.push('Di sản '+l.name+' có lựa chọn chưa ánh xạ60, đã giữ nguyên bản gốc để chuyển tiếp.')}}const candidates=[];for(let i=0;i<Math.max(0,s.facilities.ldt-1);i++){const f=newFighter(s,pick(s,Object.keys(U)),{age:18});candidates.push({id:'candidate:'+f.id,f,source:'Lò Đào Tạo',accepted:false,decision:null})}s.summary={id:'transition:'+s.season,wageBefore:totalWage(s),nextTier:s.tier,retireIds:[],candidates,legacies,award:0,discardConfirmed:false,committed:false};s.migration.warnings.push('Giữ nghỉ mùa và di sản hợp lệ đang chờ; không trả thưởng mùa thêm lần nữa.')}return validate(s)}
  function load(storage){try{const raw=storage.getItem(KEY);if(raw!==null){try{return{state:validate(JSON.parse(raw)),error:null}}catch(e){return{state:null,error:'Save60 chưa đọc được: '+e.message,raw}}}const legacy=storage.getItem('bq_save_v1');if(legacy!==null){try{if(storage.getItem('bq_save_before_60')===null)storage.setItem('bq_save_before_60',legacy);else if(storage.getItem('bq_save_before_60')!==legacy){let h=2166136261;for(let i=0;i<legacy.length;i++)h=Math.imul(h^legacy.charCodeAt(i),16777619);storage.setItem('bq_save_before_60_'+(h>>>0).toString(16),legacy)}const state=migrate(JSON.parse(legacy));storage.setItem(KEY,JSON.stringify(state));return{state,error:null,migrated:true}}catch(e){return{state:null,error:'Chưa chuyển được save trước: '+e.message,raw:legacy}}}return{state:null,error:null}}catch(e){return{state:null,error:'Trình duyệt không cho đọc/lưu dữ liệu: '+e.message}}}
  function persist(storage,before,after,options={}){const raw=storage.getItem(KEY);if(raw===null)assert(options&&options.allowCreate===true,'Không còn save hiện tại; tải lại để tránh ghi đè');else{const cur=validate(JSON.parse(raw)),b=validate(clone(before));assert(cur.revision===b.revision&&JSON.stringify(cur)===JSON.stringify(b),'Save đã đổi ở tab khác; tải lại để tránh ghi đè')}const out=validate(clone(after));assert(storage.getItem(KEY)===raw,'Save đã đổi trong lúc lưu; tải lại để tránh ghi đè');if(raw!==null&&JSON.parse(raw).xpCurve!==3){const key='bq_save_60_before_xp_curve_3';if(storage.getItem(key)===null)storage.setItem(key,raw);else if(storage.getItem(key)!==raw){let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);storage.setItem(key+'_'+(h>>>0).toString(16),raw)}assert(storage.getItem(KEY)===raw,'Save đã đổi trong lúc sao lưu; tải lại để tránh ghi đè')}if(raw!==null){const old=JSON.parse(raw);if((old.schemaVersion??1)<VERSION||old.rulesVersion!==D.version){/* Lần ghi đầu sau khi cập nhật game: giữ nguyên văn bản trước cập nhật (chỉ bản gần nhất). Đầy chỗ thì vẫn lưu, không chặn chơi. */try{storage.setItem(BACKUP_BEFORE_UPDATE,raw)}catch(e){}}}storage.setItem(KEY,JSON.stringify(out));return out}
  function replaceSave(storage,expectedRaw,next,backupKey){assert(typeof expectedRaw==='string'||expectedRaw===null,'Thiếu ảnh chụp save; tải lại trang');const cur=storage.getItem(KEY);assert(cur===expectedRaw,'Save đã đổi ở tab khác; tải lại để tránh ghi đè');const out=next===null?null:validate(clone(next));if(cur!==null){assert(typeof backupKey==='string'&&backupKey,'Thiếu khóa sao lưu');const old=storage.getItem(backupKey);if(old!==cur){/* Chỉ giữ bản gần nhất của từng thao tác. Không đụng vào kho cũ. */storage.setItem(backupKey,cur)}}assert(storage.getItem(KEY)===expectedRaw,'Save đã đổi ở tab khác; tải lại để tránh ghi đè');if(out===null)storage.removeItem(KEY);else storage.setItem(KEY,JSON.stringify(out));return out}
@@ -2909,7 +3156,7 @@ function recordAction(s,prev,action){
   if(r.tickets)logEntry(s,z.fixturePair[0]==='player'?'Vé sân nhà':'Vé sân khách',r.tickets);
  }else if(delta){
   const key=action.type==='chieu-hien'?'ch-'+action.op:action.type;
-  logEntry(s,({'gift-code':'Quà tặng · Giftcode',rescue:'Tiền tích góp của quân sư','market-refresh':'Làm mới Chợ',buy:'Phí ký',sell:'Bán đấu sĩ','league-bid':'Giữ bạc hỏi mua','league-counter':'Mua theo giá chốt','league-sale':'Chào bán cho phủ khác','ai-offer':'Bán cho phủ khác',upgrade:'Nâng '+({dt:'Doanh Trại',tb:'Thám Báo',kb:'Kho Phủ',ldt:'Lò Đào Tạo',tt:'Tĩnh Thất',cho:'Chợ',vd:'Võ Đường',yt:'Y Quán'})[action.key],
+  logEntry(s,({'gift-code':'Quà tặng · Giftcode',rescue:'Tiền tích góp của quân sư','market-refresh':'Làm mới Chợ','market-hold':'Đặt cọc Chợ',buy:'Phí ký',sell:'Bán đấu sĩ','league-bid':'Giữ bạc hỏi mua','league-counter':'Mua theo giá chốt','league-sale':'Chào bán cho phủ khác','ai-offer':'Bán cho phủ khác',upgrade:'Nâng '+({dt:'Doanh Trại',tb:'Thám Báo',kb:'Kho Phủ',ldt:'Lò Đào Tạo',tt:'Tĩnh Thất',cho:'Chợ',vd:'Võ Đường',yt:'Y Quán'})[action.key],
    'rookie-buy':'Ký tân binh','open-chest':'Rương lập phủ','quest-chest':'Rương nhập môn','scout-order':'Phí tìm người',reroll:'Đổi bộ thẻ',extend:'Giữ thêm một mùa','phan-xu':'Phân xử','side-enter':'Phí Lôi Đài','ch-enter':'Ghi danh Đại Hội Chiêu Hiền','ch-result':'Thưởng Đại Hội Chiêu Hiền','ch-sign':'Chiêu mộ tại Đại Hội'})[key]||(action.op==='muaCho'?'Mua ở Chợ Gò':action.type==='van-du'&&action.op==='use'?VD.supplies[action.item]?.name:'Giao dịch khác'),delta);
  }
  peopleEvents(s,prev,action);
@@ -2931,6 +3178,6 @@ function nextCard(f){
  if(!entry)return null;
  return {level:+entry[0],kind:entry[1],xp:Math.ceil(xpAt(+entry[0])-f.xp)};
 }
-return{YOUTH,youthBlock,rankGift,rankBonus,rankTiers,transferRate,aiOrders,CH_RULE,chAvailable,chRange,chOrder,chFoe,TEN_DAU_SI,faceGroups,FACE_COUNT,importSave,RESCUE,VD,PX,canRescue,talentFx,secondTalent,marketRules,marketFactors,serviceYears,canTeach,legacyXp,pendingRetirement,dealQuote,dealBlock,counterQuote,aiGross,clubFund,aiWorth,aiFacilities,traitTier,formRecovery:f=>Math.round(extra.restRecovery*TRAITS.mental.formGain[traitTier(f,'mental')-1]*10)/10,facilityEffects,canForfeit,baseCompare,personalBase,starRate,individualTable,scoutAlerts,potential,nextCard,unitCards,cardText,branchOf,D,MVP,KEY,BACKUP_BEFORE_UPDATE,VERSION,aiLine,aiReferenceLevel,aiPower,styleOf,careerOf,roles,clone,level,xpAt,role,supported,personal,resolved,effects,heritageFx,cardName,auras,auraFor,lineup,teamSize,capacity,wage,totalWage,value,quote,newGame,command,event,projection,validate,migrate,load,persist,replaceSave,aiOfferPrice,cupDecision,edictText,standings,lineCells,allowedBehaviors,TACTIC_PLANS,planNeed,planOpen,behaviorLevel,behaviorOpen,CRIT_BASE,sellPrice,saleWait,saleWaitText,chestFighter,facilityCap,unlocks,scoutResults,scoutMatch,aiBoard,aiNeeds,sideInfo,sideOpen,sideFoes,seedPairs,preseasonCells,teachOffer:(s,id)=>s.teaching?.[id]||null,ensure,lockedTabs,rookieQuote,onboarding:s=>s.onboarding,starterProof,starterUnlocks,grantStarters,foundClub,leagueRound,coachOpen,coachMark,questStep,questPrompt,questTip,questLine,questGain,foeCells:n=>clone(cellsBySize[n]||[])};
+return{YOUTH,youthBlock,listingInfo,rankGift,rankBonus,rankTiers,transferRate,aiOrders,CH_RULE,chAvailable,chRange,chOrder,chFoe,TEN_DAU_SI,faceGroups,FACE_COUNT,importSave,RESCUE,VD,PX,canRescue,talentFx,secondTalent,marketRules,marketFactors,serviceYears,canTeach,legacyXp,pendingRetirement,dealQuote,dealBlock,counterQuote,aiGross,clubFund,aiWorth,aiFacilities,traitTier,formRecovery:f=>Math.round(extra.restRecovery*TRAITS.mental.formGain[traitTier(f,'mental')-1]*10)/10,facilityEffects,canForfeit,baseCompare,personalBase,starRate,individualTable,scoutAlerts,potential,nextCard,unitCards,cardText,branchOf,D,MVP,KEY,BACKUP_BEFORE_UPDATE,VERSION,aiLine,aiReferenceLevel,aiPower,styleOf,careerOf,roles,clone,level,xpAt,role,supported,personal,resolved,effects,heritageFx,cardName,auras,auraFor,lineup,teamSize,capacity,wage,totalWage,value,quote,refreshFee,holdTerms,marketWeek,transferBalance,listingBalance,newGame,command,event,projection,validate,migrate,load,persist,replaceSave,aiOfferPrice,cupDecision,edictText,standings,lineCells,allowedBehaviors,TACTIC_PLANS,planNeed,planOpen,behaviorLevel,behaviorOpen,CRIT_BASE,sellPrice,saleWait,saleWaitText,chestFighter,facilityCap,unlocks,scoutResults,scoutMatch,aiBoard,aiNeeds,sideInfo,sideOpen,sideFoes,seedPairs,preseasonCells,teachOffer:(s,id)=>s.teaching?.[id]||null,ensure,lockedTabs,rookieQuote,onboarding:s=>s.onboarding,starterProof,starterUnlocks,grantStarters,foundClub,leagueRound,coachOpen,coachMark,questStep,questPrompt,questTip,questLine,questGain,foeCells:n=>clone(cellsBySize[n]||[])};
 })();
 if(typeof module!=='undefined')module.exports=globalThis.BQGame60;

@@ -279,9 +279,56 @@ function recruit(id){
  const p=stock().find(p=>p.id===id)
  if(p)dispatch({type:s.rookie?'rookie-buy':'buy',offerId:p.quote.offerId},'squad','Đã ký với '+p.name)
 }
-function runRefresh(ticket){clearFilters();order({type:'market-refresh',ticket},ticket?'Đã dùng '+GSKho.ten(ticket):'Chợ đã làm mới')}
+function runRefresh(ticket){clearFilters();order({type:'market-refresh',ticket,expectedPrice:ticket?undefined:refreshFee()},ticket?'Đã dùng '+GSKho.ten(ticket):'Chợ đã làm mới')}
 function removable(p){return !!p&&!p.source.travelId&&!dirty()&&!game.series?.pending&&(!game.series||game.series.settled)&&game.roster.length>target()}
-function sellOwn(id){dispatch({type:'sell',fid:fid(id)},'squad','Đã nhượng đấu sĩ')}
+function sellOwn(id,expectedPrice){dispatch({type:'sell',fid:fid(id),expectedPrice},'squad','Đã nhượng đấu sĩ')}
+function saleBoard(){
+ const items=game.roster.map((f,i)=>{
+  const {listing,reason}=Q.listingInfo(game,f)
+  const status=listing?'<b>Đang đăng bán</b><br>'+money(listing.price):reason?attr(reason):money(Q.value(game,f))
+  return {listed:!!listing,html:b(transferCard(f)+'<div>'+status+'</div>',listing||!reason?'editListing('+i+')':'','tradeRow')}
+ })
+ const body=note('Chọn đấu sĩ để đặt giá tối thiểu. Tối đa 3 phủ cùng hỏi mua. Bạn quyết định có bán hay không.')+
+  items.sort((a,b)=>b.listed-a.listed).map(item=>item.html).join('')
+ pop('Đăng bán đấu sĩ',body,act('Đề nghị hỏi mua','offers()')+closeButton(),'wide',offers)
+}
+function editListing(i){
+ const f=game.roster[i],{min,max,start,until,reason,listing}=Q.listingInfo(game,f)
+ const initial=Math.min(max,Math.max(min,listing?.price??Q.value(game,f)))
+ const period=(a,b)=>'<span>Tuần</span> '+a+(a===b?'':' – '+b)
+ const form=reason?note(attr(reason)):
+  row('Nhận giá từ các phủ',period(start,until))+
+  '<label class="priceControl"><b>Giá tối thiểu trước phí</b>'+
+  '<input id="saleAmount" type="number" inputmode="numeric" required min="'+min+'" max="'+max+'" value="'+initial+'" style="text-align:center;font:inherit;width:12em;padding:.3em">'+
+  '<input id="saleRange" type="range" min="'+min+'" max="'+max+'" value="'+initial+'" aria-label="Giá tối thiểu trước phí">'+
+  '<span><span>'+money(min)+'</span> – <span>'+money(max)+'</span></span></label>'+
+  '<div id="listPreview"></div>'+note('Tính theo tuần nhận giá đầu tiên. Giá mới chỉ áp dụng cho lời mời mới.')
+ pop('Đăng bán đấu sĩ',transferCard(f)+row('Thị giá',money(Q.value(game,f)))+
+  (listing?row('Đang đăng bán','<span>'+money(listing.price)+'</span> · '+period(listing.start,listing.until)):'')+form,
+  act('Quay lại','saleBoard()')+(listing?act('Gỡ tin','saveListing('+i+',true)'):'')+
+  (reason?'':primary(listing?'Cập nhật giá':'Đăng bán','saveListing('+i+',false)')),'',saleBoard)
+ if(reason)return
+ const amount=$('#saleAmount'),range=$('#saleRange')
+ const preview=()=>{
+  if(!amount.validity.valid){$('#listPreview').innerHTML='';return}
+  range.value=amount.value
+  const balance=Q.listingBalance(game,f,amount.valueAsNumber,start)
+  $('#listPreview').innerHTML=row('Thực nhận dự kiến',money(balance.net))+transferSummary(balance)
+ }
+ amount.oninput=preview
+ range.oninput=()=>{amount.value=range.value;preview()}
+ preview()
+}
+function saveListing(i,remove){
+ const f=game.roster[i],amount=$('#saleAmount')
+ if(!remove&&!amount.reportValidity())return
+ const a=remove?{type:'sale-unlist',fid:f.id}:{type:'sale-list',fid:f.id,price:amount.valueAsNumber}
+ if(dispatch(a,'market',remove?'Đã gỡ tin':'Đã đăng bán'))saleBoard()
+}
+function offerHouse(o){
+ const tier=['','Quốc tuyển','Trấn','Huyện'][o.upperTier]
+ return attr(o.clubName)+(tier?' · <span>'+tier+'</span>':'')
+}
 function offers(){
  const groups=new Map()
  game.aiMarket.offers.forEach((o,i)=>{
@@ -291,21 +338,31 @@ function offers(){
  const cards=[...groups].sort((a,b)=>b[1].length-a[1].length).map(([id,bids])=>{
   const f=game.roster.find(g=>g.id===id)
   const rows=bids.sort((a,b)=>b.gross-a.gross).map(({o,i,gross,net})=>
-   '<div class="line rule" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto"><div><b>'+attr(o.clubName)+(o.raisedBy?' ↑':'')+'</b>'+
+   '<div class="line rule" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto"><div><b>'+offerHouse(o)+(o.raisedBy?' ↑':'')+'</b>'+
    '<div>'+money(gross)+'</div></div>'+act('Từ chối','deal('+i+',false)')+
    green(gross===net?'Xem giao dịch':'Thực nhận '+money(net),'deal('+i+',true)')+'</div>').join('')
   return panel(transferCard(f)+row('Thị giá '+money(Q.value(game,f)),'Hạn trả lời · Tuần '+bids[0].o.expiresWeek)+rows,'buyerOffers')
  })
- pop('Đề nghị hỏi mua',cards.join('')||note('Chưa có phủ hỏi mua.'))
+ const sale=game.phase==='season'?green('<span>Đăng bán đấu sĩ</span>'+(game.aiMarket.listings?.length?' ('+game.aiMarket.listings.length+')':''),'saleBoard()'):''
+ const history=game.transferReceipts.some(r=>r.direction==='out'&&r.balance)?act('Đã bán','soldHistory()'):''
+ pop('Đề nghị hỏi mua',cards.join('')||note('Chưa có phủ hỏi mua.'),history+sale+closeButton())
+}
+function soldHistory(){
+ const sales=game.transferReceipts.filter(r=>r.direction==='out'&&r.balance).reverse()
+ pop('Đã bán',sales.map(r=>panel(
+  row(attr(r.fighterName),'<span>Mùa '+r.season+'</span> · <span>Tuần '+r.week+'</span>')+
+  row('Giá bán',money(r.gross))+(r.fee?row('Phí bán sớm',money(r.fee)):'')+
+  row('Thực nhận',money(r.price))+transferSummary(r.balance)
+ )).join(''),act('Quay lại','offers()')+closeButton())
 }
 function deal(i,accept){
  const o=game.aiMarket.offers[i],f=game.roster.find(g=>g.id===o.fighterId)
  const gross=Q.aiGross(game,o),net=Q.aiOfferPrice(game,o)
  const action={type:'ai-offer',offerId:o.id,expectedPrice:net,accept}
  ask((accept?'Nhượng ':'Từ chối đề nghị mua ')+attr(f.name)+'?',transferCard(f)+
-  row(attr(o.clubName),money(gross))+note(priceAdvice(f,gross))+
+  row(offerHouse(o),money(gross))+note(priceAdvice(f,gross))+
   (gross>net?row('Phí bán sớm',money(gross-net))+row('Thực nhận',money(net)):'')+
-  (accept?row('Bạc sau bán',money(silver()+net))+row('Lương sau bán',money(wage()-Q.wage(game,f))):''),
+  (accept?transferSummary(Q.transferBalance(game,f,net))+row('Bạc sau bán',money(silver()+net))+row('Lương sau bán',money(wage()-Q.wage(game,f))):''),
   accept?'Nhận bạc':'Từ chối',"dispatch("+JSON.stringify(action)+",'market')",offers)
 }
 function lesson(id){

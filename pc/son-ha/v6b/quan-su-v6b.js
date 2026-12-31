@@ -137,11 +137,11 @@ function advisorTopics(){
    points:[
     ['Doanh Trại','Tăng sức chứa đấu sĩ của phủ và tỷ lệ XP nhận cho dự bị thường (15% → 35%).'],
     ['Tĩnh Thất','Có 3 ô tu luyện cho dự bị nhận 80% → 160% XP trận (bật tự điền để không bỏ trống ô).'],
-    ['Võ Đường','Tăng thêm +5% → +20% XP trận cho đội hình ra sân.'],
+    ['Võ Đường','Cấp 2–5 tăng 8%, 16%, 24%, 32% XP trận cho đội hình ra sân.'],
     ['Y Quán','Giảm thời gian chấn thương (tới 50%) và giảm tụt phong độ sau trận (tới 25%).'],
     ['Chợ','Mỗi cấp Chợ tăng số người từ 6 lên tối đa 10 và tăng cơ hội gặp đấu sĩ có tiềm năng 4–5 sao.'],
     ['Thám Báo','Cấp 2 lộ Thể trạng/Tâm lý ở Chợ, cấp 3 lộ Thiên phú, cấp 4 soi đội địch & báo nhân tài; cử tìm thêm 5 người theo vai.'],
-    ['Lò Đào Tạo','Đã từ chối đấu sĩ'],
+    ['Lò Đào Tạo','Đấu sĩ từ Lò và rương cuối mùa cần ở phủ đủ 20 tuần mới được bán.'],
     ['Kho Phủ',(window.gsLocale?.text('Vé sân nhà') || 'Vé sân nhà')+' · '+Q.D.config.proposed.management60Runtime.income.homeTicketMultipliers.map(n=>'×'+n).join(' → ')]
    ]},
   {group:'Cơ sở & Kinh tế',title:'Chợ, Thám Báo & Chuyển nhượng',

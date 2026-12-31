@@ -25,8 +25,12 @@ function benefits(state,key,current,next){const Q=BQGame60,rules=Q.D.config.prop
       ];
     }
     if (key === 'tt') return [`XP cho 3 dự bị được chọn · ${change('meditationShare')}`];
-    if (key === 'cho') return [`Ứng viên mỗi lần làm mới · ${progression(from.offers, to.offers)}`,
-      `Tiềm năng từ 4 sao · ${progression(percent(from.marketFour+from.marketFive),percent(to.marketFour+to.marketFive))}`];
+    if (key === 'cho') {
+      const holds=level=>{const {slots,weeks}=Q.holdTerms(state,level);return slots+' × '+weeks};
+      return [`Ứng viên mỗi lần làm mới · ${progression(from.offers, to.offers)}`,
+      `Tiềm năng từ 4 sao · ${progression(percent(from.marketFour+from.marketFive),percent(to.marketFour+to.marketFive))}`,
+      'Giữ người · số suất × số tuần ·'+' '+progression(holds(current),holds(next))];
+    }
     if (key === 'vd') return [`XP trận đấu tăng thêm · ${change('matchBonus')}`, 'Cấp 5 mở Tái sinh (sắp ra mắt)'];
     if (key === 'yt') return [
       `Cơ hội bớt 1 tuần chấn thương · ${progression(percent(Math.min(1,2*from.injuryReduction)), percent(Math.min(1,2*to.injuryReduction)))}`,

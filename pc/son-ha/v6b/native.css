@@ -41,3 +41,16 @@
 #game .workshop button.hasNotice::before{right:.55em;top:.55em}
 .youthProgress{display:grid;gap:.42em;color:var(--ngoc)}
 .youthProgress progress{width:100%;height:.65em;accent-color:var(--ngoc)}
+/* Chợ: số đã chi và phần thực nhận sau phí. */
+.holdTag,.heldInfo b{color:var(--tot)}
+.marketBio .heldInfo{border-top:1px solid var(--dong)}
+#popup .tradeBalance{background:#ae812c0e;border-block:1px solid #a678404a;padding:.52em .6em;font-variant-numeric:tabular-nums}
+.tradeCosts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
+.tradeCosts>div{display:grid;gap:.14em}
+.tradeCosts>div:last-child{text-align:right}
+.tradeCosts>div:nth-child(2){text-align:center}
+.tradeBalance small{font-size:.86em;color:var(--muc-nhat,#6f532e)}
+.tradeBalance>small{display:block;margin-top:.3em;text-align:right}
+.tradeResult{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25em;margin-top:.35em;border-top:1px solid #a678404a;padding-top:.35em}
+.tradeResult.earned strong{color:var(--tot)}
+.tradeResult.lost strong{color:var(--son)}
