@@ -2076,7 +2076,13 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
  }
  function generateOffers(s){
   if(s.phase!=='season')return;
-  const market=s.aiMarket,offers=market.offers=market.offers.filter(o=>o.season===s.season&&o.expiresWeek>=s.week);
+  const market=s.aiMarket;
+  // Save cũ có thể còn lời tự phát. Tính từ tuần gửi, kể cả khi đã từ chối hoặc bán.
+  if(market.lastAutoOfferWeek==null){
+   const last=Math.max(0,...market.offers.filter(o=>o.season===s.season&&!o.listed).map(o=>o.week));
+   if(last)market.lastAutoOfferWeek=last;
+  }
+  const offers=market.offers=market.offers.filter(o=>o.season===s.season&&o.expiresWeek>=s.week);
   if(!aiOffersOpen(s)||s.roster.length<=teamSize(s))return;
   const clubs=s.competition.clubs.filter(c=>c.id!=='player');
   cleanListings(s);
@@ -2114,11 +2120,13 @@ const a=s.competition.clubs.find(c=>c.id===teams[0]),b=s.competition.clubs.find(
   const sent=new Set(offers.filter(o=>o.week===s.week).map(o=>o.fighterId));
   function send({club,f,multiplier,price,listed}){
    sent.add(f.id);market.offeredWeek=s.week;
+   if(!listed)market.lastAutoOfferWeek=s.week;
    offers.push({id:'ai:'+s.season+':'+s.week+':'+club.id,clubId:club.id,clubName:club.name,...(club.upperTier?{upperTier:club.upperTier}:{}),...(listed?{listed:true}:{}),fighterId:f.id,fighterName:f.name,role:role(f),price,multiplier,season:s.season,week:s.week,expiresWeek:Math.min(20,s.week+AO.expiresAfterWeeks-1)});
   }
   // Ưu tiên phủ có nhu cầu thật. Một phủ không giữ quỹ cho hai người cùng lúc.
   for(const c of candidates){
    if(sent.size>=AO.maxNewOffersPerWeek||(sent.size&&c.recent))break;
+   if(!c.listed&&market.lastAutoOfferWeek!=null&&s.week-market.lastAutoOfferWeek<AO.unsolicitedIntervalWeeks)continue;
    if(sent.has(c.f.id)||offers.some(o=>o.clubId===c.club.id))continue;
    send(c);
   }
