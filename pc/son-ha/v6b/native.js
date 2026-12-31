@@ -112,9 +112,33 @@ function estateDetails(g){
  const costText=s.season&&g.series&&!g.series.settled?'Hoàn tất trận trước':lv===5?'Đã tối đa':lv>=Q.facilityCap(g,k)?'Chưa mở cấp '+next:silver()<fee?'Thiếu '+money(fee-silver()):''
  // Nút nên bấm (ngọc) khi nâng được ngay; còn lại nhạt hoặc khóa kèm lý do.
  const upgrade=(costText?act:green)((costText&&!costText.startsWith('Thiếu '))?costText:'Nâng cấp · '+money(fee),costText?'':'upgradeOffice('+pick+','+fee+')')
+ if(k==='ldt'){
+  const {elapsed,offer}=g.youth,total=Q.YOUTH.weeks[lv-1]
+  const status=`Đã tập ${elapsed}/${total} tuần`
+  const details=benefits(g,k,lv,next).map(([label,value])=>row(label,String(value).replace(/→ (.+)$/,'→ <strong class="gain">$1</strong>'))).join('')
+  const review=offer?act(`Xem đấu sĩ · Còn ${offer.left} tuần để nhận`,'youthReview()'):''
+  return h(buildings[pick])+'<div class="facilityArt grow">'+estateScene(pick)+'</div>'+
+   '<div class="youthProgress"><b>'+status+'</b><progress aria-label="Đã tập" max="'+total+'" value="'+elapsed+'"></progress></div>'+details+review+upgrade
+ }
  if(k==='tt')return meditate()+'<div class="upgradeAction">'+upgrade+'</div>'
  const extra=k==='tb'?act('Mở Thám Báo',"go('scouts')"):k==='cho'?act('Tới Chợ',"go('market')"):''
  return h(buildings[pick])+'<div class="facilityArt grow">'+estateScene(pick)+'</div>'+benefits(g,k,lv,next).map(t=>'<p>'+t.replace(/→ (.+)$/,'→ <strong class="gain">$1</strong>')+'</p>').join('')+extra+upgrade
+}
+function youthReview(){
+ const offer=game.youth.offer
+ if(!offer)return
+ const {f,left}=offer,p=adapt(f,-1),blocked=Q.youthBlock(game)
+ const stats=transferCard(f)+bidDetails(f)+row('Tiềm năng','★'.repeat(Q.potential(f)))+row('Thiên phú',talentPair(p))
+ const terms=row('Không mất phí ký',`Còn ${left} tuần để nhận`)+row('Lương toàn đội',money(wage())+' → '+money(wage()+Q.wage(game,f)))+note(`Sau ${Q.YOUTH.saleHoldWeeks} tuần mới được bán`)
+ const accept=primary('Nhận người',blocked?'':'youthDecision('+JSON.stringify(f.id)+',true)')
+ pop('Đấu sĩ vừa xuất lò',stats+terms+(blocked?note(blocked):''),act('Từ chối','youthDecline()')+accept,'wide')
+}
+function youthDecline(){
+ const f=game.youth.offer.f
+ ask('Từ chối đấu sĩ này?',transferCard(f),'Từ chối','youthDecision('+JSON.stringify(f.id)+',false)',youthReview)
+}
+function youthDecision(fid,accept){
+ dispatch({type:'youth',fid,accept},'facility',accept?'Đã nhận đấu sĩ':'Đã từ chối đấu sĩ')
 }
 function chooseEstate(i){
  if(pick===i)return
@@ -338,7 +362,7 @@ function scouts(tabOnly=false){
  let body=''
  if(scoutTab===0){
   const fee=scoutFee()   // 18/12: đọc approved.recruitmentNeeds.paidScout.silverCost thay vì ghi cứng 200
-  body=note('Ứng viên đến vào tuần sau.')+'<div class="two grow roleGrid">'+Object.entries(Q.roles).filter(([k])=>k!=='siege').map(([k,v])=>b((s.season?scoutIcon(k):'')+'<b>'+v+'<small>'+money(fee)+'</small></b><span>'+Object.keys(Q.D.units).filter(key=>Q.D.units[key].roleId===k).map(key=>s.season?portrait({key,extra:!dossiers[key]},'scoutFace'):ink('class.'+key)).join('')+'</span>',g.scoutOrder||silver()<fee?'':"scoutAsk('"+k+"')",'',Object.values(Q.D.units).filter(u=>u.roleId===k).map(u=>u.displayName).join(' · '))).join('')+'</div>'+(silver()<fee?note('Thiếu '+money(fee-silver())):'')
+  body=note('Tuần sau có 5 người theo vai đã chọn.')+'<div class="two grow roleGrid">'+Object.entries(Q.roles).filter(([k])=>k!=='siege').map(([k,v])=>b((s.season?scoutIcon(k):'')+'<b>'+v+'<small>'+money(fee)+'</small></b><span>'+Object.keys(Q.D.units).filter(key=>Q.D.units[key].roleId===k).map(key=>s.season?portrait({key,extra:!dossiers[key]},'scoutFace'):ink('class.'+key)).join('')+'</span>',g.scoutOrder||silver()<fee?'':"scoutAsk('"+k+"')",'',Object.values(Q.D.units).filter(u=>u.roleId===k).map(u=>u.displayName).join(' · '))).join('')+'</div>'+(silver()<fee?note('Thiếu '+money(fee-silver())):'')
  }else if(scoutTab===1&&s.season){
   body=leagueSearch()
  }else if(scoutTab===1){

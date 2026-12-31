@@ -25,14 +25,21 @@ function benefits(state,key,current,next){const Q=BQGame60,rules=Q.D.config.prop
       ];
     }
     if (key === 'tt') return [`XP cho 3 dự bị được chọn · ${change('meditationShare')}`];
-    if (key === 'cho') return [`Ứng viên mỗi lần làm mới · ${progression(from.offers, to.offers)}`];
+    if (key === 'cho') return [`Ứng viên mỗi lần làm mới · ${progression(from.offers, to.offers)}`,
+      `Tiềm năng từ 4 sao · ${progression(percent(from.marketFour+from.marketFive),percent(to.marketFour+to.marketFive))}`];
     if (key === 'vd') return [`XP trận đấu tăng thêm · ${change('matchBonus')}`, 'Cấp 5 mở Tái sinh (sắp ra mắt)'];
     if (key === 'yt') return [
       `Cơ hội bớt 1 tuần chấn thương · ${progression(percent(Math.min(1,2*from.injuryReduction)), percent(Math.min(1,2*to.injuryReduction)))}`,
       `Giảm mức mất phong độ · ${change('formProtection')}`,
     ];
     if (key === 'ldt') {
-      return [`Người trẻ ở tổng kết mùa · ${progression(current - 1, next - 1)}`];
+      const {weeks,starsPercent}=Q.YOUTH;
+      const odds=i=>progression(starsPercent[current-1][i]+'%',starsPercent[next-1][i]+'%');
+      return [
+        ['Chu kỳ (tuần)',progression(weeks[current-1],weeks[next-1])],
+        ['Cơ hội 4 sao',odds(3)],
+        ['Cơ hội 5 sao',odds(4)]
+      ];
     }
     if (key === 'kb') {
       const tickets = effects => silver(rules.income.homeTicketsByTier[state.tier] * effects.homeTicketMultiplier);

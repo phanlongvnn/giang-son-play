@@ -449,7 +449,10 @@ function endWeek(){
  if(dispatch({type:'week'},'home')){
   if(game.phase==='off')GSKhoanhKhac.mua()
   clearFilters()
-  if(game.phase==='season')toast(marketToast(game.aiMarket.answers||[],game.aiMarket.news||[]))
+  if(game.phase==='season'){
+   const update=marketToast(game.aiMarket.answers||[],game.aiMarket.news||[])
+   toast(game.youth.offer?update+' · Đấu sĩ đang chờ nhận tại Lò Đào Tạo.':update)
+  }
   if(game.week===10&&game.phase==='season'&&!document.querySelector('dialog[open]'))pop('Tin trong phủ',note(GSChoGo.BAO))
  }
 }

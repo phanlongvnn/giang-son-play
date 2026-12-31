@@ -129,6 +129,7 @@ function signalTasks(){
   home:Object.values(events).filter(Boolean).join(' · '),
   squad:[queue.length?queue.length+' thẻ chờ chọn':'',injured||!ready()?'Cần xếp đội':''].filter(Boolean).join(' · '),
   market:s.rookie?'Tuyển tân binh':offers?offers+' đề nghị hỏi mua':'',
+  facility:game.youth?.offer?'Đấu sĩ vừa xuất lò':'',
   scouts:Q.scoutAlerts(game).length?'Có ứng viên phù hợp':''
  }
  const mark=(el,text,showHint=true)=>{
@@ -143,6 +144,7 @@ function signalTasks(){
  for(const el of root.querySelectorAll('button[onclick]')){
   const action=el.getAttribute('onclick')
   if(Object.hasOwn(events,action))mark(el,events[action],false)
+  if(action==='chooseEstate(2)')mark(el,notices.facility)
   if(action==='offers()'&&offers)mark(el,offers+' đề nghị')
   if(action==='cards()'&&queue.length)mark(el,queue.length+' thẻ chờ chọn')
   if(action==='talentList()')mark(el,notices.scouts)

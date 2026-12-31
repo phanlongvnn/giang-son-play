@@ -1,6 +1,6 @@
 'use strict'
 const buildings=['Doanh Trại','Thám Báo','Lò Đào Tạo','Kho Phủ','Tĩnh Thất','Chợ','Võ Đường','Y Quán']
-const usage=['12 chỗ trong phủ, dự bị nhận một phần XP.','Từ cấp 4 được xem từng người của đội đối phương.','Đào tạo người trẻ cho mùa tới.','Cất giữ bạc của phủ.','Ba ô tập cho dự bị.','Sáu suất cho kỳ chợ mới.','Tăng kinh nghiệm thi đấu.','Hỗ trợ người dưỡng thương.']
+const usage=['12 chỗ trong phủ, dự bị nhận một phần XP.','Từ cấp 4 được xem từng người của đội đối phương.','Đào tạo đấu sĩ trẻ theo tuần.','Cất giữ bạc của phủ.','Ba ô tập cho dự bị.','Sáu suất cho kỳ chợ mới.','Tăng kinh nghiệm thi đấu.','Hỗ trợ người dưỡng thương.']
 let pick=0
 function building(i){pick=i;go('facility')}
 

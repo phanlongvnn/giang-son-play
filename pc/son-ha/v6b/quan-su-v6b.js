@@ -139,16 +139,16 @@ function advisorTopics(){
     ['Tĩnh Thất','Có 3 ô tu luyện cho dự bị nhận 80% → 160% XP trận (bật tự điền để không bỏ trống ô).'],
     ['Võ Đường','Tăng thêm +5% → +20% XP trận cho đội hình ra sân.'],
     ['Y Quán','Giảm thời gian chấn thương (tới 50%) và giảm tụt phong độ sau trận (tới 25%).'],
-    ['Chợ','Tăng số ứng viên xuất hiện mỗi tuần từ 6 lên 10 người.'],
+    ['Chợ','Mỗi cấp Chợ tăng số người từ 6 lên tối đa 10 và tăng cơ hội gặp đấu sĩ có tiềm năng 4–5 sao.'],
     ['Thám Báo','Cấp 2 lộ Thể trạng/Tâm lý ở Chợ, cấp 3 lộ Thiên phú, cấp 4 soi đội địch & báo nhân tài; cử tìm thêm 5 người theo vai.'],
-    ['Lò Đào Tạo','Mỗi cấp trên 1 sinh thêm 1 đấu sĩ trẻ gia nhập ở màn Tổng kết mùa.'],
+    ['Lò Đào Tạo','Đã từ chối đấu sĩ'],
     ['Kho Phủ',(window.gsLocale?.text('Vé sân nhà') || 'Vé sân nhà')+' · '+Q.D.config.proposed.management60Runtime.income.homeTicketMultipliers.map(n=>'×'+n).join(' → ')]
    ]},
   {group:'Cơ sở & Kinh tế',title:'Chợ, Thám Báo & Chuyển nhượng',
    lead:'So sánh kỹ chỉ số, tiềm năng và lương tuần trước khi ký; đừng quên kiểm tra lời hỏi mua từ phủ khác.',
    points:[
     ['So sánh ở Chợ','Bấm So sánh để đặt ứng viên cạnh người trong phủ. Nút Làm mới thay toàn bộ danh sách ứng viên ngay lập tức.'],
-    ['Tìm theo vai & Báo nhân tài','Cử Thám Báo để tuần sau Chợ có thêm 5 ứng viên đúng vai. Từ Thám Báo cấp 4 có thể đặt ngưỡng tiềm năng để nhận báo khi có nhân tài khớp.'],
+    ['Tìm theo vai & Báo nhân tài','Thám Báo tìm 5 người theo vai đã chọn vào tuần sau. Tỷ lệ tiềm năng giống Chợ. Thám Báo cấp 4 mở báo nhân tài.'],
     ['Hỏi mua & Bán nhanh','Lời hỏi mua nằm tại Chợ và có thời hạn. Bán nhanh hoặc đồng ý nhượng vẫn phải giữ lại tối thiểu 5 đấu sĩ trong phủ.'],
     ['Cứu trợ phá sản','Nếu ngân khố xuống âm bạc, bấm chân dung Quân sư góc dưới trái Phủ để nhận '+money(Q.RESCUE)+' tiền tích góp (dùng 1 lần mỗi ván chơi).']
    ]},
