@@ -1,8 +1,9 @@
-// Pages Function. All reads require the operator key, writes accept bounded event batches.
+import {report} from '../../lib-metrics/report.mjs'
+// Public aggregate reads and bounded gameplay writes.
 const origin='https://giangson.pages.dev', day=86400000
 const initialized=new WeakSet()
 const fields={
- open:'entry existing',ready:'ms',play:'',active:'ms',error:'kind',found:'tutorial size',
+ resume:'source people buildings power silver wins draws losses points plan quest chest phase',open:'entry existing',ready:'ms',play:'',active:'ms',error:'kind',found:'tutorial size',
  battle_start:'match mode fast',battle:'match mode index outcome elapsed units power plan ai enemy fast fps slow speed skipped',
  series:'mode score outcome forfeit',offer:'offer key lv kind options reroll prior',reroll:'offer key lv ms',
  choice:'offer key lv pick ms',cash:'reason change after',week:'silver people buildings seasonEnd nextTier power',
@@ -27,8 +28,20 @@ function valid(e,now){
  e.v!==1||!Number.isSafeInteger(e.at)||e.at<now-7*day||e.at>now+300000||!Number.isSafeInteger(e.seq)||
  !code(e.build)||!code(e.balance)||!code(e.lang)||!code(e.browser)||!['pc','mobile'].includes(e.platform)||
  ![e.rev,e.week,e.tier,e.season].every(x=>x===undefined||Number.isSafeInteger(x))||
- !Object.hasOwn(fields,e.name)||!subset(e.data,fields[e.name])||!bounded(e.data))return false
+ !code(e.name)||!Object.hasOwn(fields,e.name)||!subset(e.data,fields[e.name])||!bounded(e.data))return false
  const d=e.data,list=x=>Array.isArray(x)&&x.every(code)
+ if(Object.entries(d).some(([k,v])=>!['units','power','people','buildings','keys','prior','options','score'].includes(k)&&v!==null&&typeof v==='object'))return false
+ if(e.name==='resume'){
+  const int=(v,low=0,high=1e9)=>Number.isSafeInteger(v)&&v>=low&&v<=high
+  const maybe=v=>v===undefined||int(v)
+  return uuid(e.save)&&int(e.season,1)&&int(e.week,0)&&int(e.tier,1,4)&&int(e.rev)&&
+    ['local','online'].includes(d.source)&&int(d.silver,-1e9)&&maybe(d.power)&&
+    [d.wins,d.draws,d.losses,d.points,d.quest].every(maybe)&&typeof d.chest==='boolean'&&
+    (!d.plan||code(d.plan))&&code(d.phase)&&subset(d.buildings,'dt tb ldt kb tt cho vd yt')&&Object.values(d.buildings).every(v=>int(v,0,100))&&
+    Array.isArray(d.people)&&d.people.every(p=>subset(p,'key lv cell talents cards ranks stats')&&
+    code(p.key)&&int(p.lv,1,60)&&int(p.cell,-1,14)&&list(p.talents)&&p.talents.length<=2&&list(p.stats)&&
+    list(p.cards)&&Array.isArray(p.ranks)&&p.ranks.length===p.cards.length&&p.ranks.every(n=>int(n,1,100)))
+ }
  if(e.name==='battle')return uuid(d.match)&&code(d.mode)&&code(d.outcome)&&Number.isFinite(d.elapsed)&&
  Array.isArray(d.units)&&d.units.length>0&&d.units.length<=24&&d.units.every(u=>
  subset(u,'side key lv row col form grade role cards ranks stats talents hp max dead life dmg taken heal kills assists mvp casts hits proc')&&
@@ -46,25 +59,41 @@ async function setup(db){
  db.prepare('CREATE INDEX IF NOT EXISTS gs_insight_date ON gs_insight(at,id)')])
  initialized.add(db)
 }
-async function allowed(request,env){
- const token=request.headers.get('Authorization')||''
- if(!/^Bearer [A-Za-z0-9_-]{43}$/.test(token))return false
- const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token.slice(7)))
- const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
- return hash===(env.GS_INSIGHTS_HASH||'78f556646a35f61df086945fe52ddeeb53b1e2f4d7a796eb0b633fd52eee62fd')
+// Only aggregate reports leave the server. No endpoint for event export.
+async function dashboard(db,url,now,reply){
+ const query=url.searchParams,tab=Number(query.get('tab')||0)
+ const days=Number(query.get('days')||7)
+ if(!Number.isInteger(tab)||tab<0||tab>8||![1,7,14,30,60,90].includes(days))return reply({},400)
+ if(query.has('id')||query.has('at')||url.search.length>1000)return reply({},400)
+ await setup(db)
+ const from=Math.max(now-90*day,tab===0?0:Math.floor((now+25200000)/day)*day-25200000-(days-1)*day)
+ const rows=[]
+ let cursor=from,id=''
+ // Load in bounded pages. A partial report must never masquerade as the full window.
+ const predicate=tab===8?" AND json_extract(payload,'$.name')='resume'":" AND json_extract(payload,'$.name')<>'resume'"
+ const stmt=db.prepare('SELECT payload FROM gs_insight WHERE (at,id)>(?,?) AND at<=?'+predicate+' ORDER BY at,id LIMIT 500')
+ let bytes=0
+ for(let i=0;i<60;i++){
+   const {results}=await stmt.bind(cursor,id,now).all()
+   for(const r of results){
+     bytes+=r.payload.length
+     if(bytes>14000000)return reply({error:'narrow'},422)
+     const e=JSON.parse(r.payload)
+     cursor=e.at;id=e.id
+     rows.push(e)
+   }
+   if(results.length<500){
+     rows.sort((a,b)=>a.at-b.at||a.seq-b.seq)
+     return reply({now,...report(rows,now,tab,query)})
+   }
+ }
+ return reply({error:'narrow'},422)
 }
 export async function onRequest({request,env}){
  const now=Date.now(),db=env.GS_STATS,url=new URL(request.url)
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}})
  try{
-  if(request.method==='GET'){
-   if(!await allowed(request,env))return reply({error:'locked'},401)
-   await setup(db)
-   const a=url.searchParams,at=Number(a.get('at')||now-90*day),id=a.get('id')||''
-   if(!Number.isSafeInteger(at)||id&&!uuid(id))return reply({},400)
-   const {results}=await db.prepare('SELECT payload FROM gs_insight WHERE (at,id)>(?,?) AND at>=? ORDER BY at,id LIMIT 401').bind(at,id,now-90*day).all()
-   return reply({more:results.length>400,events:results.slice(0,400).map(r=>JSON.parse(r.payload)),now})
-  }
+  if(request.method==='GET')return await dashboard(db,url,now,reply)
   if(request.method!=='POST')return reply({},405)
   if(request.headers.get('Origin')!==origin||request.headers.get('Content-Type')!=='application/json')return reply({},403)
   if(+request.headers.get('Content-Length')>60000)return reply({},413)

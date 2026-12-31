@@ -85,7 +85,10 @@ function restore(v){
  game=Q.validate(Q.ensure(v.game));run=v.run;rev=v.rev;settings=v.settings
  grantStarters(true) // công nhận mốc có bằng chứng trong save hợp lệ vừa nạp
  project();clearEdit()
+ if(!previewHud)resumeCandidate=true
 }
+// The opening menu also previews a save. Only render of the restored campaign counts.
+let resumeCandidate=false
 function saveGame(next,prefs=settings,newRun=false,journal=false){
  const id=newRun?crypto.randomUUID():run
  Q.validate(next)
@@ -104,7 +107,7 @@ function saveGame(next,prefs=settings,newRun=false,journal=false){
   try{localStorage.setItem(prefSlot,JSON.stringify({...prefs,run:id}))}catch{toast('Không lưu được tùy chọn hiển thị.')}
  }
  game=next;settings=prefs;run=id;rev=next.revision
- if(newRun)window.GSInsights?.found(next)
+ if(newRun){resumeCandidate=false;window.GSInsights?.found(next)}
 }
 function reduce(g,a){
  return GSCloud.trace(g,Q.command(g,{...a,expectedRevision:g.revision,id:a.type==='result'?'result:'+a.result.gameId:'campaign:'+g.revision}),a)
@@ -228,6 +231,9 @@ function travelScreen(){
 }
 let quocTuyenNoticeRun
 function render(){
+ if(resumeCandidate&&game&&!previewHud&&window.GSInsights){
+  resumeCandidate=false;window.GSInsights.resume(game,GSCloud.active,run)
+ }
  GSChieuHien.hide()
  closeModal();hideHint()
  closeTieuAn()

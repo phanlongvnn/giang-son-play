@@ -103,7 +103,7 @@
  const emit=safe((name,data={},g,key)=>{
    if(!person||!enabled())return
    const at=Date.now(),id=key||uid()
-   const e={v:1,id,at,name,person,session,seq:++seq,build:'gs-01',balance:'b01',platform:matchMedia('(pointer:coarse)').matches?'mobile':'pc',lang:document.documentElement.lang==='en'||localStorage.getItem('gs.v6b.lang')==='en'?'en':'vi',browser,...context(g),data}
+   const e={v:1,id,at,name,person,session,seq:++seq,build:'gs-02',balance:'b01',platform:matchMedia('(pointer:coarse)').matches?'mobile':'pc',lang:document.documentElement.lang==='en'||localStorage.getItem('gs.v6b.lang')==='en'?'en':'vi',browser,...context(g),data}
    if(JSON.stringify(e).length>39000)return
    const queue=keys()
    if(queue.length>=180)localStorage.removeItem(queue[0])
@@ -126,7 +126,10 @@
      if(!r.ok)throw Error()
      const ack=await r.json()
      if(!Array.isArray(ack.ids))throw Error()
-     batch.forEach((e,i)=>{if(ack.ids.includes(e.id)||ack.rejected?.includes(e.id))localStorage.removeItem(sent[i])})
+     batch.forEach((e,i)=>{
+       if(ack.ids.includes(e.id)&&e.name==='resume'&&enabled())localStorage.setItem('gs.insights.resumed.'+e.id,'1')
+       if(ack.ids.includes(e.id)||ack.rejected?.includes(e.id))localStorage.removeItem(sent[i])
+     })
      delay=2500;after=0
    }catch{after=Date.now()+delay;delay=Math.min(120000,delay*2)}
    finally{busy=false}
@@ -289,12 +292,48 @@
    for(const f of prev.roster)if(!next.roster.some(x=>x.id===f.id))emit('leave',{key:f.key,source:a.type},prev)
    if(!a.result&&!['quest-check','place','next-game','week','series','choice','reroll'].includes(a.type))emit('action',{type:a.type,op:a.op},next)
  })
+ // One baseline per restored campaign. Never replay an action or copy the save.
+ const pendingResumes=new Set()
+ async function resume(g,online,runKey){
+   if(!enabled()||!person||!g||!runKey||runKey!==run||g!==game||previewHud)return
+   const owner=person,meta=context(g),source=online?'online':'local'
+   // Online runKey is the existing random account handle. Only a domain-specific digest leaves the browser.
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gs-resume-v1/'+source+'/'+(online?runKey:meta.save)))
+   const hex=Array.from(new Uint8Array(bytes).slice(0,16),x=>x.toString(16).padStart(2,'0')).join('')
+   const id=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')
+   const mark='gs.insights.resumed.'+id
+   if(!enabled()||owner!==person||localStorage.getItem(mark)||pendingResumes.has(id)||game!==g||runKey!==run)return
+   if(keys().some(k=>k.endsWith('.'+id)))return
+   pendingResumes.add(id)
+   try{
+     const own=Q.lineup(g),cells=Q.lineCells(g,own)
+     const people=g.roster.map(f=>{
+       const pos=own.findIndex(t=>t.id===f.id)
+       const skills=Object.entries(f.upgrades||{}).filter(([k,n])=>n>0&&/^[a-z0-9_-]+$/i.test(k))
+       const talents=[f.talent,f.talent2].filter(t=>typeof t==='string'&&Object.hasOwn(Q.D.talents,t))
+       return {key:f.key,lv:Q.level(f),cell:pos<0?-1:cells[pos][0]*3+cells[pos][1],
+         talents,cards:skills.map(x=>x[0]),ranks:skills.map(x=>x[1]),
+         stats:(f.statCards||[]).map(card)}
+     })
+     const buildings=Object.fromEntries(['dt','tb','ldt','kb','tt','cho','vd','yt'].map(k=>[k,g.facilities?.[k]]).filter(([,v])=>Number.isInteger(v)))
+     const power=own.length?safe(()=>measuredPower(own.map(f=>me(indexOfF(f.id)))).value)():undefined
+     const {wins,draws,losses,points}=g.league||{}
+     const data={source,people,buildings,power,silver:g.silver,wins,draws,losses,points,
+       plan:g.tactics?.plan,quest:g.quest?.step,chest:!!g.quest?.chest,phase:g.phase}
+     emit('resume',data,g,id)
+     send(true)
+   }finally{pendingResumes.delete(id)}
+ }
  let marketId
- window.GSInsights={collect:safe(enabled),setting:safe(setting),toggle:safe(toggle),offer,commit,problem,
+ window.GSInsights={resume:(...args)=>{resume(...args).catch(()=>{})},collect:safe(enabled),setting:safe(setting),toggle:safe(toggle),offer,commit,problem,
    market:safe((g,list)=>{const id=[run,g.season,g.week,...list.map(p=>p.quote?.offerId||p.key)].join('|');if(id!==marketId){marketId=id;emit('market',{keys:list.map(p=>p.key)},g)}}),
    found:safe(g=>{start();emit('found',{tutorial:!!g.onboarding?.enabled,size:g.roster.length},g)}),
    blocked:safe((g,a,msg)=>{if(/lưu|quota|storage/i.test(msg))problem('save');emit('blocked',{type:a.type,reason:/bạc|ngân khố|lương/i.test(msg)?'silver':'rule'},g)})}
  safe(init)()
+ // Direct entry may have restored a save before this deferred script ran.
+ safe(()=>{if(resumeCandidate&&game&&!plan&&!document.getElementById('campaign-opening')){
+   resumeCandidate=false;window.GSInsights.resume(game,GSCloud.active,run)
+ }})()
  addEventListener('message',frame,true)
  addEventListener('error',e=>problem(e.target===window?'script':'asset'),true)
  addEventListener('unhandledrejection',()=>problem('promise'))
