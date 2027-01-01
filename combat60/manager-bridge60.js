@@ -282,7 +282,7 @@
  }
  let startToken=null;
  // Bỏ tạm dừng ngay khi nhận ván, không phải lúc dựng xong: lệnh dừng tới trong lúc nạp hình phải còn hiệu lực.
- function start(payload,skip){stopWarm();paused=false;const keys=payload.teams.flat().map(f=>f.unitTypeId);startToken=payload.token;
+ function start(payload,skip){stopWarm(!skip);paused=false;const keys=payload.teams.flat().map(f=>f.unitTypeId);startToken=payload.token;
   // 15/12/2026: sân thi theo hạng giải, nạp ảnh sân trước khi dựng (lỗi ảnh thì giữ nền mặc định).
   const same=input?.token===payload.token,san=same?null:window.BQSanThi?.cua(payload);if(!same)window.BQSanThi?.dat(san);
   const sanCho=san&&!BQSanThi.anh()?BQSanThi.nap(san):loadStoneCourt(payload),artOk=same||!window.BQArt||BQArt.has(keys);
@@ -529,14 +529,45 @@ async function prepareArena(keys,preview,boot=true){
   const old=ground.key;
   try{ground.dat(key);ground.mau()}finally{ground.dat(old)}
  }):loadStoneCourt(preview);
- await Promise.all([field,preview&&window.BQKhe?.load(preview),warmTeam(keys,boot),prepareBadges(preview)]);
+ await Promise.all([field,preview&&window.BQKhe?.load(preview),warmTeam(keys,boot,preview),prepareBadges(preview)]);
  if(!rendererPrepared&&!input&&!app.ticker.started&&(boot&&!!parent.document.querySelector('.v6Boot')||performance.now()-lastInput>1200)){
   compileShadersOnce();
  }
 }
 const pinned=new Set();
 let warmGen=0,warmKeys='',lastInput=-Infinity;
-function stopWarm(){warmGen++;warmKeys=''}
+// Một tác vụ cho mỗi nguồn. Khi chuyển cảnh, bên nhận lấy quyền đóng bitmap,
+// kể cả khi createImageBitmap chưa trả về. Chỉ giữ các tác vụ đang dở.
+const decoding=new Map();
+function dropDecode(job){
+ if(decoding.get(job.source)!==job)return;
+ decoding.delete(job.source);
+ if(job.timer)clearTimeout(job.timer);
+ job.promise.then(bitmap=>bitmap?.close());
+}
+function transferDecodes(keep){
+ for(const job of decoding.values()){
+  if(job.mode==='battle')continue;
+  if(!keep){dropDecode(job);continue}
+  job.held=true;
+  if(job.timer)clearTimeout(job.timer);
+  job.timer=setTimeout(()=>dropDecode(job),6000);
+ }
+}
+function requestDecode(source,mode){
+ const old=decoding.get(source);
+ if(old?.timer)clearTimeout(old.timer);
+ const img=source.resource;
+ const share=old&&old.img===img;
+ if(old&&!share)dropDecode(old);
+ const job={source,img,mode,promise:share?old.promise:decodeSheet(source)};
+ decoding.set(source,job);
+ return job;
+}
+function releaseDecode(job){
+ if(job&&!job.held)dropDecode(job);
+}
+function stopWarm(entering=false){warmGen++;warmKeys='';transferDecodes(entering)}
 try{
  const home=parent,events=['pointerdown','pointerup','pointermove','wheel','keydown','touchmove'];
  const inputAt=e=>{if(e.type!=='pointermove'||e.buttons)lastInput=performance.now()};
@@ -580,7 +611,8 @@ async function decodeSheet(s){
  }catch{} // Ảnh gốc vẫn sẵn sàng khi vào trận.
 }
 async function warmRemaining(keys,cancelled){
- if(!await idleAtHome(cancelled))return;
+ if(cancelled())return;
+ if(!parent.document?.querySelector('.v6Boot')&&!await idleAtHome(cancelled))return;
  const batch=prepareBattleTextures(keys,false);
  if(!batch)return;
  for(const s of pinned)if(!batch.seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
@@ -591,7 +623,8 @@ async function warmRemaining(keys,cancelled){
 // Giới hạn số ảnh giải mã đồng thời và chỉ đưa từng tấm lên GPU.
 // Đội đổi giữa chừng vẫn phải đóng cả bitmap chưa lấy khỏi hàng đợi.
 async function uploadSheets(list,cancelled,mode){
- const renderer=app.renderer,home=mode==='home',boot=mode==='boot';
+ const renderer=app.renderer,home=mode==='home',boot=mode==='boot'||mode==='early';
+ const idle=()=>home&&!parent.document?.querySelector('.v6Boot');
  const depth=navigator.deviceMemory>=8?(home?2:3):1;
  const pending=[];
  let next=0,until=0,bytes=0;
@@ -599,7 +632,7 @@ async function uploadSheets(list,cancelled,mode){
  try{
   while(next<list.length||pending.length){
    if(stop())return;
-   if(home&&performance.now()>=until){
+   if(idle()&&performance.now()>=until){
     if(!await idleAtHome(stop))return;
     until=performance.now()+4;
    }
@@ -607,20 +640,21 @@ async function uploadSheets(list,cancelled,mode){
     const tex=list[next++],s=tex.source;
     if(s.destroyed||s._gpuData?.[renderer.uid])continue;
     const large=s.width*s.height>=1024*1024;
-    pending.push({tex,img:s.resource,large,decoded:large?decodeSheet(s):null});
+    pending.push({tex,img:s.resource,large,decoded:large?requestDecode(s,mode):null});
    }
    if(!pending.length)break;
    const {tex,img,large,decoded}=pending.shift(),s=tex.source;
-   const bitmap=decoded?await decoded:null;
+   const bitmap=decoded?await decoded.promise:null;
    try{
     if(stop())return;
-    if(home&&large&&!await idleAtHome(stop))return;
+    if(idle()&&large&&!await idleAtHome(stop))return;
+    if(stop()||(decoded&&decoding.get(s)!==decoded))return;
     if(s.destroyed||s._gpuData?.[renderer.uid]||s.resource!==img)continue;
     // Pixi chỉ đọc ảnh lúc bind. Giữ nguồn gốc cho lần khôi phục WebGL.
     if(bitmap)s.resource=bitmap;
     try{renderer.texture.bind(tex,0)}finally{if(bitmap)s.resource=img}
-   }finally{bitmap?.close()}
-   if(home){if(large)until=0;continue}
+   }finally{releaseDecode(decoded)}
+   if(home){if(large)until=0;if(!idle())await warmDelay(0);continue}
    bytes+=sheetBytes(s);
    if(bytes>=8*1024*1024||performance.now()>=until){
     if(boot)await warmDelay(0);
@@ -628,12 +662,50 @@ async function uploadSheets(list,cancelled,mode){
     bytes=0;until=performance.now()+4;
    }
   }
- }finally{for(const item of pending)item.decoded?.then(b=>b?.close())}
+ }finally{for(const item of pending)releaseDecode(item.decoded)}
 }
-async function warmTeam(keys,boot){
+// Chỉ nhìn các tấm đã có, không gọi loader hoặc khởi tạo ván thử.
+// Trong lúc các quân khác đang tải, dùng tối đa 768 MiB trong ngân sách của đội.
+async function earlySheets(keys){
+ const gen=warmGen,renderer=app.renderer;
+ const stop=()=>gen!==warmGen||ready||!!input||parent.arenaGpuLow||renderer.gl.isContextLost()||!parent.document.querySelector('.v6Boot');
+ let budget=768*1024*1024;
+ const done=new Set();
+ while(!stop()&&budget>0){
+  const fresh=keys.filter(k=>!done.has(k)&&SPR[k]&&BQArt.has([k]));
+  if(!fresh.length){await warmDelay(100);continue}
+  for(const key of fresh)done.add(key);
+  const {list}=gather((upload,walk)=>restTextures(fresh,walk),budget);
+  const big=list.filter(t=>t.source.width>=1000);
+  for(const t of big)budget-=sheetBytes(t.source);
+  await uploadSheets(big,stop,'early');
+  if(done.size===keys.length)return;
+ }
+}
+async function warmEffects(keys,preview,cancelled){
+ const team=preview?.teams?.flat()||[];
+ const khe=team.some(f=>f.heroId==='bui-khe'&&f.unitTypeId==='songkiem');
+ // V6B gắn lớp chữ sau sự kiện load của iframe. Chỉ tác vụ nền đợi phông.
+ if(window.frameElement?.v6Art){
+  for(let i=0;i<30&&!window.v6CutTextures&&!cancelled();i++)await warmDelay(50);
+  if(window.v6CutFont)await window.v6CutFont;
+ }
+ const textures=battleTextures([],keys.map(key=>({key})),khe,team);
+ // Không tạo cả nhóm canvas trong một lần, kể cả khi phông về muộn.
+ while(!cancelled()){
+  if(!parent.document?.querySelector('.v6Boot')&&!await idleAtHome(cancelled))return;
+  const item=textures.next();
+  if(item.done)return;
+  const tex=item.value,s=tex?.source;
+  if(s&&!s.destroyed&&!s._gpuData?.[app.renderer.uid])app.renderer.texture.bind(tex,0);
+  await warmDelay(0);
+ }
+}
+async function warmTeam(keys,boot,preview){
  keys=[...new Set(keys)];
- const signature=keys.slice().sort().join();
+ const signature=keys.slice().sort().join()+'|'+JSON.stringify(preview?.teams?.flat().map(f=>[f.unitTypeId,f.heroId,f.skillUpgrades]));
  if(signature===warmKeys)return;
+ transferDecodes(boot);
  const renderer=app.renderer,gen=++warmGen;
  const cancelled=()=>gen!==warmGen||!!input&&!G.over||!renderer.gl||renderer.gl.isContextLost()||parent.arenaGpuLow;
  warmKeys=signature;
@@ -644,20 +716,17 @@ async function warmTeam(keys,boot){
   if(!boot&&!await idleAtHome(cancelled))return;
   await window.BQArt?.ensure(keys);
   if(cancelled()||!canWarm())return;
+  const effects=warmEffects(keys,preview,cancelled).catch(e=>console.warn('[warm-effects]',e));
   if(boot&&parent.document.querySelector('.v6Boot')){
    const open=prepareBattleTextures(keys,true);
    if(!open)return;
    for(const s of open.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
    await uploadSheets(open.list,cancelled,'boot');
    if(cancelled())return;
-   // Không kéo dài màn tải. Đợi Phủ hiện và nhường khung đầu cho sân.
+   // Bắt đầu ngay, phần tiếp theo chạy song song với biên dịch shader.
    deferred=true;
-   (async()=>{
-    while(!cancelled()&&parent.document.querySelector('.v6Boot'))await warmDelay(100);
-    await warmDelay(350);
-    await warmRemaining(keys,cancelled);
-   })().catch(e=>console.warn('Nạp sẵn đội bỏ qua',e)).finally(finish);
-  }else await warmRemaining(keys,cancelled);
+   Promise.all([warmRemaining(keys,cancelled),effects]).catch(e=>console.warn('Nạp sẵn đội bỏ qua',e)).finally(finish);
+  }else await Promise.all([warmRemaining(keys,cancelled),effects]);
  }finally{if(!deferred)finish()}
 }
 // V6B: token và HUD vẫn có thể hoạt động khi lớp sân không vẽ.
@@ -781,20 +850,20 @@ async function prepareIntro(openList,token){
 }
 // Chỉ tạo vân thép cho đội thực sự ra sân. Mỗi màu dùng chung cache với mesh
 // trong trận. Sinh lần lượt để warmTextures có thể nhường khung và hủy giữa chừng.
-function* battleTextures(list){
+function* battleTextures(list,units=G.units,khe=window.BQKhe?.active(),team){
  yield* list;
- if(window.kheSteel&&G.units.some(u=>u.key==='songkiem')){
+ if(window.kheSteel&&units.some(u=>u.key==='songkiem')){
   yield window.kheSteel('rose');
   yield window.kheSteel('gold');
-  if(window.BQKhe?.active()){
+  if(khe){
    yield window.kheSteel('kheJade');
    yield window.kheSteel('kheSky');
   }
  }
- if(typeof LuaMatSan!=='undefined'&&LuaMatSan.texture&&G.units.some(u=>u.key==='hoaho')){
+ if(typeof LuaMatSan!=='undefined'&&LuaMatSan.texture&&units.some(u=>u.key==='hoaho')){
   yield LuaMatSan.texture();
  }
- if(window.v6CutTextures)yield* window.v6CutTextures();
+ if(window.v6CutTextures)yield* window.v6CutTextures(team);
 }
 async function warmTextures(list,token){
  const renderer=app.renderer;
@@ -962,6 +1031,16 @@ async function warmTextures(list,token){
   if(introTruoc>0&&!(G.intro>0)&&!G.over&&!fast){khaiEl.className='';void khaiEl.offsetWidth;khaiEl.className='on'}introTruoc=G.intro||0;
   G.speed=speed;result()};
  addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;try{if(e.data?.type==='BQ60_START'&&ready){syncTicker();start(e.data.input,e.data.fast)}else if(e.data?.type==='BQ60_PAUSE')paused=true;else if(e.data?.type==='BQ60_RESUME')paused=false;else if(e.data?.type==='BQ60_FAST')fast=!!e.data.fast;else if(e.data?.type==='BQ60_WARM'&&ready&&Array.isArray(e.data.keys))prepareArena(e.data.keys,e.data.preview,false).catch(e=>console.warn('Nạp sẵn đội bỏ qua',e))}catch(error){send({type:'BQ60_ERROR',message:error.message})}});
+ // Tham số can lấy từ đội hình do V6B gửi khi tạo iframe.
+ if(window.BQArt?.need?.size&&window.frameElement&&parent.document.querySelector('.v6Boot')
+    &&canWarm()&&!VFXOPT.nhe&&!navigator.connection?.saveData&&!parent.arenaGpuLow){
+  const init=setInterval(()=>{
+   if(ready||!parent.document.querySelector('.v6Boot')){clearInterval(init);return}
+   if(typeof app==='undefined'||!app?.renderer?.gl||typeof SPR==='undefined')return;
+   clearInterval(init);
+   earlySheets([...BQArt.need]).catch(e=>console.warn('[warm-early]',e));
+  },80);
+ }
  const timer=setInterval(()=>{if(typeof G!=='undefined'&&G?.units?.length&&typeof app!=='undefined'&&window.BQCharacterArtReady){ready=true;G.paused=true;for(const d of document.querySelectorAll('dialog'))if(d.open)d.close();clearInterval(timer);send({type:'BQ60_READY'})}},50);
  // Khung trận nạp sẵn nằm trong #combat-layer[hidden] (display:none, 0x0) suốt lúc ở Phủ. Ticker Pixi vẫn chạy 60 hình/giây
  // nên tiến trình GPU phình dần (đo Edge headless 17/12/2026: 560–800 MB, có lúc 3,8 GB rồi crash; bỏ khung trận còn 246 MB).

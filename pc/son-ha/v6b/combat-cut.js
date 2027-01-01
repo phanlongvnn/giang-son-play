@@ -380,15 +380,23 @@
  let kheTexture
  kheFace.onload=()=>{kheTexture=P.Texture.from(kheFace)}
  kheFace.src=new URL('portraits/512/bui-khe.webp',document.currentScript.src).href
- const isKhe=u=>u.key==='songkiem'&&['Hồng Ảnh Xuyên Trận','Nhất Kiếm Định Mệnh'].includes(u.d.ult)
- // Cả lần đầu và lần lặp đều dùng compact. Chờ chốt nhánh và phông chữ
- // để không lưu tên mặc định hay phông dự phòng vào cache của trận.
- window.v6CutTextures=function*(){
+ const isKhe=u=>u.key==='songkiem'&&kheTitles.includes(u.d.ult)
+ const kheTitles=['Hồng Ảnh Xuyên Trận','Nhất Kiếm Định Mệnh']
+ window.v6CutFont=font.loaded.catch(()=>{})
+ // Dùng cùng hàm chọn nhánh với mkUnit trên bản sao, không sửa DEF hay đội thật.
+ function previewUnit(f){
+  const key=f.unitTypeId,u={key,d:{...DEF[key]},skillUpgrades:f.skillUpgrades}
+  if(key==='songkiem'&&f.heroId==='bui-khe'){
+   u.d.ult=kheTitles[f.skillUpgrades?.khe_th_ub?1:0]
+  }else window.TuyetHoc?.doc(u)
+  return u
+ }
+ window.v6CutTextures=function*(team){
   yield* smallField
   yield shade
   yield beam
   if(font.status!=='loaded')return
-  for(const u of G.units){
+  for(const u of team?team.map(previewUnit):G.units){
    if(!framing[u.key]||!u.d?.ult||u.ghost)continue
    yield lettering(isKhe(u)?{d:u.d,cutName:'Bùi Khê'}:u,true).texture
   }
