@@ -282,7 +282,7 @@
  }
  let startToken=null;
  // Bỏ tạm dừng ngay khi nhận ván, không phải lúc dựng xong: lệnh dừng tới trong lúc nạp hình phải còn hiệu lực.
- function start(payload,skip){paused=false;const keys=payload.teams.flat().map(f=>f.unitTypeId);startToken=payload.token;
+ function start(payload,skip){stopWarm();paused=false;const keys=payload.teams.flat().map(f=>f.unitTypeId);startToken=payload.token;
   // 15/12/2026: sân thi theo hạng giải, nạp ảnh sân trước khi dựng (lỗi ảnh thì giữ nền mặc định).
   const same=input?.token===payload.token,san=same?null:window.BQSanThi?.cua(payload);if(!same)window.BQSanThi?.dat(san);
   const sanCho=san&&!BQSanThi.anh()?BQSanThi.nap(san):loadStoneCourt(payload),artOk=same||!window.BQArt||BQArt.has(keys);
@@ -521,6 +521,7 @@ function compileShadersOnce(){
  }
 }
 async function prepareArena(keys,preview,boot=true){
+ if(!keys.length){stopWarm();return}
  if(input&&!G.over)return;
  const ground=window.BQSanThi,key=ground?.cua(preview);
  const field=key?ground.nap(key).then(image=>{
@@ -533,60 +534,112 @@ async function prepareArena(keys,preview,boot=true){
   compileShadersOnce();
  }
 }
-let pinned=new Set(),warmGen=0,warmKeys='',lastInput=0;
-// Cửa sổ Phủ tồn tại lâu hơn iframe. Gỡ cả ba listener khi rời ván/dựng lại.
+const pinned=new Set();
+let warmGen=0,warmKeys='',lastInput=-Infinity;
+function stopWarm(){warmGen++;warmKeys=''}
 try{
- const home=parent,events=['pointerdown','wheel','keydown'];
- const inputAt=()=>{lastInput=performance.now()};
+ const home=parent,events=['pointerdown','pointerup','pointermove','wheel','keydown','touchmove'];
+ const inputAt=e=>{if(e.type!=='pointermove'||e.buttons)lastInput=performance.now()};
  const listen=()=>{for(const t of events)home.addEventListener(t,inputAt,{capture:true,passive:true})};
  listen();
- addEventListener('pagehide',()=>{for(const t of events)home.removeEventListener(t,inputAt,true)});
+ addEventListener('pagehide',()=>{stopWarm();for(const t of events)home.removeEventListener(t,inputAt,true)});
  addEventListener('pageshow',e=>{if(e.persisted)listen()});
 }catch{}
 const canWarm=()=>navigator.deviceMemory>=(VFXOPT.nhe?4:8);
-async function warmTeam(keys,boot){
- if(keys.join()===warmKeys)return;
- const renderer=app.renderer,gen=++warmGen,busy=()=>gen!==warmGen||!!input&&!G.over||renderer.gl.isContextLost();
- warmKeys=keys.join();
+const warmDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function idleAtHome(cancelled){
+ let retries=0;
+ while(!cancelled()){
+  if(document.hidden||performance.now()-lastInput<900){await warmDelay(120);continue}
+  const slot=await new Promise(resolve=>{
+   if(parent.requestIdleCallback)parent.requestIdleCallback(resolve,{timeout:160});
+   else parent.requestAnimationFrame(()=>resolve(null));
+  });
+  if(slot&&!slot.didTimeout&&slot.timeRemaining()<4&&retries++<3)continue;
+  if(!document.hidden&&performance.now()-lastInput>=900)return !cancelled();
+ }
+ return false;
+}
+// createImageBitmap từ thẻ img vẫn có thể giải mã đồng bộ. Dùng dữ liệu nén
+// của chính lần tải ảnh đó. Chỉ cho phép đọc lại từ máy khi chạy ở localhost.
+async function decodeSheet(s){
+ const img=s.resource;
+ if(!(img instanceof HTMLImageElement)||s.width*s.height<1024*1024||typeof createImageBitmap!=='function')return;
  try{
-  if(!renderer.gl||renderer.gl.isContextLost())return;
-  await window.BQArt?.ensure(keys);
-  if(busy()||!canWarm())return;
-  const uploadList=async(list,fastBoot)=>{
-   for(const tex of list){
-    if(busy())return false;
-    const underBoot=fastBoot&&!!parent.document.querySelector('.v6Boot');
-    if(!underBoot){
-     while(document.hidden||performance.now()-lastInput<900){
-      await new Promise(r=>setTimeout(r,200));
-      if(busy())return false;
-     }
-    }
-    if(!tex.source.destroyed&&!tex.source._gpuData?.[renderer.uid])renderer.texture.bind(tex,0);
-    await new Promise(r=>setTimeout(r,underBoot?0:60));
-   }
-   return true;
-  };
-  if(boot&&!!parent.document.querySelector('.v6Boot')){
-   const open=prepareBattleTextures(keys,true);
-   for(const s of open.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
-   await uploadList(open.list,true);
-   if(busy())return;
-   // Phần tấm còn lại nạp ngầm sau khi gỡ màn tải để vừa vào game nhanh vừa vào trận nhanh.
-   setTimeout(()=>{
-    if(busy())return;
-    const full=prepareBattleTextures(keys,false);
-    for(const s of pinned)if(!full.seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
-    for(const s of full.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
-    uploadList(full.list,false).finally(()=>{if(gen===warmGen)warmKeys=''});
-   },1500);
-   return;
+  let blob;
+  if(typeof combatPacks!=='undefined')blob=combatPacks.sheetBlob?.(img);
+  else if(/^https?:/.test(img.src)){
+   const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+   const res=await fetch(img.src,{cache:local?'force-cache':'only-if-cached',mode:'same-origin'});
+   if(res.ok)blob=await res.blob();
   }
-  const {list,seen}=prepareBattleTextures(keys,false);
-  for(const s of pinned)if(!seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
-  for(const s of seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
-  await uploadList(list,false);
- }finally{if(gen===warmGen&&!(boot&&!!parent.document.querySelector('.v6Boot')))warmKeys=''}
+  if(!blob)return;
+  const bitmap=await createImageBitmap(blob,{premultiplyAlpha:s.alphaMode==='premultiply-alpha-on-upload'?'premultiply':'none'});
+  if(bitmap.width===img.naturalWidth&&bitmap.height===img.naturalHeight)return bitmap;
+  bitmap.close();
+ }catch{} // Ảnh gốc vẫn sẵn sàng khi vào trận.
+}
+async function warmRemaining(keys,cancelled){
+ if(!await idleAtHome(cancelled))return;
+ const renderer=app.renderer,batch=prepareBattleTextures(keys,false);
+ if(!batch)return;
+ for(const s of pinned)if(!batch.seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
+ releaseBenchedSheets(new Set(keys),batch.seen);
+ for(const s of batch.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+ let until=0;
+ for(const tex of batch.list){
+  const s=tex.source,large=s.width*s.height>=1024*1024;
+  if(cancelled())return;
+  if(s.destroyed||s._gpuData?.[renderer.uid])continue;
+  if(large||performance.now()>=until){
+   if(!await idleAtHome(cancelled))return;
+   until=performance.now()+4;
+  }
+  const img=s.resource,bitmap=large?await decodeSheet(s):null;
+  try{
+   if(bitmap&&!await idleAtHome(cancelled))return;
+   if(cancelled())return;
+   if(s.destroyed||s._gpuData?.[renderer.uid]||s.resource!==img)continue;
+   // Pixi chỉ đọc ảnh lúc bind. Giữ nguồn gốc cho lần khôi phục WebGL.
+   if(bitmap)s.resource=bitmap;
+   try{renderer.texture.bind(tex,0)}finally{if(bitmap)s.resource=img}
+  }finally{bitmap?.close()}
+  if(large)until=0;
+ }
+}
+async function warmTeam(keys,boot){
+ keys=[...new Set(keys)];
+ const signature=keys.slice().sort().join();
+ if(signature===warmKeys)return;
+ const renderer=app.renderer,gen=++warmGen;
+ const cancelled=()=>gen!==warmGen||!!input&&!G.over||!renderer.gl||renderer.gl.isContextLost()||parent.arenaGpuLow;
+ warmKeys=signature;
+ const finish=()=>{if(gen===warmGen)warmKeys=''};
+ let deferred=false;
+ try{
+  if(cancelled()||(!boot&&navigator.connection?.saveData))return;
+  if(!boot&&!await idleAtHome(cancelled))return;
+  await window.BQArt?.ensure(keys);
+  if(cancelled()||!canWarm())return;
+  if(boot&&parent.document.querySelector('.v6Boot')){
+   const open=prepareBattleTextures(keys,true);
+   if(!open)return;
+   for(const s of open.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
+   for(const tex of open.list){
+    if(cancelled())return;
+    if(!parent.document.querySelector('.v6Boot'))break;
+    if(!tex.source.destroyed&&!tex.source._gpuData?.[renderer.uid])renderer.texture.bind(tex,0);
+    await warmDelay(0);
+   }
+   // Không kéo dài màn tải. Đợi Phủ hiện và nhường khung đầu cho sân.
+   deferred=true;
+   (async()=>{
+    while(!cancelled()&&parent.document.querySelector('.v6Boot'))await warmDelay(100);
+    await warmDelay(350);
+    await warmRemaining(keys,cancelled);
+   })().catch(e=>console.warn('Nạp sẵn đội bỏ qua',e)).finally(finish);
+  }else await warmRemaining(keys,cancelled);
+ }finally{if(!deferred)finish()}
 }
 // V6B: token và HUD vẫn có thể hoạt động khi lớp sân không vẽ.
 // Chỉ kiểm ván xem trực tiếp. Quân sư, đấu nhanh và bỏ qua không cần hình.

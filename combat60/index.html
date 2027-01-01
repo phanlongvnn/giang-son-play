@@ -37,7 +37,7 @@ const __keptPng=new Set([]);window.imgPath=function(s){if(typeof s!=="string")re
 <script>
 const combatPacks=(function combatPacks(){
  // Đóng gói web. Nếu gói lỗi, loader vẫn dùng từng tệp gốc.
- const queue=[];let active=0
+ const queue=[],sheets=new WeakMap();let active=0
  function assign(key,img){
  // Giữ tối đa 6 ảnh trận đang truyền. Chỉ gọi decode sau khi có src.
  return new Promise(resolve=>{
@@ -51,8 +51,23 @@ const combatPacks=(function combatPacks(){
    }
    img.addEventListener('load',next)
    img.addEventListener('error',next)
-   img.src=key
-   resolve()
+   const path=new URL(key,location.href).pathname
+   if(!/\/(?:clips|motion|img\/sprite)\//.test(path)||typeof createImageBitmap!=='function'){
+    img.src=key
+    resolve()
+    return
+   }
+   fetch(key,{signal:AbortSignal.timeout(45000)}).then(r=>{
+    if(!r.ok)throw Error('HTTP '+r.status)
+    return r.blob()
+   }).then(blob=>{
+    const url=URL.createObjectURL(blob)
+    const release=()=>URL.revokeObjectURL(url)
+    img.addEventListener('load',release,{once:true})
+    img.addEventListener('error',release,{once:true})
+    sheets.set(img,blob)
+    img.src=url
+   }).catch(()=>{img.src=key}).finally(resolve)
   }
   if(active<6){active++;start()}else queue.push(start)
  })
@@ -70,6 +85,7 @@ const combatPacks=(function combatPacks(){
  const sprites=fetch('sprites-v1.json',{priority:'high',signal:AbortSignal.timeout(30000)}).then(r=>r.ok?r.json():null).catch(()=>null)
  return {
   assign,
+  sheetBlob:img=>sheets.get(img),
   async face(key,img){
    const blob=(await faces)?.(key)
    if(!blob){await assign(key,img);return true}
@@ -18216,4 +18232,4 @@ window.BQ16Ready=Promise.all([
 })();
 
 </script>
-<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=e2f256ec-warm1"></script><script src="tuyet-hoc.js?v=e2f256ec"></script><script src="khe.js?v=be77ed20"></script></body></html>
+<script src="san-gio.js?v=w5"></script><script src="manager-bridge60.js?v=b74e8054-phu1"></script><script src="tuyet-hoc.js?v=e2f256ec"></script><script src="khe.js?v=be77ed20"></script></body></html>

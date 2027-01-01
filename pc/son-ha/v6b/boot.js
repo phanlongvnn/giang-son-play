@@ -168,10 +168,11 @@ async function bootLoad(open,menu=null){
  await finish(resume?'Đang mở võ phủ…':'Đang tải hình giao diện…',looks)
  if(!resume)await finish('Đang dựng sân đấu…',[()=>{const current=arena;arena=null;return current||arenaReady()}])
  if(menu){await finish('Đang mở menu…',[menu]);box.menuProgress(1)}
- if(warm){label.textContent='Đang chuẩn bị sân đấu…';box.arenaProgress(await warm?1:null)}
+ if(menu&&warm){label.textContent='Đang chuẩn bị sân đấu…';box.arenaProgress(await warm?1:null)}
 
  try{
   open()
+  if(!menu&&warm){label.textContent='Đang chuẩn bị sân đấu…';box.arenaProgress(await warm?1:null)}
   if(resume)await finish(menu?'Đang mở menu…':'Đang mở võ phủ…',[()=>document.fonts.ready])
   // Màn đầu đã vẽ bên dưới lớp chờ: đợi ảnh của nó và cảnh sân Phủ hiện xong rồi mới gỡ lớp chờ.
   if(!menu)label.textContent='Đang mở võ phủ…'

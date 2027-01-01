@@ -108,17 +108,18 @@ let arenaTimer=0
 // Không dựng sân khi chưa có ván hoặc đội hình chưa đủ.
 function arenaKeys(){
  if(waiting||game.phase==='off'||game.series?.settled)return []
- // Trận tập: dựng sân ngay khi màn chọn người mở, không đợi bấm Vào tập.
+ const types=fighters=>[...new Set(fighters.map(f=>f.unitTypeId||f.key).filter(Boolean))]
+ if(game.series?.pending?.teams)return types(game.series.pending.teams.flat())
  if(game.onboarding.stage==='preseason'){
-  const fighters=game.series?.pending?.teams.flat()||[...game.roster.filter(Q.supported),...foundingRules.preseason.matches[game.onboarding.preseason.index].enemies.map(key=>({key}))]
-  return [...new Set(fighters.map(f=>f.key||f.unitTypeId))]
+  const match=foundingRules.preseason.matches[game.onboarding.preseason.index]
+  const team=game.roster.filter(f=>Q.supported(f)&&!f.injury&&(match.enemies.length!==1||f.key!=='thaythuoc'))
+  const selected=drill?.ids?team.filter(f=>drill.ids.includes(f.id)):team.slice(0,match.enemies.length)
+  return types([...selected,...match.enemies.map(key=>({key}))])
  }
  if(Q.event(game).kind==='rest')return []
  const own=Q.lineup(game)
  if(!own.length||own.length!==target())return []
- // Dùng đối thủ dự kiến đã tính trong project(), ưu tiên đội hình thật của ván đang dở.
- const fighters=game.series?.pending?.teams?.flat()||[...own,...enemy]
- return [...new Set(fighters.map(f=>f.key||f.unitTypeId).filter(Boolean))]
+ return types(s?.arenaPreview?.teams?.flat()||[...own,...enemy])
 }
 function arenaBadges(opponent){
  return [0,opponent].map(id=>{
@@ -176,7 +177,10 @@ function preloadArenaSoon(){
  arenaTimer=setTimeout(()=>{try{
   if(!game)return
   const keys=arenaKeys()
-  if(!keys.length)return
+  if(!keys.length){
+   if(!waiting)arenaFrame?.contentWindow?.postMessage({type:'BQ60_WARM',keys},location.origin)
+   return
+  }
   // Dùng thời gian rảnh để nạp ảnh hai đội lên GPU nếu sân chưa mất WebGL.
   if(arenaFrame){if(!window.arenaGpuLow)arenaFrame.contentWindow?.postMessage({type:'BQ60_WARM',keys,preview:arenaPreview()},location.origin);return}
   makeArena(keys.join(','))
@@ -219,7 +223,7 @@ function arenaReady(){
 function makeArena(can){
  arenaFrame=document.createElement('iframe')
  arenaFrame.title='Trận đấu'+(game?' · '+game.name:'')
- arenaFrame.src='../../../combat60/index.html?v=e2f256ec-warm1&intro=0&manager=1&mix=B&can='+can
+ arenaFrame.src='../../../combat60/index.html?v=b74e8054-phu1&intro=0&manager=1&mix=B&can='+can
  // Render only in the V6B arena. The shared engine and bridge stay untouched.
  arenaFrame.v6Art=Object.fromEntries(Q.D.catalog.map(({unitTypeId:key})=>{
   const prefix=(dossiers[key]?'':'gs-')+'skill-'+key+'-'
