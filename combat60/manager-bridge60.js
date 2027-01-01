@@ -564,7 +564,7 @@ async function idleAtHome(cancelled){
 // của chính lần tải ảnh đó. Chỉ cho phép đọc lại từ máy khi chạy ở localhost.
 async function decodeSheet(s){
  const img=s.resource;
- if(!(img instanceof HTMLImageElement)||s.width*s.height<1024*1024||typeof createImageBitmap!=='function')return;
+ if(typeof HTMLImageElement==='undefined'||!(img instanceof HTMLImageElement)||s.width*s.height<1024*1024||typeof createImageBitmap!=='function')return;
  try{
   let blob;
   if(typeof combatPacks!=='undefined')blob=combatPacks.sheetBlob?.(img);
@@ -581,31 +581,54 @@ async function decodeSheet(s){
 }
 async function warmRemaining(keys,cancelled){
  if(!await idleAtHome(cancelled))return;
- const renderer=app.renderer,batch=prepareBattleTextures(keys,false);
+ const batch=prepareBattleTextures(keys,false);
  if(!batch)return;
  for(const s of pinned)if(!batch.seen.has(s)){s.autoGarbageCollect=true;pinned.delete(s)}
  releaseBenchedSheets(new Set(keys),batch.seen);
  for(const s of batch.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
- let until=0;
- for(const tex of batch.list){
-  const s=tex.source,large=s.width*s.height>=1024*1024;
-  if(cancelled())return;
-  if(s.destroyed||s._gpuData?.[renderer.uid])continue;
-  if(large||performance.now()>=until){
-   if(!await idleAtHome(cancelled))return;
-   until=performance.now()+4;
+ await uploadSheets(batch.list,cancelled,'home');
+}
+// Giới hạn số ảnh giải mã đồng thời và chỉ đưa từng tấm lên GPU.
+// Đội đổi giữa chừng vẫn phải đóng cả bitmap chưa lấy khỏi hàng đợi.
+async function uploadSheets(list,cancelled,mode){
+ const renderer=app.renderer,home=mode==='home',boot=mode==='boot';
+ const depth=navigator.deviceMemory>=8?(home?2:3):1;
+ const pending=[];
+ let next=0,until=0,bytes=0;
+ const stop=()=>cancelled()||(boot&&!parent.document.querySelector('.v6Boot'));
+ try{
+  while(next<list.length||pending.length){
+   if(stop())return;
+   if(home&&performance.now()>=until){
+    if(!await idleAtHome(stop))return;
+    until=performance.now()+4;
+   }
+   while(next<list.length&&pending.length<depth){
+    const tex=list[next++],s=tex.source;
+    if(s.destroyed||s._gpuData?.[renderer.uid])continue;
+    const large=s.width*s.height>=1024*1024;
+    pending.push({tex,img:s.resource,large,decoded:large?decodeSheet(s):null});
+   }
+   if(!pending.length)break;
+   const {tex,img,large,decoded}=pending.shift(),s=tex.source;
+   const bitmap=decoded?await decoded:null;
+   try{
+    if(stop())return;
+    if(home&&large&&!await idleAtHome(stop))return;
+    if(s.destroyed||s._gpuData?.[renderer.uid]||s.resource!==img)continue;
+    // Pixi chỉ đọc ảnh lúc bind. Giữ nguồn gốc cho lần khôi phục WebGL.
+    if(bitmap)s.resource=bitmap;
+    try{renderer.texture.bind(tex,0)}finally{if(bitmap)s.resource=img}
+   }finally{bitmap?.close()}
+   if(home){if(large)until=0;continue}
+   bytes+=sheetBytes(s);
+   if(bytes>=8*1024*1024||performance.now()>=until){
+    if(boot)await warmDelay(0);
+    else await new Promise(requestAnimationFrame);
+    bytes=0;until=performance.now()+4;
+   }
   }
-  const img=s.resource,bitmap=large?await decodeSheet(s):null;
-  try{
-   if(bitmap&&!await idleAtHome(cancelled))return;
-   if(cancelled())return;
-   if(s.destroyed||s._gpuData?.[renderer.uid]||s.resource!==img)continue;
-   // Pixi chỉ đọc ảnh lúc bind. Giữ nguồn gốc cho lần khôi phục WebGL.
-   if(bitmap)s.resource=bitmap;
-   try{renderer.texture.bind(tex,0)}finally{if(bitmap)s.resource=img}
-  }finally{bitmap?.close()}
-  if(large)until=0;
- }
+ }finally{for(const item of pending)item.decoded?.then(b=>b?.close())}
 }
 async function warmTeam(keys,boot){
  keys=[...new Set(keys)];
@@ -625,12 +648,8 @@ async function warmTeam(keys,boot){
    const open=prepareBattleTextures(keys,true);
    if(!open)return;
    for(const s of open.seen)if(s.autoGarbageCollect){s.autoGarbageCollect=false;pinned.add(s)}
-   for(const tex of open.list){
-    if(cancelled())return;
-    if(!parent.document.querySelector('.v6Boot'))break;
-    if(!tex.source.destroyed&&!tex.source._gpuData?.[renderer.uid])renderer.texture.bind(tex,0);
-    await warmDelay(0);
-   }
+   await uploadSheets(open.list,cancelled,'boot');
+   if(cancelled())return;
    // Không kéo dài màn tải. Đợi Phủ hiện và nhường khung đầu cho sân.
    deferred=true;
    (async()=>{
@@ -788,8 +807,12 @@ async function warmTextures(list,token){
   const ink=document.createElement('canvas').getContext('2d');
   for(const clip of [archer.attack,archer.ult]){const image=clip?.tex?.[0]?.source?.resource;if(image)ink.drawImage(image,0,0,1,1)}
  }
+ if(list.length){
+  await uploadSheets(list,cancelled,'battle');
+  if(cancelled())return;
+ }
  let slice=performance.now(),bytes=0;
- for(const tex of battleTextures(list)){
+ for(const tex of battleTextures([])){
   const source=tex.source;
   if(!source||source.destroyed||source._gpuData?.[renderer.uid])continue;
   renderer.texture.bind(tex,0);
