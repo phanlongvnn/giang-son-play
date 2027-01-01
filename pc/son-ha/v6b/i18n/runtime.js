@@ -14,6 +14,7 @@ function compile([source,target]){
  const parts=source.split(/(\{\w+\})/g).map(part=>{
   if(!part.startsWith('{'))return escapePattern(part)
   const k=part.slice(1,-1);keys.push(k)
+  if(/^unit[12]$/.test(k))return '([^·.!?\\n]+?)'
   return k==='money'?'([\\d.,]+)':k==='name'||k==='house'||k==='unit'?'([^·\\n]+?)':'(\\d+)'
  })
  return {re:new RegExp('^'+parts.join('')+'$','iu'),keys,target}
@@ -57,7 +58,7 @@ function interpolate(t){
   const params={}
   keys.forEach((key,i)=>{
    const val=m[i+1]
-   params[key]=key==='money'?val.replaceAll('.',','):key==='house'?houses.get(val.toLowerCase())||val:key==='unit'?lookup(val)||val:val
+   params[key]=key==='money'?val.replaceAll('.',','):key==='house'?houses.get(val.toLowerCase())||val:/^unit[12]?$/.test(key)?lookup(val)||val:val
   })
   return target.replace(/\{(\w+)\}/g,(_,k)=>params[k])
  }
@@ -98,6 +99,15 @@ function lookup(s){
   const team=name=>houses.get(name.toLowerCase())||(name==='Chờ chốt'?lookup(name):name)
   return (pair[1]||'')+team(pair[2])+pair[3]+team(pair[4])
  }
+ // Travel renders these decorations outside the translated story titles.
+ if(t.startsWith('↳ '))return '↳ '+(lookup(t.slice(2))||t.slice(2))
+ if(t.startsWith('(')&&t.endsWith(')')){
+  const source=messages.get(lower.slice(1,-1))||additional.get(lower.slice(1,-1))
+  if(source)return '('+source+')'
+ }
+ if(t.startsWith('Còn chuyện dở: '))return lookup('Còn chuyện dở')+': '+t.slice('Còn chuyện dở: '.length).split(', ').map(x=>lookup(x)||x).join(', ')
+ const risk=t.match(/^([0-9.,]+)% bị thương$/)
+ if(risk)return active.rules['^([0-9.,]+)% bị thương$'].replace('$1',risk[1].replace(',','.'))
  const stat=t.match(/^([^·]+?) ([+−-]?[\d.,]+%?)$/)
  if(stat&&Object.hasOwn(active.stats,stat[1]))return active.stats[stat[1]]+' '+stat[2].replace(',','.')
  const rendered=interpolate(t)
@@ -154,7 +164,9 @@ function lookup(s){
   if(t.includes('. ')&&!t.includes(' · ')){
    const ends=[...t.matchAll(/\. /g)]
    for(const {index} of ends){
-    const head=t.slice(0,index+1).toLowerCase(),value=messages.get(head)||additional.get(head)
+    const head=t.slice(0,index+1).toLowerCase()
+    const intro=travel.get(head.replace(/^\S+/, '{a}'))
+    const value=messages.get(head)||additional.get(head)||intro?.replaceAll('{a}',()=>t.split(' ')[0])
     if(value){
      const tail=t.slice(index+2)
      return value+' '+(lookup(tail)||tail)
@@ -335,6 +347,13 @@ function change(node,a){
  const word=current.trim()
  const resultMark=!a&&/^[THB]$/.test(word)&&node.parentElement?.matches('.recentForm > i')
  let translation=resultMark?active.formats['league.'+word]:lookup(word)
+ // Card labels join the title, effects and trade-offs before highlighting.
+ if(a==='aria-label'&&node.matches('.offer')&&/^\d+\. /.test(word)){
+  translation=word.split(/\.+ /).map(part=>{
+   const trade=part.match(/^(Được|Mất) (.+)$/)
+   return trade?(lookup(trade[1])||trade[1])+' '+(lookup(trade[2])||trade[2]):lookup(part)||lookup(part+'.')||part
+  }).join('. ')
+ }
  if(lang==='en'&&/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/iu.test(translation||word)&&missing.size<3000)missing.add(word)
  // The ranked board uses Vietnamese thousands separators even in English.
  if(!a&&node.parentElement?.closest('.pvpV2,.gsRankLog,.tradeStats')&&!node.parentElement.closest('.nameP,.bigName,.teamP')){
