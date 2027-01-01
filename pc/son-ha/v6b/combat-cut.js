@@ -380,9 +380,22 @@
  let kheTexture
  kheFace.onload=()=>{kheTexture=P.Texture.from(kheFace)}
  kheFace.src=new URL('portraits/512/bui-khe.webp',document.currentScript.src).href
+ const isKhe=u=>u.key==='songkiem'&&['Hồng Ảnh Xuyên Trận','Nhất Kiếm Định Mệnh'].includes(u.d.ult)
+ // Cả lần đầu và lần lặp đều dùng compact. Chờ chốt nhánh và phông chữ
+ // để không lưu tên mặc định hay phông dự phòng vào cache của trận.
+ window.v6CutTextures=function*(){
+  yield* smallField
+  yield shade
+  yield beam
+  if(font.status!=='loaded')return
+  for(const u of G.units){
+   if(!framing[u.key]||!u.d?.ult||u.ghost)continue
+   yield lettering(isKhe(u)?{d:u.d,cutName:'Bùi Khê'}:u,true).texture
+  }
+ }
  const engineSmall=tenNho
  tenNho=function(u){
-  if(u.key!=='songkiem'||!['Hồng Ảnh Xuyên Trận','Nhất Kiếm Định Mệnh'].includes(u.d.ult)||
+  if(!isKhe(u)||
      !kheTexture||window.BQ_VFX_TAT||window.BQ60Bridge?.skipping||window.frameElement?.v6Fast||G.skip)
    return engineSmall.apply(this,arguments)
   const hero={key:u.key,side:u.side,d:u.d,cutName:'Bùi Khê',cutFrame:[211,112,1100],cutTexture:kheTexture}

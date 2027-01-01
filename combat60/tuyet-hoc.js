@@ -1313,6 +1313,8 @@ const LuaMatSan = (() => {
       if(oil)Anh4.lamp(c,x,y-35,r+60,c.alpha*(.27+.055*sin(t*10)));
     });
   }
+  // 24 khung chung một tấm. Chuẩn bị ảnh mà không tạo vùng lửa hay chạy hiệu ứng.
+  field.texture=()=>tongues()[0];
   return field;
 })();
 

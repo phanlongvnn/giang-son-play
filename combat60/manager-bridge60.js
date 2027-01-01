@@ -477,6 +477,11 @@ function effectSamples(){
   box.addChild(o);
  };
  for(const make of window.BQHinhSom?.loc||[])add(o=>{o.filters=[make()]});
+ // SCR chỉ bật khi có sóng xung kích hoặc tuyệt chiêu. Biên dịch cùng shader
+ // trên mẫu nhỏ, không đổi trạng thái bộ lọc đang gắn với sân.
+ if(typeof SCR!=='undefined'&&SCR)add(o=>{
+  o.filters=[new PIXI.Filter({glProgram:SCR.glProgram,resources:{u:SCR.resources.u}})];
+ });
  for(const mode of ['normal','add']){
   add(o=>{const f=new PIXI.ColorMatrixFilter();f.blendMode=mode;o.filters=[f]});
   add(o=>{o.blendMode=mode},()=>new PIXI.MeshPlane({texture:tex,verticesX:20,verticesY:27}));
@@ -702,10 +707,28 @@ async function prepareIntro(openList,token){
   if(preparingToken===token)preparingToken=null;
  }
 }
+// Chỉ tạo vân thép cho đội thực sự ra sân. Mỗi màu dùng chung cache với mesh
+// trong trận. Sinh lần lượt để warmTextures có thể nhường khung và hủy giữa chừng.
+function* battleTextures(list){
+ yield* list;
+ if(window.kheSteel&&G.units.some(u=>u.key==='songkiem')){
+  yield window.kheSteel('rose');
+  yield window.kheSteel('gold');
+  if(window.BQKhe?.active()){
+   yield window.kheSteel('kheJade');
+   yield window.kheSteel('kheSky');
+  }
+ }
+ if(typeof LuaMatSan!=='undefined'&&LuaMatSan.texture&&G.units.some(u=>u.key==='hoaho')){
+  yield LuaMatSan.texture();
+ }
+ if(window.v6CutTextures)yield* window.v6CutTextures();
+}
 async function warmTextures(list,token){
  const renderer=app.renderer;
  await new Promise(requestAnimationFrame);   // bài kiểm tự gọi tick ngay sau start (ticker dừng) thì không giữ
- if(startedToken!==token||G.over||!app.ticker.started)return;
+ const cancelled=()=>startedToken!==token||G.over||skipping||fast||!app.ticker.started||!renderer.gl||renderer.gl.isContextLost();
+ if(cancelled())return;
  // Cung Thủ vẽ tư thế kéo dây từ hai tấm này bằng canvas. Giải mã sẵn, nếu không phát cung đầu khựng ~30 ms mỗi tấm.
  const archer=G.units.find(u=>u.key==='cungthu')?.S;
  if(archer){
@@ -713,14 +736,14 @@ async function warmTextures(list,token){
   for(const clip of [archer.attack,archer.ult]){const image=clip?.tex?.[0]?.source?.resource;if(image)ink.drawImage(image,0,0,1,1)}
  }
  let slice=performance.now(),bytes=0;
- for(const tex of list){
-  if(startedToken!==token||G.over||skipping||renderer.gl.isContextLost())break;
+ for(const tex of battleTextures(list)){
   const source=tex.source;
   if(!source||source.destroyed||source._gpuData?.[renderer.uid])continue;
   renderer.texture.bind(tex,0);
   bytes+=sheetBytes(source);
   if(bytes>=8*1024*1024||performance.now()-slice>=4){
    await new Promise(requestAnimationFrame);
+   if(cancelled())return;
    slice=performance.now();bytes=0;
   }
  }
