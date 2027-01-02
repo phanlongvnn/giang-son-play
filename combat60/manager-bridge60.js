@@ -75,8 +75,12 @@
   }catch{}
 
   dangerPending=false;dangerQueue.length=0
+  // Thiên phú cố định trong một ván. Số đồng minh sống và khoảng cách vẫn xét mỗi nhịp.
+  const speedAura=[false,false]
+  for(const {u} of initial)if(u.managerFx.tp62||u.managerFx.tp100)speedAura[u.side]=true
   for(const {u} of initial){
    u.tp={hits:0,casts:0,chain:0,fallen:0,still:0,x:u.x,y:u.y,shields:[],regen:20,supply:8,share:6,ready:0,basePower:u.d.skillBonus}
+   u.tp.speedAura=speedAura[u.side]
    u.d.range+=(u.managerFx.rng||0)*tile
    if(u.managerFx.tp88)ragePlus(u,-bonus(u,88,10,15,20))
   }
@@ -113,20 +117,24 @@
    for(const shield of m.shields)if(shield.hp>0&&shield.end>t)m.shields[keep++]=shield
    m.shields.length=keep
   }
-  if(Math.hypot(u.x-m.x,u.y-m.y)>1){m.still=0;m.x=u.x;m.y=u.y}else m.still+=dt
+  if(f.tp65){
+   if(Math.hypot(u.x-m.x,u.y-m.y)>1){m.still=0;m.x=u.x;m.y=u.y}else m.still+=dt
+  }
   if(f.tp37&&t>=m.regen+1&&m.regen<28){m.regen++;talentHeal(u,u,u.max*bonus(u,37,.01,.016,.024),'Bền Chí')}
   if(f.tp88&&t>5)ragePlus(u,dt*bonus(u,88,1,1.6,2.4))
   if(f.tp60&&t>=m.supply){m.supply+=8;transferRage(u,false)}
   if(f.tp99&&t>=m.share){m.share+=6;transferRage(u,true)}
   if(f.tp50&&!m.charged&&nearbyEnemies(u,1)){m.charged=true;shieldFor(u,bonus(u,50,.08,.14,.2),5)}
-  let as=1+(u.hp<u.max*.35?bonus(u,33,.15,.25,.4):0)+m.chain*bonus(u,52,.03,.05,.08)
-  as+=t<8?-bonus(u,86,.1,.16,.24):bonus(u,86,.09,.15,.22)
-  as+=teamSpeed(u)
+  let as=1
+  if(f.tp33&&u.hp<u.max*.35)as+=bonus(u,33,.15,.25,.4)
+  if(f.tp52)as+=m.chain*bonus(u,52,.03,.05,.08)
+  if(f.tp86)as+=t<8?-bonus(u,86,.1,.16,.24):bonus(u,86,.09,.15,.22)
+  if(m.speedAura)as+=teamSpeed(u)
   if(m.chillEnd>t)as-=m.chill
   if(f.tp110)as+=Math.min(5,Math.floor(t/5))*.05
-  u.d.cd/=Math.max(.2,as);u.d.as*=Math.max(.2,as)
-  u.d.spd*=1-bonus(u,91,.1,.18,.25)-bonus(u,102,.15,.3,.45)-(m.slowEnd>t?m.slow:0)
-  if(u.tgt?.hp<u.tgt?.max*.4)u.d.spd*=1+bonus(u,48,.2,.35,.5)
+  if(as!==1){as=Math.max(.2,as);u.d.cd/=as;u.d.as*=as}
+  if(f.tp91||f.tp102||m.slowEnd>t)u.d.spd*=1-bonus(u,91,.1,.18,.25)-bonus(u,102,.15,.3,.45)-(m.slowEnd>t?m.slow:0)
+  if(f.tp48&&u.tgt?.hp<u.tgt?.max*.4)u.d.spd*=1+bonus(u,48,.2,.35,.5)
   if(m.lock>t)u.cd=Math.max(u.cd,m.lock-t)
  }
  function talentFactor(u,v,o){
@@ -1056,6 +1064,9 @@ async function warmTextures(list,token){
  async function trial(payload,alive){
   if(!ready||input&&!G.over)return null;
   const frame=()=>new Promise(r=>parent.requestAnimationFrame(r));
+  // Nhường luồng cho bàn phím, chuột và vẽ giữa các đợt 8 ms. Chỉ ưu tiên nền cho sân ẩn.
+  const next=hiddenFrame()&&parent.scheduler?.postTask
+   ?()=>parent.scheduler.postTask(()=>{},{priority:'background'}):frame;
   await Promise.all([window.BQKhe?.load(payload),window.BQArt?.ensure(payload.teams.flat().map(f=>f.unitTypeId))]);
   await frame();if(!alive())return null;
   const quiet=fn=>{const c=window.BQAmThanh?.cfg,on=c?.bat;if(c)c.bat=false;try{return fn()}finally{if(c)c.bat=on}};
@@ -1063,7 +1074,7 @@ async function warmTextures(list,token){
   const mine=()=>startedToken===payload.token&&input===payload;
   try{
    while(mine()&&!G.over&&G.clock<600){
-    await frame();if(!alive()||!mine())return null;
+    await next();if(!alive()||!mine())return null;
     const draw=drawAll,hud=drawHud,vfx=window.BQ_VFX_TAT,t0=performance.now();
     drawAll=window.BQSkipSimulationStep||draw;drawHud=()=>{};window.BQ_VFX_TAT=1;
     try{quiet(()=>runSeeded(()=>{while(!G.over&&performance.now()-t0<8)engineTick(1/30)}))}finally{drawAll=draw;drawHud=hud;window.BQ_VFX_TAT=vfx}
